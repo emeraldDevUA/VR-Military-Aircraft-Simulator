@@ -62,10 +62,6 @@ public class Airplane
 
     public bool AirbrakeEnabled { get; private set; }
 
-    private PIDController pitch_control_pid;
-    private PIDController roll_control_pid;
-    private PIDController yaw_control_pid;
-
     // Constructor
     public Airplane(Engine engine, Gun gun, Rigidbody rigidbody)
     {
@@ -119,28 +115,27 @@ public class Airplane
         AirbrakeEnabled = enabled;
     }
 
-    // Physics
-
-
 [Header("AoA limits")]
-[SerializeField] float aoaLimitDeg  = 26f;    // upper
-[SerializeField] float aoaMinDeg    = -20f;   // lower (negative)
-[SerializeField] float aoaMarginDeg = 2f;
-[SerializeField] float elevatorSign = -1f;    // +1 if positive elevator INCREASES AoA
+[SerializeField] private float aoaLimitDeg   = 26f;    // upper
+[SerializeField] private float aoaMinDeg     = -20f;   // lower (negative)
+[SerializeField] private float aoaMarginDeg  = 2f;
+[SerializeField] private float elevatorSign  = -1f;    // +1 if positive elevator INCREASES AoA
+[SerializeField] private float holdAoaTarget = 0f;
+[SerializeField] private float lowerTrackTau = 0.3f;   // s, lower limiter integrator tracking (0.2-0.5)
 
 [Header("Pitch hold (no input)")]
-[SerializeField] float holdDeadzone   = 0.02f; // |elevator input| below this = "no input"
-[SerializeField] float holdMaxPitch   = 80f;   // hold disabled beyond this pitch (deg)
+[SerializeField] private float holdDeadzone = 0.02f;   // |elevator input| below this = "no input"
+[SerializeField] private float holdMaxPitch = 80f;     // hold disabled beyond this pitch (deg)
 
-PIDController aoaLimiter      = new PIDController(0.095f, 0.05f, 0.005f);
-PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
-PIDController pitchHold       = new PIDController(0.05f, 0.01f, 0.01f);
-PIDController aoaHold = new PIDController(0.05f, 0.02f, 0.01f);
-[SerializeField] float holdAoaTarget = 0f;
-bool  holdActive;
-float holdTargetPitch;
+private PIDController aoaLimiter      = new PIDController(0.095f, 0.05f, 0.005f);
+private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
+private PIDController pitchHold       = new PIDController(0.05f, 0.01f, 0.01f);
+private PIDController aoaHold         = new PIDController(0.05f, 0.02f, 0.01f);
 
-public void ResetControllers()   // call on respawn
+private bool  holdActive;
+private float holdTargetPitch;
+
+public void ResetControllers()
 {
     aoaLimiter.Reset();
     aoaLowerLimiter.Reset();
@@ -155,18 +150,16 @@ public void ComputeForces(FlightInput input)
     float dt = Time.fixedDeltaTime;
 
     Quaternion rot = rigidbody.rotation;
-
-    // ---------- Measurements ----------
-    // AoA, identical to UpdateHudData
     Vector3 localVel = Quaternion.Inverse(rot) * rigidbody.linearVelocity;
+
+    // Angle of attack
     float aoaDeg = localVel.x > 0.1f
         ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
         : 0f;
 
-    // Pitch attitude (nose above horizon) and inverted check
+    // Pitch attitude (nose above horizon)
     Vector3 fwd = rot * Vector3.right;
     float pitchDeg = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;
-    bool inverted = (rot * Vector3.up).y < 0f;
 
     // ---------- Stage 0: pilot command / pitch hold ----------
     // Everything below works in the "AoA-increasing" direction.
@@ -216,22 +209,16 @@ public void ComputeForces(FlightInput input)
         finalCmd = limitCmd;
     }
 
-    // ---------- Stage 2: lower AoA limit (skipped when inverted) ----------
-    if (!inverted)
+    // ---------- Stage 2: lower AoA limit (always active) ----------
+    float lowerCmd = aoaLowerLimiter.Calculate(aoaDeg, aoaMinDeg + aoaMarginDeg, dt);
+    if (lowerCmd <= finalCmd)
     {
-        float lowerCmd = aoaLowerLimiter.Calculate(aoaDeg, aoaMinDeg + aoaMarginDeg, dt);
-        if (lowerCmd <= finalCmd)
-        {
-            aoaLowerLimiter.TrackOutput(finalCmd);
-        }
-        else
-        {
-            finalCmd = lowerCmd;
-        }
+        // Inactive: integrator follows the command gradually, so position error can build up
+        aoaLowerLimiter.TrackOutput(finalCmd, dt, lowerTrackTau);
     }
     else
     {
-        aoaLowerLimiter.Reset();
+        finalCmd = lowerCmd;   // active: floor the AoA-increasing command
     }
 
     float elevator = elevatorSign * finalCmd;
@@ -265,7 +252,6 @@ public void ComputeForces(FlightInput input)
         AnimateControlSurface(ControlSurface.RightAileron, input);
     }
 
-
     private readonly Dictionary<ControlSurface, float> maxDeflection = new()
     {
         { ControlSurface.LeftAileron,  20f },
@@ -285,7 +271,6 @@ public void ComputeForces(FlightInput input)
     }
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
-
 
     private void AnimateControlSurface(ControlSurface surface, FlightInput controlInput)
     {

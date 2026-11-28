@@ -40,7 +40,6 @@ public class PIDController
 
     public void Reset() { integral = 0f; prevError = 0f; first = true; }
 
-
     /// Make the integrator follow an external output (bumpless override / anti-windup
     /// for a controller that is not currently selected).
     public void TrackOutput(float desiredOutput)
@@ -48,6 +47,15 @@ public class PIDController
         if (Mathf.Abs(Ki) < 1e-6f) return;
         float desired = Mathf.Clamp(desiredOutput, OutputMin, OutputMax);
         integral = (desired - lastP - lastD) / Ki;
+    }
+
+    // gradual tracking (back-calculation with time constant tau, seconds)
+    public void TrackOutput(float desiredOutput, float dt, float tau)
+    {
+        if (Mathf.Abs(Ki) < 1e-6f) return;
+        float desired = Mathf.Clamp(desiredOutput, OutputMin, OutputMax);
+        float target  = (desired - lastP - lastD) / Ki;
+        integral += (target - integral) * Mathf.Clamp01(dt / tau);
     }
 
 }
