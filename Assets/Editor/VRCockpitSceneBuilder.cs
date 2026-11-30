@@ -50,22 +50,44 @@ public static class VRCockpitSceneBuilder
             return;
         }
 
-        if (!TryGetPilotView(model, out Vector3 eye, out Vector3 forward))
+        bool saved = false;
+        try
+        {
+            saved = Populate(model, rigPrefab, simulatorPrefab) && EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+        finally
+        {
+            if (!saved)
+            {
+                Debug.LogError($"VR cockpit scene not built, {ScenePath} was not saved. See the messages above");
+                bool hasPrevious = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null;
+                EditorSceneManager.OpenScene(hasPrevious ? ScenePath : SourceScenePath, OpenSceneMode.Single);
+            }
+        }
+        if (!saved)
             return;
+
+        AddToBuildSettings(ScenePath);
+        Debug.Log($"VR cockpit scene saved to {ScenePath}");
+    }
+
+    private static bool Populate(GameObject model, GameObject rigPrefab, GameObject simulatorPrefab)
+    {
+        if (!TryGetPilotView(model, out Vector3 eye, out Vector3 forward))
+            return false;
 
         GameObject rig = CreateRig(rigPrefab, model.transform, eye, forward);
         Camera xrCamera = rig.GetComponent<XROrigin>().Camera;
         xrCamera.gameObject.AddComponent<SeatedHeadRange>().enabled = false;
         MoveTestCameraInputs(xrCamera);
         PointHudAt(xrCamera);
-        CockpitInteractionSetup.SetUp();
+        CockpitInteractionSetup.SetUp(out bool partsSplit);
+        if (!partsSplit)
+            return false;
 
         var fallback = new GameObject("XR Simulator Fallback").AddComponent<XRSimulatorFallback>();
         fallback.simulatorPrefab = simulatorPrefab;
-
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        AddToBuildSettings(ScenePath);
-        Debug.Log($"VR cockpit scene saved to {ScenePath}");
+        return true;
     }
 
     private static bool TryGetPilotView(GameObject model, out Vector3 eye, out Vector3 forward)
