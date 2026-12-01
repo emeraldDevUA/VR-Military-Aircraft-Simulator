@@ -22,41 +22,49 @@ public enum MissileControlSurface
 
 public class Missile
 {
-    // expose parameters
-    private Rigidbody m_rigidBody;
 
+    private Rigidbody m_rigidBody;
+    
     private readonly Dictionary<MissileControlSurface, Wing> wings = new();
     private readonly Dictionary<MissileControlSurface, Transform> controlSurfaces = new();
 
-    private Engine engine;
-
+    private Engine m_engine;
+    
     private HomingSystem m_homingSystem;
     // warhead
-
-    private Vector3 m_lockedTarget = new Vector3(0, 0, 0);
-
-
     
-    public Missile(Rigidbody rigidBody, HomingSystem homingSystem)
+
+    public Missile(Rigidbody rigidBody, HomingSystem homingSystem, Engine engine)
     {
         m_rigidBody = rigidBody;
         m_homingSystem = homingSystem;
+        m_engine = engine;
     }
 
     public void computeForces(MissileInput input){
 
+        // Extract control values from the input class
+        float propulsionForce = (float)m_engine.computePropulsionForce();
+        m_rigidBody.AddForce(m_rigidBody.rotation * Vector3.right * propulsionForce);
 
-        // EXtract control values from the input class
+        // Converting input to the actual deflection values.
+        // They have to be augmented by the LQR controller.
+        foreach(var record in wings)
+        {
+            record.Value.ControlInput = GetDeflection(input, record.Key);
+        }
 
+        // No thrust vectoring for now.
         foreach (Wing wing in wings.Values)
         {
             wing.Apply(m_rigidBody);
         }
+
     }
     
     // Called when the pilot tries to lock the missile onto the target
     public void TryLock(Target target) {
-        m_homingSystem.TryLock();
+        m_homingSystem.TryLock(target);
     }
 
     // Called after the lock was SUCCESSFULLY established; the missile is fired from its rails
