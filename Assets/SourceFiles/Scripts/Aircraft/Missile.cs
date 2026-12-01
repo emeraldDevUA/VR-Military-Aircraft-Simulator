@@ -74,9 +74,11 @@ public class Missile
 
     float eps = 3.0f;
     // Called on contact or if you are close enough to the target
-    public void Detonate() {
-        if(Vector3.Distance(m_homingSystem.m_position, m_lockedTarget) <= eps){
-            // m_warhead.detonate();
+    public void Detonate()
+    {
+        Rigidbody lockedBody = m_homingSystem.m_lockedTarget.m_rigidBody;
+        if(Vector3.Distance(m_homingSystem.m_position, lockedBody.position) <= eps){
+            // m_warhead.detonate();_h
         }
     }
 

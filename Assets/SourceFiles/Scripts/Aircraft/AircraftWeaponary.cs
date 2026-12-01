@@ -7,7 +7,7 @@ public abstract class HomingSystem
 {
     protected string m_homingMode = "";
 
-    protected Target m_lockedTarget;
+    public Target m_lockedTarget { get; set;}
 
     public Vector3 m_position{ get; set;} = new Vector3(0,0,0);
 
