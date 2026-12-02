@@ -213,4 +213,38 @@ public class Airplane
         Quaternion target = restRotations[surface] * Quaternion.AngleAxis(angle, hingeAxis);
         t.localRotation = Quaternion.RotateTowards(t.localRotation, target, 180f * Time.deltaTime);
     }
+    
+    public State GetState()
+    {
+        var state = new State().SetTimestamp(System.DateTime.UtcNow);
+
+        state.Flight
+            .SetBaroAltitude(rigidbody.position.y)
+            .SetRadarAltitude(rigidbody.position.y)
+            .SetAngleOfAttack(0.0f)
+            .SetNormalG(0.0f)
+            .SetMach(0.0f);
+
+        state.Engine
+            .SetRpm(0.0f)
+            .SetFuelFlow(0.0f)
+            .SetAfterburner(false);
+
+        state.Fuel
+            .SetForward(0.0f)
+            .SetAft(0.0f)
+            .SetBingoWarning(false);
+
+        state.Systems
+            .SetGear(GearPosition.DownAndLocked)
+            .SetMasterCaution(false);
+
+        return state;
+    }
+
+    public Dictionary<Pylon, Missile> GetMissileLoad()
+    {
+        return missiles;
+    }
+    
 }
