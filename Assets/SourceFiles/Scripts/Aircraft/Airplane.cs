@@ -134,10 +134,11 @@ public class Airplane
         wings[WingRole.ElevatorWing].ControlInput  =  input.elevator + input.trim;
         wings[WingRole.RudderWing].ControlInput    =  input.rudder;
 
+        AtmosphereUtils.Atmosphere(rigidbody.position.y, out _, out float airDensity);
 
         foreach (Wing wing in wings.Values)
         {
-            wing.Apply(rigidbody);
+            wing.Apply(rigidbody, airDensity);
         }
 
         // Engine thrust
