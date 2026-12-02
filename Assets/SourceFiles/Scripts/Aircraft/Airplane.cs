@@ -215,15 +215,6 @@ public class Airplane
     }
 
 
-    static void Atmosphere(float altM, out float speedOfSound, out float density)
-    {
-        float h = Mathf.Clamp(altM, 0f, 11000f);                 // troposphere only
-        float T = 288.15f - 0.0065f * h;
-        speedOfSound = Mathf.Sqrt(1.4f * 287.05f * T);
-        density = 1.225f * Mathf.Pow(T / 288.15f, 4.2559f);
-    }
-
-
     double GetRadarAltitude()
     {
         if (Physics.Raycast(rigidbody.position, Vector3.down, out RaycastHit hit, 1500f, groundMask))
@@ -248,7 +239,7 @@ public class Airplane
     public State GetState()
     {
         float alt = rigidbody.position.y;
-        Atmosphere(alt, out float a, out float rho);
+        AtmosphereUtils.Atmosphere(alt, out float a, out float rho);
 
         // Orientation. Local +X forward, +Y up, +Z left (same as your HUD)
         Vector3 fwd  = rigidbody.rotation * Vector3.right;

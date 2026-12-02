@@ -112,7 +112,11 @@ public class Wing
 
         dragCoeff += (liftCoeff * liftCoeff) / (Mathf.PI * m_aspectRatio * EfficiencyFactor);
 
-        float airDensity = 1.225f; // replace with an altitude-based lookup
+        float alt = rb.position.y;
+        AtmosphereUtils.Atmosphere(alt, out float speedOfSound, out float airDensity);
+
+        Debug.Log(airDensity);
+
         float dynamicPressure = 0.5f * planeSpeed * planeSpeed * airDensity * m_area;
 
         LastAoA = aoa;
