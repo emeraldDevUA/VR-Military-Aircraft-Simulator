@@ -213,31 +213,103 @@ public class Airplane
         Quaternion target = restRotations[surface] * Quaternion.AngleAxis(angle, hingeAxis);
         t.localRotation = Quaternion.RotateTowards(t.localRotation, target, 180f * Time.deltaTime);
     }
-    
+
+
+    static void Atmosphere(float altM, out float speedOfSound, out float density)
+    {
+        float h = Mathf.Clamp(altM, 0f, 11000f);                 // troposphere only
+        float T = 288.15f - 0.0065f * h;
+        speedOfSound = Mathf.Sqrt(1.4f * 287.05f * T);
+        density = 1.225f * Mathf.Pow(T / 288.15f, 4.2559f);
+    }
+
+
+    double GetRadarAltitude()
+    {
+        if (Physics.Raycast(rigidbody.position, Vector3.down, out RaycastHit hit, 1500f, groundMask))
+            return hit.distance;
+        return double.NaN;                                       // out of range
+    }
+
+    [Header("State sources")]
+    [SerializeField] LayerMask groundMask = ~0;          // exclude the aircraft's own layer
+    [SerializeField] float internalFuelKg = 3200f;       // ~7000 lb, F-16 internal fuel
+    [SerializeField] float bingoFuelKg = 400f;
+    [SerializeField] GearPosition gearPosition = GearPosition.Up;
+
+    float fuelKg;
+    float hudGLat;
+    float fuelFlowKgPerS;
+    bool afterburner;
+    private Vector3 hudWorldVel, hudLocalVel, hudLocalAngVelDeg;
+    private Vector3 hudAccel, hudLastVel;
+    private float hudSpeed, hudG, hudGSmooth, hudAoA, hudSideslip;
+
     public State GetState()
     {
+        float alt = rigidbody.position.y;
+        Atmosphere(alt, out float a, out float rho);
+
+        // Orientation. Local +X forward, +Y up, +Z left (same as your HUD)
+        Vector3 fwd  = rigidbody.rotation * Vector3.right;
+        Vector3 up   = rigidbody.rotation * Vector3.up;
+        Vector3 left = rigidbody.rotation * Vector3.forward;
+
+        float heading = Mathf.Atan2(fwd.x, fwd.z);               // 0 = +Z (north), clockwise
+        if (heading < 0f) heading += 2f * Mathf.PI;
+        float pitch = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f));
+        float roll  = Mathf.Atan2(left.y, up.y);                 // positive = right wing down
+
+        // Speeds
+        float tas = hudSpeed;
+        float eas = tas * Mathf.Sqrt(rho / 1.225f);              // CAS ≈ EAS (ignores compressibility)
+        float groundSpeed = new Vector2(hudWorldVel.x, hudWorldVel.z).magnitude;
+
         var state = new State().SetTimestamp(System.DateTime.UtcNow);
 
         state.Flight
-            .SetBaroAltitude(rigidbody.position.y)
-            .SetRadarAltitude(rigidbody.position.y)
-            .SetAngleOfAttack(0.0f)
-            .SetNormalG(0.0f)
-            .SetMach(0.0f);
+            .SetCalibratedAirspeed(eas)
+            .SetMach(tas / a)
+            .SetTrueAirspeed(tas)
+            .SetGroundSpeed(groundSpeed)
+            .SetBaroAltitude(alt)
+            .SetRadarAltitude(GetRadarAltitude())
+            .SetVerticalSpeed(hudWorldVel.y)
+            .SetHeading(heading)
+            .SetPitch(pitch)
+            .SetRoll(roll)
+            .SetSideslip(hudSideslip * Mathf.Deg2Rad)
+            .SetAngleOfAttack(hudAoA * Mathf.Deg2Rad)
+            .SetNormalG(hudGSmooth)
+            .SetLateralG(hudGLat);
 
+        float throttle = (float)engine.innerThrottle;
         state.Engine
-            .SetRpm(0.0f)
-            .SetFuelFlow(0.0f)
-            .SetAfterburner(false);
+            .SetRpm(Mathf.Lerp(0.65f, 1.0f, throttle))           // idle ~65%
+            .SetFtit(Mathf.Lerp(873f, 1073f, throttle))          // ~600-800 °C in K
+            .SetNozzlePosition(afterburner ? 1f : Mathf.Lerp(0.1f, 0.5f, throttle))
+            .SetOilPressure(310000.0)                            // ~45 psi
+            .SetFuelFlow(fuelFlowKgPerS)
+            .SetAfterburner(afterburner);
 
         state.Fuel
-            .SetForward(0.0f)
-            .SetAft(0.0f)
-            .SetBingoWarning(false);
+            .SetForward(fuelKg * 0.35)
+            .SetAft(fuelKg * 0.35)
+            .SetLeftWing(fuelKg * 0.15)
+            .SetRightWing(fuelKg * 0.15)
+            .SetExternal(0.0)
+            .SetBingoWarning(fuelKg < bingoFuelKg);
 
         state.Systems
-            .SetGear(GearPosition.DownAndLocked)
-            .SetMasterCaution(false);
+            .SetGear(gearPosition)
+            .SetSpeedBrake(0.0)
+            .SetLeadingEdgeFlap(0.0)
+            .SetTrailingEdgeFlaperon(0.0)
+            .SetTailHookDown(false)
+            .SetHydraulicA(20.7e6)                               // ~3000 psi
+            .SetHydraulicB(20.7e6)
+            .SetEpuRunning(false)
+            .SetMasterCaution(fuelKg < bingoFuelKg);
 
         return state;
     }
