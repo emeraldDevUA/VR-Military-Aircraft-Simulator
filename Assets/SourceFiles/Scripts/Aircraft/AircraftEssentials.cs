@@ -115,7 +115,6 @@ public class Wing
         float alt = rb.position.y;
         AtmosphereUtils.Atmosphere(alt, out float speedOfSound, out float airDensity);
 
-        Debug.Log(airDensity);
 
         float dynamicPressure = 0.5f * planeSpeed * planeSpeed * airDensity * m_area;
 
