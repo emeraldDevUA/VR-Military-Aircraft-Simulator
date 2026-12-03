@@ -134,11 +134,12 @@ public class Airplane
         wings[WingRole.ElevatorWing].ControlInput  =  input.elevator + input.trim;
         wings[WingRole.RudderWing].ControlInput    =  input.rudder;
 
-        AtmosphereUtils.Atmosphere(rigidbody.position.y, out _, out float airDensity);
+        AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
+        Quaternion inverseOrientation = Quaternion.Inverse(rigidbody.rotation);
 
         foreach (Wing wing in wings.Values)
         {
-            wing.Apply(rigidbody, airDensity);
+            wing.Apply(rigidbody, inverseOrientation, airDensity);
         }
 
         // Engine thrust

@@ -77,13 +77,13 @@ public class Wing
         ControlInput = controlInput;
     }
 
-    public Vector3 ComputeForce(Rigidbody rb, float airDensity = 1.225f)
+    public Vector3 ComputeForce(Rigidbody rb, Quaternion inverseOrientation = default, float airDensity = 1.225f)
     {
         Quaternion rot = rb.rotation;
         Vector3 worldPoint = rb.position + rot * m_displacement;
 
         // Get point velocity in local space
-        Vector3 v = Quaternion.Inverse(rot) * rb.GetPointVelocity(worldPoint);
+        Vector3 v = inverseOrientation * rb.GetPointVelocity(worldPoint);
 
         // Remove spanwise flow
         Vector3 vPlane = Vector3.ProjectOnPlane(v, m_spanAxis);
@@ -136,9 +136,9 @@ public class Wing
     }
 
     /// <summary>Applies the force at the center of pressure (torque comes for free).</summary>
-    public void Apply(Rigidbody rb, float airDensity = 1.225f)
+    public void Apply(Rigidbody rb, Quaternion inverseOrientation = default, float airDensity = 1.225f)
     {
-        rb.AddForceAtPosition(ComputeForce(rb, airDensity), rb.position + rb.rotation * m_displacement);
+        rb.AddForceAtPosition(ComputeForce(rb, inverseOrientation, airDensity), rb.position + rb.rotation * m_displacement);
     }
 
     public void DrawDebug(Rigidbody rb, float scale = 0.0002f)
