@@ -337,7 +337,7 @@ public void ComputeForces(FlightInput input)
     public State GetState()
     {
         float alt = rigidbody.position.y;
-        AtmosphereUtils.Atmosphere(alt, out float a, out float rho);
+        AtmosphereUtils.sampleAtmosphereCached(alt, out float a, out float rho);
 
         // Orientation. Local +X forward, +Y up, +Z left (same as your HUD)
         Vector3 fwd  = rigidbody.rotation * Vector3.right;
