@@ -3,9 +3,20 @@ using System.Collections.Generic;
 
 public enum PylonType
 {
-    Central,
     Pylon_far_right,
-    Pylon_far_left
+    Pylon_far_left,
+    Pylon,
+    Pylon1,
+    Pylon2,
+    Pylon3,
+    Pylon4,
+    Pylon5,
+    Pylon6,
+    Pylon7,
+    Pylon8,
+    Pylon9,
+    Pylon10,
+    Pylon11
 }
 
 public struct Pylon{

@@ -179,7 +179,6 @@ public class PlayerControllerScript : MonoBehaviour
             return;
         }
 
-
         InfraredHomingSystem infraredHomingSystem = new InfraredHomingSystem();
 
         GameObject instance = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_right);
@@ -202,6 +201,38 @@ public class PlayerControllerScript : MonoBehaviour
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
             new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(0.0, 0.0)));
 
+        }
+
+
+
+        GameObject prefab2 = Resources.Load<GameObject>("AIM-9"); // path without extension
+        if (prefab2 == null)
+        {
+            Debug.LogError("Missile prefab not found");
+            return;
+        }
+
+        InfraredHomingSystem infraredHomingSystem3 = new InfraredHomingSystem();
+
+        GameObject instance3 = SpawnMissileOnPylon(prefab2, PylonType.Pylon11);
+        if (instance2 != null)
+        {
+            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+
+            plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
+            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new Engine(0.0, 0.0)));
+
+        }
+
+        InfraredHomingSystem infraredHomingSystem4 = new InfraredHomingSystem();
+
+        GameObject instance4 = SpawnMissileOnPylon(prefab2, PylonType.Pylon);
+        if (instance4 != null)
+        {
+            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+
+            plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
+            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(0.0, 0.0)));
 
         }
 
