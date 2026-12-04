@@ -23,9 +23,9 @@ public class PlayerControllerScript : MonoBehaviour
 
     [Header("Rate damping (stability augmentation)")]
     public bool rateDamping = true;      // untick to compare with the bare airframe
-    public float rollDamping  = 5e4f;    // N*m per rad/s about the forward axis
+    public float rollDamping = 5e4f;    // N*m per rad/s about the forward axis
     public float pitchDamping = 3e5f;    // N*m per rad/s about the wing axis
-    public float yawDamping   = 3e5f;    // N*m per rad/s about the vertical axis
+    public float yawDamping = 3e5f;    // N*m per rad/s about the vertical axis
 
     [Header("Start state")]
     public float startAltitude = 100f;
@@ -75,16 +75,38 @@ public class PlayerControllerScript : MonoBehaviour
     private float hudSpeed, hudG, hudGSmooth, hudAoA, hudSideslip;
 
     [SerializeField] BulletVisualizer bulletVisualizer;
+    private MeshFilter mf;
+    private readonly Dictionary<PylonType, Transform> pylons = new();
+
+    public Transform GetPylonTransform(PylonType type) => pylons.TryGetValue(type, out Transform t) ? t : null;
+    public bool TryGetPylon(PylonType type, out Pylon pylon)
+    {
+        if (pylons.TryGetValue(type, out Transform t))
+        {
+            pylon = new Pylon(type, t);
+            return true;
+        }
+        pylon = default;
+        return false;
+    }
     void Awake()
     {
         source = GetComponent<InputSource>();
         if (rb == null) rb = GetComponent<Rigidbody>();
 
+        mf = GetComponentInChildren<MeshFilter>(); // finds one on this object or a child
+        Mesh mesh = mf != null ? mf.sharedMesh : null;
 
-        gun.HitMask = ~LayerMask.GetMask("Player");   // don't shoot yourself
+        gun.HitMask = ~LayerMask.GetMask("Player");
         gun.OnHit += (bullet, hit) => { /* damage, impact FX */ };
         GetComponent<BulletVisualizer>().Bind(gun);
 
+        foreach (PylonType p in System.Enum.GetValues(typeof(PylonType)))
+        {
+            Transform t = transform.Find(p.ToString());
+            if (t != null) pylons[p] = t;
+            else Debug.LogWarning($"Pylon transform '{p}' not found on {name}");
+        }
     }
 
     void Start()
@@ -120,8 +142,8 @@ public class PlayerControllerScript : MonoBehaviour
 
         // ---- Airfoils ----
         Airfoil naca64a204 = new Airfoil(CSV_Utils.Read("Airfoils/NACA64A204"));
-        Airfoil naca2412   = new Airfoil(CSV_Utils.Read("Airfoils/NACA2412"));
-        Airfoil naca0012   = new Airfoil(CSV_Utils.Read("Airfoils/NACA0012"));
+        Airfoil naca2412 = new Airfoil(CSV_Utils.Read("Airfoils/NACA2412"));
+        Airfoil naca0012 = new Airfoil(CSV_Utils.Read("Airfoils/NACA0012"));
 
         // ---- Wings ----
         // Local frame: X = forward, Y = up, Z = LEFT (Unity is left-handed).
@@ -136,19 +158,53 @@ public class PlayerControllerScript : MonoBehaviour
         plane = new Airplane(engine, gun, rb);
 
         plane.AddWing(WingRole.RightWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up,   displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca2412));
 
         plane.AddWing(WingRole.LeftWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up,   displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca2412));
 
         plane.AddWing(WingRole.ElevatorWing, new Wing(area: 6.54f, controlInput: 0f, span: 2.70f, flapRatio: 1.00f,
-              wingNormal: elevatorNormal, displacement: new Vector3(tailOffset, -0.1f, 0f),  airfoil: naca64a204));
+              wingNormal: elevatorNormal, displacement: new Vector3(tailOffset, -0.1f, 0f), airfoil: naca64a204));
 
-        plane.AddWing(WingRole.RudderWing,  new Wing(area: 5.31f, controlInput: 0f, span: 3.10f, flapRatio: 0.15f,
+        plane.AddWing(WingRole.RudderWing, new Wing(area: 5.31f, controlInput: 0f, span: 3.10f, flapRatio: 0.15f,
               wingNormal: Vector3.back, displacement: new Vector3(tailOffset, 0f, 0f), airfoil: naca0012));
 
-        plane.AddWing(WingRole.Hull,  new Wing(area: 15.0f/3, controlInput: 0f, span:  4.8f/3f, flapRatio: 0f,
+        plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
               wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca0012));
+
+        GameObject prefab = Resources.Load<GameObject>("AIM-120"); // path without extension
+        if (prefab == null)
+        {
+            Debug.LogError("Missile prefab not found");
+            return;
+        }
+
+
+        InfraredHomingSystem infraredHomingSystem = new InfraredHomingSystem();
+
+        GameObject instance = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_right);
+        if (instance != null)
+        {
+            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+
+            plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform),
+            new Missile(instance.GetComponent<Rigidbody>(), infraredHomingSystem, new Engine(0.0, 0.0)));
+
+        }
+
+        InfraredHomingSystem infraredHomingSystem2 = new InfraredHomingSystem();
+
+        GameObject instance2 = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_left);
+        if (instance2 != null)
+        {
+            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+
+            plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
+            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(0.0, 0.0)));
+
+
+        }
+
 
 
         if (playerCamera != null)
@@ -179,75 +235,106 @@ public class PlayerControllerScript : MonoBehaviour
         hudLastVel = rb.linearVelocity;
     }
 
-void Update()
-{
-    if (Input.GetKeyDown(hudToggleKey)) showHud = !showHud;
 
-    if (playerCamera == null) return;
-
-    if (Input.GetKeyDown(KeyCode.C))
+    /// <summary>
+    /// Spawns a missile on the given pylon in an inert state (kinematic, no gravity, no colliders).
+    /// Returns the instance, or null if the pylon doesn't exist.
+    /// </summary>
+    private GameObject SpawnMissileOnPylon(GameObject missilePrefab, PylonType pylonType)
     {
-        cameraFollow = !cameraFollow;
+        if (!TryGetPylon(pylonType, out Pylon pylon))
+        {
+            Debug.LogError($"Pylon '{pylonType}' not found on {name}");
+            return null;
+        }
+
+        GameObject instance = Instantiate(
+            missilePrefab,
+            pylon.m_transform.position,
+            pylon.m_transform.rotation,
+            pylon.m_transform);
+
+        if (instance.TryGetComponent(out Rigidbody missileRb))
+        {
+            missileRb.isKinematic = true;
+            missileRb.useGravity = false;
+        }
+
+        foreach (Collider c in instance.GetComponentsInChildren<Collider>())
+            c.enabled = false;
+
+        return instance;
     }
 
-    if (Input.GetMouseButton(0))
+    void Update()
     {
-        cameraYaw += Input.GetAxis("Mouse X") * mouseSensitivity;
+        if (Input.GetKeyDown(hudToggleKey)) showHud = !showHud;
 
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
-        cameraPitch += invertOrbitY ? mouseY : -mouseY;
+        if (playerCamera == null) return;
 
-        cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            cameraFollow = !cameraFollow;
+        }
+
+        if (Input.GetMouseButton(0))
+        {
+            cameraYaw += Input.GetAxis("Mouse X") * mouseSensitivity;
+
+            float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+            cameraPitch += invertOrbitY ? mouseY : -mouseY;
+
+            cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
+        }
+
+
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+
+        targetOrbitDistance = Mathf.Clamp(
+            targetOrbitDistance - scroll * zoomSensitivity,
+            minOrbitDistance,
+            maxOrbitDistance
+        );
+        Debug.Log($"InputSource mode = {source.mode}");
     }
 
 
-    float scroll = Input.GetAxis("Mouse ScrollWheel");
+    float aMin, aMax, rMin, rMax;
 
-    targetOrbitDistance = Mathf.Clamp(
-        targetOrbitDistance - scroll * zoomSensitivity,
-        minOrbitDistance,
-        maxOrbitDistance
-    );
-    Debug.Log($"InputSource mode = {source.mode}");
-}
+    void LateUpdate()
+    {
+        if (playerCamera == null || !cameraFollow) return;
 
+        Vector3 aircraftOrigin = transform.TransformPoint(Vector3.zero);
 
-float aMin, aMax, rMin, rMax;
+        Quaternion orbitRotation = Quaternion.Euler(
+            cameraPitch,
+            cameraYaw,
+            0f
+        );
 
-void LateUpdate()
-{
-    if (playerCamera == null || !cameraFollow) return;
+        Vector3 orbitDirection = orbitRotation * Vector3.forward;
 
-    Vector3 aircraftOrigin = transform.TransformPoint(Vector3.zero);
+        // Fixed distance from the aircraft origin.
+        playerCamera.transform.position =
+            aircraftOrigin + orbitDirection * orbitDistance;
 
-    Quaternion orbitRotation = Quaternion.Euler(
-        cameraPitch,
-        cameraYaw,
-        0f
-    );
+        // Look at the aircraft origin.
+        playerCamera.transform.rotation = Quaternion.LookRotation(
+            aircraftOrigin - playerCamera.transform.position,
+            Vector3.up
+        );
 
-    Vector3 orbitDirection = orbitRotation * Vector3.forward;
-
-    // Fixed distance from the aircraft origin.
-    playerCamera.transform.position =
-        aircraftOrigin + orbitDirection * orbitDistance;
-
-    // Look at the aircraft origin.
-    playerCamera.transform.rotation = Quaternion.LookRotation(
-        aircraftOrigin - playerCamera.transform.position,
-        Vector3.up
-    );
-
-    float a = Input.GetAxisRaw(source.aileronAxis);
-    float r = Input.GetAxisRaw(source.rudderAxis);
-    aMin = Mathf.Min(aMin, a); aMax = Mathf.Max(aMax, a);
-    rMin = Mathf.Min(rMin, r); rMax = Mathf.Max(rMax, r);
-    if (Time.frameCount % 30 == 0)
-        Debug.Log($"ail raw {a:F2} [{aMin:F2}..{aMax:F2}]  rud raw {r:F2} [{rMin:F2}..{rMax:F2}]");
-}
+        float a = Input.GetAxisRaw(source.aileronAxis);
+        float r = Input.GetAxisRaw(source.rudderAxis);
+        aMin = Mathf.Min(aMin, a); aMax = Mathf.Max(aMax, a);
+        rMin = Mathf.Min(rMin, r); rMax = Mathf.Max(rMax, r);
+        if (Time.frameCount % 30 == 0)
+            Debug.Log($"ail raw {a:F2} [{aMin:F2}..{aMax:F2}]  rud raw {r:F2} [{rMin:F2}..{rMax:F2}]");
+    }
     void FixedUpdate()
     {
-         FlightInput inp = source.input;
+        FlightInput inp = source.input;
 
         if (applyAero)
         {
@@ -263,75 +350,75 @@ void LateUpdate()
                 rb.AddTorque(rb.rotation * damp);
             }
         }
-         UpdateHudData();
-         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
+        UpdateHudData();
+        gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
     }
 
-void UpdateHudData()
-{
-    float dt = Time.fixedDeltaTime;
-    Quaternion inv = Quaternion.Inverse(rb.rotation);
-
-    hudWorldVel = rb.linearVelocity;
-    hudLocalVel = inv * hudWorldVel;
-    hudSpeed = hudWorldVel.magnitude;
-
-    // world rad/s -> local deg/s (x = roll, y = yaw, z = pitch)
-    hudLocalAngVelDeg = inv * rb.angularVelocity * Mathf.Rad2Deg;
-
-    // G-load as felt by the pilot (includes gravity), in body axes
-    hudAccel = (hudWorldVel - hudLastVel) / dt;
-    hudLastVel = hudWorldVel;
-    Vector3 specific = inv * (hudAccel - Physics.gravity);
-    hudG = specific.y / 9.81f;                         // positive = pushed into the seat (pulling up)
-    hudGSmooth = Mathf.Lerp(hudGSmooth, hudG, 0.1f);
-
-    // Local +X is forward. AoA positive = nose above the flight path.
-    if (hudLocalVel.x > 0.1f)
+    void UpdateHudData()
     {
-        hudAoA      = Mathf.Atan2(-hudLocalVel.y, hudLocalVel.x) * Mathf.Rad2Deg;
-        hudSideslip = Mathf.Atan2(-hudLocalVel.z, hudLocalVel.x) * Mathf.Rad2Deg; // +Z is left, so positive = drifting right
+        float dt = Time.fixedDeltaTime;
+        Quaternion inv = Quaternion.Inverse(rb.rotation);
+
+        hudWorldVel = rb.linearVelocity;
+        hudLocalVel = inv * hudWorldVel;
+        hudSpeed = hudWorldVel.magnitude;
+
+        // world rad/s -> local deg/s (x = roll, y = yaw, z = pitch)
+        hudLocalAngVelDeg = inv * rb.angularVelocity * Mathf.Rad2Deg;
+
+        // G-load as felt by the pilot (includes gravity), in body axes
+        hudAccel = (hudWorldVel - hudLastVel) / dt;
+        hudLastVel = hudWorldVel;
+        Vector3 specific = inv * (hudAccel - Physics.gravity);
+        hudG = specific.y / 9.81f;                         // positive = pushed into the seat (pulling up)
+        hudGSmooth = Mathf.Lerp(hudGSmooth, hudG, 0.1f);
+
+        // Local +X is forward. AoA positive = nose above the flight path.
+        if (hudLocalVel.x > 0.1f)
+        {
+            hudAoA = Mathf.Atan2(-hudLocalVel.y, hudLocalVel.x) * Mathf.Rad2Deg;
+            hudSideslip = Mathf.Atan2(-hudLocalVel.z, hudLocalVel.x) * Mathf.Rad2Deg; // +Z is left, so positive = drifting right
+        }
+        else hudAoA = hudSideslip = 0f;
     }
-    else hudAoA = hudSideslip = 0f;
-}
 
-static string Fmt(Vector3 v) => $"({v.x,7:F1}, {v.y,7:F1}, {v.z,7:F1})";
+    static string Fmt(Vector3 v) => $"({v.x,7:F1}, {v.y,7:F1}, {v.z,7:F1})";
 
-void OnGUI()
-{
-    if (!showHud || rb == null) return;
+    void OnGUI()
+    {
+        if (!showHud || rb == null) return;
 
-    string text =
-        $"Speed:      {hudSpeed,7:F1} m/s  ({hudSpeed * 3.6f:F0} km/h)\n" +
-        $"Altitude:   {rb.position.y,7:F1} m\n" +
-        $"Vel world:  {Fmt(hudWorldVel)}\n" +
-        $"Vel local:  {Fmt(hudLocalVel)}\n" +
-        $"AngVel local (deg/s)\n" +
-        $"  roll {hudLocalAngVelDeg.x,7:F1}  yaw {hudLocalAngVelDeg.y,7:F1}  pitch {hudLocalAngVelDeg.z,7:F1}\n" +
-        $"Accel world: {Fmt(hudAccel)}\n" +
-        $"G-load:     {hudGSmooth,7:F2} g\n" +
-        $"AoA / Slip: {hudAoA,6:F1}° / {hudSideslip,6:F1}°\n" +
-        $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
-        $"Thrust:     {lastThrust,8:F0} N\n" +
-        $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}";
+        string text =
+            $"Speed:      {hudSpeed,7:F1} m/s  ({hudSpeed * 3.6f:F0} km/h)\n" +
+            $"Altitude:   {rb.position.y,7:F1} m\n" +
+            $"Vel world:  {Fmt(hudWorldVel)}\n" +
+            $"Vel local:  {Fmt(hudLocalVel)}\n" +
+            $"AngVel local (deg/s)\n" +
+            $"  roll {hudLocalAngVelDeg.x,7:F1}  yaw {hudLocalAngVelDeg.y,7:F1}  pitch {hudLocalAngVelDeg.z,7:F1}\n" +
+            $"Accel world: {Fmt(hudAccel)}\n" +
+            $"G-load:     {hudGSmooth,7:F2} g\n" +
+            $"AoA / Slip: {hudAoA,6:F1}° / {hudSideslip,6:F1}°\n" +
+            $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
+            $"Thrust:     {lastThrust,8:F0} N\n" +
+            $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}";
 
-    GUI.Box(new Rect(10, 10, 400, 235), GUIContent.none);
-    GUI.Label(new Rect(18, 14, 385, 230), text);
-}
+        GUI.Box(new Rect(10, 10, 400, 235), GUIContent.none);
+        GUI.Label(new Rect(18, 14, 385, 230), text);
+    }
 
-void OnDrawGizmos()
-{
-    if (!drawDebugRays || rb == null || !Application.isPlaying) return;
+    void OnDrawGizmos()
+    {
+        if (!drawDebugRays || rb == null || !Application.isPlaying) return;
 
-    Vector3 com = rb.worldCenterOfMass;
+        Vector3 com = rb.worldCenterOfMass;
 
-    Gizmos.color = Color.green;                       // velocity
-    Gizmos.DrawRay(com, hudWorldVel * 0.1f);
+        Gizmos.color = Color.green;                       // velocity
+        Gizmos.DrawRay(com, hudWorldVel * 0.1f);
 
-    Gizmos.color = Color.red;                         // angular velocity axis
-    Gizmos.DrawRay(com, rb.angularVelocity * 3f);
+        Gizmos.color = Color.red;                         // angular velocity axis
+        Gizmos.DrawRay(com, rb.angularVelocity * 3f);
 
-    Gizmos.color = Color.yellow;                      // center of mass
-    Gizmos.DrawSphere(com, 0.1f);
-}
+        Gizmos.color = Color.yellow;                      // center of mass
+        Gizmos.DrawSphere(com, 0.1f);
+    }
 }

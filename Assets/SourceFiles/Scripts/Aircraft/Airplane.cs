@@ -1,13 +1,22 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public enum Pylon
+public enum PylonType
 {
     Central,
-    FarRight,
-    FarLeft
+    Pylon_far_right,
+    Pylon_far_left
 }
 
+public struct Pylon{
+    public PylonType m_type;
+    public Transform m_transform;
+
+    public Pylon(PylonType type, Transform transform){
+        m_type = type;
+        m_transform = transform;
+    }
+}
 public enum WingRole
 {
     Hull,
