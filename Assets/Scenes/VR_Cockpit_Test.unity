@@ -709,6 +709,9 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 226009438}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1926015753}
     - targetCorrespondingSourceObject: {fileID: -878739391757895443, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28659313}
@@ -26596,6 +26599,129 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0108, y: 0.0135, z: 0.0050000004}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1926015752 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
+  m_PrefabInstance: {fileID: 28659205}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1926015753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926015752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd5390012d34a5f9551e2a756f622b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CockpitControls
+  stick: {fileID: 89807529}
+  throttle: {fileID: 28659312}
+  gearLever: {fileID: 1056130771}
+  safetyLever: {fileID: 1562957135}
+  ejectHandle: {fileID: 50848488}
+  centreToggle: {fileID: 1662205226}
+  guardCover: {fileID: 1613667935}
+  guardedSwitch: {fileID: 1552040046}
+  knobs:
+  - {fileID: 2106171646}
+  - {fileID: 1391303731}
+  - {fileID: 1502283138}
+  - {fileID: 794488358}
+  - {fileID: 191137279}
+  - {fileID: 533891073}
+  - {fileID: 225409288}
+  - {fileID: 1188845767}
+  - {fileID: 1467513693}
+  - {fileID: 1764716550}
+  - {fileID: 1597147483}
+  - {fileID: 43148543}
+  buttons:
+  - {fileID: 239948350}
+  - {fileID: 1706615515}
+  - {fileID: 761732623}
+  - {fileID: 1801049768}
+  - {fileID: 9265775}
+  - {fileID: 1357061795}
+  - {fileID: 2086098420}
+  - {fileID: 1134891864}
+  - {fileID: 712988725}
+  - {fileID: 1195205804}
+  - {fileID: 554945504}
+  - {fileID: 647624022}
+  - {fileID: 627817067}
+  - {fileID: 252665120}
+  - {fileID: 1806578497}
+  - {fileID: 9396274}
+  - {fileID: 1997256886}
+  - {fileID: 1970419446}
+  - {fileID: 2101526815}
+  - {fileID: 417199564}
+  - {fileID: 476300042}
+  - {fileID: 1257785350}
+  - {fileID: 1926423818}
+  - {fileID: 591724499}
+  - {fileID: 2041966360}
+  - {fileID: 1985599875}
+  - {fileID: 352881150}
+  - {fileID: 822961356}
+  - {fileID: 1803322367}
+  - {fileID: 1093947608}
+  - {fileID: 414683853}
+  - {fileID: 1206102305}
+  - {fileID: 1403992500}
+  - {fileID: 1829145476}
+  - {fileID: 105588740}
+  - {fileID: 1884066462}
+  - {fileID: 232744394}
+  - {fileID: 1093077124}
+  - {fileID: 333596454}
+  - {fileID: 1256843242}
+  - {fileID: 654137639}
+  - {fileID: 1774676504}
+  - {fileID: 310999926}
+  - {fileID: 954892892}
+  - {fileID: 875522888}
+  - {fileID: 1447407125}
+  - {fileID: 670148372}
+  - {fileID: 1320705603}
+  - {fileID: 1924274014}
+  - {fileID: 1380216891}
+  - {fileID: 1705087020}
+  - {fileID: 2134405590}
+  - {fileID: 1443810082}
+  - {fileID: 57054873}
+  - {fileID: 1575546228}
+  - {fileID: 484880182}
+  - {fileID: 998103051}
+  - {fileID: 1708613884}
+  - {fileID: 759012932}
+  - {fileID: 1088224282}
+  - {fileID: 544849583}
+  - {fileID: 541566671}
+  - {fileID: 41814552}
+  - {fileID: 320045375}
+  - {fileID: 1193865934}
+  - {fileID: 912428843}
+  - {fileID: 953492780}
+  - {fileID: 676299796}
+  - {fileID: 402442470}
+  - {fileID: 1180244998}
+  - {fileID: 1178261028}
+  - {fileID: 1788519121}
+  - {fileID: 1349525655}
+  - {fileID: 1206448492}
+  - {fileID: 317181289}
+  - {fileID: 517247117}
+  - {fileID: 2034095700}
+  - {fileID: 188468281}
+  - {fileID: 586537307}
+  - {fileID: 2146639789}
+  - {fileID: 248485761}
+  - {fileID: 542193374}
+  - {fileID: 30114326}
+  - {fileID: 757828813}
 --- !u!1 &1926423813 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1880816497158628206, guid: 277bd2383f6129c43a5db2600498245c, type: 3}

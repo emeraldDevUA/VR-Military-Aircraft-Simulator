@@ -40,6 +40,16 @@ public static partial class CockpitInteractionSetup
         SetUpSwitches(model);
         UseGrabPhysicsLayer(model, grabMask);
         AddPokeGates();
+        SetUpControlsApi(model);
+    }
+
+    private static void SetUpControlsApi(Transform model)
+    {
+        CockpitControls controls = GetOrAdd<CockpitControls>(model.gameObject);
+        controls.knobs.Clear();
+        controls.buttons.Clear();
+        controls.FindControls();
+        EditorUtility.SetDirty(controls);
     }
 
     private static void SetUpStick(Transform model, InteractionLayerMask grabMask)
