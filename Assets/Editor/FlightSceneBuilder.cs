@@ -23,8 +23,8 @@ public static class FlightSceneBuilder
     private const float GroundClearance = 0.05f;
 
     private const float F2Length = 15.52f;
-    private const float EyeBelowCanopyTop = 0.25f;
-    private const float EyeForwardOfCanopyCenter = 0.2f;
+    private const float EyeBehindHud = 0.75f;
+    private const float EyeAboveHud = 0.05f;
 
     private const long CesiumWorldTerrainAssetId = 1;
     // Bing Aerial (asset 2) hangs without reporting an error and stalls terrain refinement.
@@ -182,19 +182,18 @@ public static class FlightSceneBuilder
     // Must run while the jet is still unrotated at the origin, so world bounds match its local axes.
     private static void MoveCameraToCockpit(GameObject jet)
     {
-        foreach (Renderer r in jet.GetComponentsInChildren<Renderer>().Where(r => r.name.Contains("cockpit") || r.name.Contains("canopy")))
-            Debug.Log($"{r.name} bounds center {r.bounds.center} size {r.bounds.size}");
-
-        Renderer canopy = jet.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "F-2-canopy");
-        if (canopy == null)
+        Renderer hud = jet.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "F-2-hud");
+        if (hud == null)
         {
-            Debug.LogWarning("F-2-canopy not found, camera left at chase position");
+            Debug.LogWarning("F-2-hud not found, camera left at chase position");
             return;
         }
 
-        Bounds b = canopy.bounds;
-        Transform cameraPoint = jet.GetComponent<PlayerControllerScript>().cameraPoint;
-        cameraPoint.position = new Vector3(b.center.x - EyeForwardOfCanopyCenter, b.max.y - EyeBelowCanopyTop, b.center.z);
+        var controller = jet.GetComponent<PlayerControllerScript>();
+        Vector3 center = hud.bounds.center;
+        controller.cameraPoint.position = new Vector3(center.x - EyeBehindHud, center.y + EyeAboveHud, center.z);
+        controller.playerCamera.transform.rotation = Quaternion.LookRotation(Vector3.right);
+        controller.playerCamera = null;
     }
 
     private static void SetMaterial(GameObject jet, string rendererName, string materialPath)
