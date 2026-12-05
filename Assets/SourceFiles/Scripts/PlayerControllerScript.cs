@@ -8,14 +8,15 @@ public class PlayerControllerScript : MonoBehaviour
     [Header("References")]
     public Transform cameraPoint;
     public Camera playerCamera;
-    [FormerlySerializedAs("rigidbody")]
-    public Rigidbody rb;                 // auto-filled from this GameObject if left empty
 
+    [FormerlySerializedAs("rigidbody")]
+    public Rigidbody rb
 
     [Header("Aircraft")]
     public float mass = 9500f;
     public Vector3 centerOfMass = new Vector3(-0.7f, 0f, 0f);       // local; X = forward
     public Vector3 inertiaTensor = new Vector3(51068.2f, 142238f, 105310f); // X = roll, Y = yaw, Z = pitch
+
     public float engineThrust = 75000f;
     public float elevatorIncidenceDeg = -7f;   // stabilizer mounting angle; negative = leading edge down
     public float initialTrim = 0f;       // elevator trim at start; negative = nose up (the -7 deg stabilizer incidence already trims level flight)
@@ -40,6 +41,8 @@ public class PlayerControllerScript : MonoBehaviour
 
     private Engine engine;
     private List<Wing> wings;
+    private List<Missile> Missiles = new List<Missile>{};
+
     private InputSource source;
 
     [Header("Orbit Camera")]
@@ -65,8 +68,6 @@ public class PlayerControllerScript : MonoBehaviour
     // Wing indices
     const int LeftWing = 0, RightWing = 1, Elevator = 2, Rudder = 3;
 
-    List<Missile> Missiles = new List<Missile>{};
-
     [Header("Debug HUD")]
     public bool showHud = true;
     public KeyCode hudToggleKey = KeyCode.F3;
@@ -76,30 +77,24 @@ public class PlayerControllerScript : MonoBehaviour
     private float hudSpeed, hudG, hudGSmooth, hudAoA, hudSideslip;
 
     [SerializeField] BulletVisualizer bulletVisualizer;
+
     private MeshFilter mf;
     private readonly Dictionary<PylonType, Transform> pylons = new();
 
-    public Transform GetPylonTransform(PylonType type) => pylons.TryGetValue(type, out Transform t) ? t : null;
-    public bool TryGetPylon(PylonType type, out Pylon pylon)
-    {
-        if (pylons.TryGetValue(type, out Transform t))
-        {
-            pylon = new Pylon(type, t);
-            return true;
-        }
-        pylon = default;
-        return false;
-    }
     void Awake()
     {
-        source = GetComponent<InputSource>();
-        if (rb == null) rb = GetComponent<Rigidbody>();
-
+        // Mesh filter for extracting control surfaces
         mf = GetComponentInChildren<MeshFilter>(); // finds one on this object or a child
         Mesh mesh = mf != null ? mf.sharedMesh : null;
 
+        source = GetComponent<InputSource>();
+        if (rb == null) rb = GetComponent<Rigidbody>();
+
         gun.HitMask = ~LayerMask.GetMask("Player");
-        gun.OnHit += (bullet, hit) => { /* damage, impact FX */ };
+        gun.OnHit += (bullet, hit) => {
+            Debug.Log("Hit");
+        };
+
         GetComponent<BulletVisualizer>().Bind(gun);
 
         foreach (PylonType p in System.Enum.GetValues(typeof(PylonType)))
@@ -108,6 +103,7 @@ public class PlayerControllerScript : MonoBehaviour
             if (t != null) pylons[p] = t;
             else Debug.LogWarning($"Pylon transform '{p}' not found on {name}");
         }
+
     }
 
     void Start()
@@ -185,11 +181,13 @@ public class PlayerControllerScript : MonoBehaviour
         GameObject instance = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_right);
         if (instance != null)
         {
-            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+            var missile = new Missile(instance.GetComponent<Rigidbody>(),
+                                      infraredHomingSystem,
+                                      new Engine(38000.0, 1.0));
 
-            plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform),
-            new Missile(instance.GetComponent<Rigidbody>(), infraredHomingSystem, new Engine(38000.0, 1.0)));
+            MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
 
+            plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform), missile);
         }
 
         InfraredHomingSystem infraredHomingSystem2 = new InfraredHomingSystem();
@@ -234,8 +232,6 @@ public class PlayerControllerScript : MonoBehaviour
             new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(0.0, 0.0)));
 
         }
-
-
 
         if (playerCamera != null)
         {
@@ -309,11 +305,11 @@ public class PlayerControllerScript : MonoBehaviour
 
         if (Input.GetMouseButton(0))
         {
-            cameraYaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-
+            float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
             float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
-            cameraPitch += invertOrbitY ? mouseY : -mouseY;
 
+            cameraYaw += mouseX;
+            cameraPitch += invertOrbitY ? mouseY : -mouseY;
             cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
         }
 
@@ -375,6 +371,7 @@ public class PlayerControllerScript : MonoBehaviour
         if (Time.frameCount % 30 == 0)
             Debug.Log($"ail raw {a:F2} [{aMin:F2}..{aMax:F2}]  rud raw {r:F2} [{rMin:F2}..{rMax:F2}]");
     }
+
     void FixedUpdate()
     {
         FlightInput inp = source.input;
@@ -468,5 +465,16 @@ public class PlayerControllerScript : MonoBehaviour
 
         Gizmos.color = Color.yellow;                      // center of mass
         Gizmos.DrawSphere(com, 0.1f);
+    }
+
+    public bool TryGetPylon(PylonType type, out Pylon pylon)
+    {
+        if (pylons.TryGetValue(type, out Transform t))
+        {
+            pylon = new Pylon(type, t);
+            return true;
+        }
+        pylon = default;
+        return false;
     }
 }

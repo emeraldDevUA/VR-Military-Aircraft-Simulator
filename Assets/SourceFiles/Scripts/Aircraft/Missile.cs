@@ -62,7 +62,7 @@ public class Missile
 
     }
 
-        public void computeForces(){
+     public void computeForces(){
     // Extract control values from the input class
     float propulsionForce = (float)m_engine.computePropulsionForce();
 
@@ -74,7 +74,10 @@ public class Missile
               $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
     m_rigidBody.AddForce(force);
-
+        foreach (Wing wing in wings.Values)
+        {
+            wing.Apply(m_rigidBody);
+        }
     // Draw the force vector in the Scene view (scaled down so it's visible)
     Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
         }
@@ -98,6 +101,12 @@ public class Missile
             // m_warhead.detonate();_h
         }
     }
+
+        public void AddWing(MissileControlSurface role, Wing wing)
+        {
+            wings[role] = wing;
+        }
+
 
     public static float GetDeflection(MissileInput input, MissileControlSurface surface)
     {
