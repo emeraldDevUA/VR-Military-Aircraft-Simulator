@@ -61,6 +61,23 @@ public class Missile
         }
 
     }
+
+        public void computeForces(){
+    // Extract control values from the input class
+    float propulsionForce = (float)m_engine.computePropulsionForce();
+
+    Vector3 direction = m_rigidBody.rotation * Vector3.right;
+    Vector3 force = direction * propulsionForce;
+
+    Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
+              $"direction={direction}, force={force}, " +
+              $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
+
+    m_rigidBody.AddForce(force);
+
+    // Draw the force vector in the Scene view (scaled down so it's visible)
+    Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
+        }
     
     // Called when the pilot tries to lock the missile onto the target
     public void TryLock(Target target) {
@@ -104,6 +121,28 @@ public class Missile
 
             default:
                 return 0f; // rollerons are passive
+        }
+    }
+
+    public void Release(Rigidbody planeRb)
+    {
+        // 1. Detach from the pylon, keeping the current world pose
+        m_rigidBody.transform.SetParent(null, true);
+
+        // 2. Make it a normal physics body again
+        m_rigidBody.isKinematic = false;
+        m_rigidBody.useGravity = true;
+
+        // 3. Inherit the plane's motion (use `velocity` on Unity versions before 6)
+        m_rigidBody.linearVelocity = planeRb.linearVelocity;
+        m_rigidBody.angularVelocity = planeRb.angularVelocity;
+
+        // 4. Re-enable colliders, but not against the plane
+        foreach (Collider c in m_rigidBody.GetComponentsInChildren<Collider>())
+        {
+            c.enabled = true;
+            foreach (Collider planeCol in planeRb.GetComponentsInChildren<Collider>())
+                Physics.IgnoreCollision(c, planeCol);
         }
     }
     

@@ -65,6 +65,7 @@ public class PlayerControllerScript : MonoBehaviour
     // Wing indices
     const int LeftWing = 0, RightWing = 1, Elevator = 2, Rudder = 3;
 
+    List<Missile> Missiles = new List<Missile>{};
 
     [Header("Debug HUD")]
     public bool showHud = true;
@@ -187,7 +188,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform),
-            new Missile(instance.GetComponent<Rigidbody>(), infraredHomingSystem, new Engine(0.0, 0.0)));
+            new Missile(instance.GetComponent<Rigidbody>(), infraredHomingSystem, new Engine(38000.0, 1.0)));
 
         }
 
@@ -199,11 +200,9 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
-            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(0.0, 0.0)));
+            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(38000.0, 1.0)));
 
         }
-
-
 
         GameObject prefab2 = Resources.Load<GameObject>("AIM-9"); // path without extension
         if (prefab2 == null)
@@ -318,6 +317,19 @@ public class PlayerControllerScript : MonoBehaviour
             cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
         }
 
+        if(source.buttonPressed[3]){
+            var missile = plane.ReleaseLoad(PylonType.Pylon_far_right);
+            if(missile != null){
+                Missiles.Add(missile);
+            }
+        }
+
+        if(source.buttonPressed[1]){
+            var missile = plane.ReleaseLoad(PylonType.Pylon11);
+            if(missile != null){
+                Missiles.Add(missile);
+            }
+        }
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
 
@@ -383,6 +395,11 @@ public class PlayerControllerScript : MonoBehaviour
         }
         UpdateHudData();
         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
+
+        foreach(Missile m in Missiles){
+            m.computeForces();
+        }
+
     }
 
     void UpdateHudData()

@@ -20,8 +20,8 @@ public enum PylonType
 }
 
 public struct Pylon{
-    public PylonType m_type;
-    public Transform m_transform;
+    public PylonType m_type{get; set;}
+    public Transform m_transform{get; set;}
 
     public Pylon(PylonType type, Transform transform){
         m_type = type;
@@ -133,6 +133,21 @@ public class Airplane
     public void SetAirbrake(bool enabled)
     {
         AirbrakeEnabled = enabled;
+    }
+
+    public Missile ReleaseLoad(PylonType type)
+    {
+        foreach (var pair in missiles)
+        {
+            if (pair.Key.m_type == type && pair.Value != null)
+            {
+                pair.Value.Release(rigidbody);
+                missiles.Remove(pair.Key);
+                return pair.Value;
+            }
+        }
+
+        return null;
     }
 
 [Header("AoA limits")]
