@@ -64,23 +64,23 @@ public class Missile
 
      public void computeForces(){
     // Extract control values from the input class
-    float propulsionForce = (float)m_engine.computePropulsionForce();
+        float propulsionForce = (float)m_engine.computePropulsionForce();
 
-    Vector3 direction = m_rigidBody.rotation * Vector3.right;
-    Vector3 force = direction * propulsionForce;
+        Vector3 direction = m_rigidBody.rotation * Vector3.right;
+        Vector3 force = -direction * propulsionForce;
 
-    Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
-              $"direction={direction}, force={force}, " +
-              $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
+        Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
+                  $"direction={direction}, force={force}, " +
+                  $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
-    m_rigidBody.AddForce(force);
-        foreach (Wing wing in wings.Values)
-        {
-            wing.Apply(m_rigidBody);
-        }
-    // Draw the force vector in the Scene view (scaled down so it's visible)
-    Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
-        }
+        m_rigidBody.AddForce(force);
+            foreach (Wing wing in wings.Values)
+            {
+                wing.Apply(m_rigidBody);
+            }
+        // Draw the force vector in the Scene view (scaled down so it's visible)
+            Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
+    }
     
     // Called when the pilot tries to lock the missile onto the target
     public void TryLock(Target target) {

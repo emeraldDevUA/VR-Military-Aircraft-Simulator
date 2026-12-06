@@ -10,7 +10,7 @@ public class PlayerControllerScript : MonoBehaviour
     public Camera playerCamera;
 
     [FormerlySerializedAs("rigidbody")]
-    public Rigidbody rb
+    public Rigidbody rb;
 
     [Header("Aircraft")]
     public float mass = 9500f;
@@ -184,9 +184,9 @@ public class PlayerControllerScript : MonoBehaviour
             var missile = new Missile(instance.GetComponent<Rigidbody>(),
                                       infraredHomingSystem,
                                       new Engine(38000.0, 1.0));
-
+            Debug.Log($"MASS: {instance.GetComponent<Rigidbody>().mass}");
             MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
-
+            instance.GetComponent<Rigidbody>().maxAngularVelocity = 20f;
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform), missile);
         }
 
@@ -340,28 +340,45 @@ public class PlayerControllerScript : MonoBehaviour
 
     float aMin, aMax, rMin, rMax;
 
+    [Header("Camera Follow")]
+    public float followSmoothTime = 0.25f;   // bigger = more rotational lag
+
+    private Quaternion smoothedRotation = Quaternion.identity;
+    private bool wasFollowing;
+
     void LateUpdate()
     {
-        if (playerCamera == null || !cameraFollow) return;
+        if (playerCamera == null) return;
 
-        Vector3 aircraftOrigin = transform.TransformPoint(Vector3.zero);
+        Vector3 aircraftOrigin = transform.position;
 
-        Quaternion orbitRotation = Quaternion.Euler(
-            cameraPitch,
-            cameraYaw,
-            0f
-        );
-
+        Quaternion orbitRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
         Vector3 orbitDirection = orbitRotation * Vector3.forward;
+        Vector3 up = Vector3.up;
 
-        // Fixed distance from the aircraft origin.
-        playerCamera.transform.position =
-            aircraftOrigin + orbitDirection * orbitDistance;
+        if (cameraFollow)
+        {
+            // Snap on the first frame after enabling.
+            if (!wasFollowing)
+                smoothedRotation = transform.rotation;
 
-        // Look at the aircraft origin.
+            // Frame-rate independent exponential smoothing of the aircraft's rotation.
+            float t = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(followSmoothTime, 0.0001f));
+            smoothedRotation = Quaternion.Slerp(smoothedRotation, transform.rotation, t);
+
+            // Orbit offset is expressed relative to the lagged aircraft rotation.
+            orbitDirection = smoothedRotation * orbitDirection;
+            up = smoothedRotation * Vector3.up;
+        }
+
+        wasFollowing = cameraFollow;
+
+        // Position is never smoothed, so the distance is always exactly orbitDistance.
+        playerCamera.transform.position = aircraftOrigin + orbitDirection * orbitDistance;
+
         playerCamera.transform.rotation = Quaternion.LookRotation(
             aircraftOrigin - playerCamera.transform.position,
-            Vector3.up
+            up
         );
 
         float a = Input.GetAxisRaw(source.aileronAxis);
