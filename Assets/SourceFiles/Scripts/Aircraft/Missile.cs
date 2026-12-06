@@ -20,6 +20,7 @@ public enum MissileControlSurface
 }
 
 
+
 public class Missile
 {
 
@@ -32,7 +33,12 @@ public class Missile
     
     private HomingSystem m_homingSystem;
     // warhead
-    
+
+    public bool rateDamping = true;      // untick to compare with the bare airframe
+    public float rollDamping = 5e4f;    // N*m per rad/s about the forward axis
+    public float pitchDamping = 3e5f;    // N*m per rad/s about the wing axis
+    public float yawDamping = 3e5f;    // N*m per rad/s about the vertical axis
+
 
     public Missile(Rigidbody rigidBody, HomingSystem homingSystem, Engine engine)
     {
@@ -74,12 +80,20 @@ public class Missile
                   $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
         m_rigidBody.AddForce(force);
-            foreach (Wing wing in wings.Values)
-            {
-                wing.Apply(m_rigidBody);
-            }
+        foreach (Wing wing in wings.Values){
+            wing.Apply(m_rigidBody);
+        }
+
+        if (rateDamping)
+        {
+            // local angular velocity: x = roll, y = yaw, z = pitch
+            Vector3 wl = Quaternion.Inverse(m_rigidBody.rotation) * m_rigidBody.angularVelocity;
+            Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
+            m_rigidBody.AddTorque(m_rigidBody.rotation * damp);
+        }
+
         // Draw the force vector in the Scene view (scaled down so it's visible)
-            Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
+        Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
     }
     
     // Called when the pilot tries to lock the missile onto the target
