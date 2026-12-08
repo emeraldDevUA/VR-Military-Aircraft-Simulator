@@ -1,13 +1,33 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public enum Pylon
+public enum PylonType
 {
-    Central,
-    FarRight,
-    FarLeft
+    Pylon_far_right,
+    Pylon_far_left,
+    Pylon,
+    Pylon1,
+    Pylon2,
+    Pylon3,
+    Pylon4,
+    Pylon5,
+    Pylon6,
+    Pylon7,
+    Pylon8,
+    Pylon9,
+    Pylon10,
+    Pylon11
 }
 
+public struct Pylon{
+    public PylonType m_type{get; set;}
+    public Transform m_transform{get; set;}
+
+    public Pylon(PylonType type, Transform transform){
+        m_type = type;
+        m_transform = transform;
+    }
+}
 public enum WingRole
 {
     Hull,
@@ -49,6 +69,11 @@ public class Airplane
     private readonly Dictionary<WingRole, Wing> wings = new();
     private readonly Dictionary<ControlSurface, Transform> controlSurfaces = new();
     private readonly Dictionary<Pylon, Missile> missiles = new();
+
+    public bool rateDamping = true;      // untick to compare with the bare airframe
+    public float rollDamping = 5e4f;    // N*m per rad/s about the forward axis
+    public float pitchDamping = 3e5f;    // N*m per rad/s about the wing axis
+    public float yawDamping = 3e5f;    // N*m per rad/s about the vertical axis
 
     // Physics
     private Rigidbody rigidbody;
@@ -115,137 +140,159 @@ public class Airplane
         AirbrakeEnabled = enabled;
     }
 
-[Header("AoA limits")]
-[SerializeField] private float aoaLimitDeg   = 26f;    // upper
-[SerializeField] private float aoaMinDeg     = -20f;   // lower (negative)
-[SerializeField] private float aoaMarginDeg  = 2f;
-[SerializeField] private float elevatorSign  = -1f;    // +1 if positive elevator INCREASES AoA
-[SerializeField] private float holdAoaTarget = 0f;
-[SerializeField] private float lowerTrackTau = 0.3f;   // s, lower limiter integrator tracking (0.2-0.5)
-
-[Header("Pitch hold (no input)")]
-[SerializeField] private float holdDeadzone = 0.02f;   // |elevator input| below this = "no input"
-[SerializeField] private float holdMaxPitch = 80f;     // hold disabled beyond this pitch (deg)
-
-private PIDController aoaLimiter      = new PIDController(0.095f, 0.05f, 0.005f);
-private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
-private PIDController pitchHold       = new PIDController(0.05f, 0.01f, 0.01f);
-private PIDController aoaHold         = new PIDController(0.05f, 0.02f, 0.01f);
-
-private bool  holdActive;
-private float holdTargetPitch;
-
-public void ResetControllers()
-{
-    aoaLimiter.Reset();
-    aoaLowerLimiter.Reset();
-    pitchHold.Reset();
-    aoaHold.Reset();
-    holdActive = false;
-}
-
-public void ComputeForces(FlightInput input)
-{
-    if (rigidbody == null) return;
-    float dt = Time.fixedDeltaTime;
-
-    Quaternion rot = rigidbody.rotation;
-    Vector3 localVel = Quaternion.Inverse(rot) * rigidbody.linearVelocity;
-
-    // Angle of attack
-    float aoaDeg = localVel.x > 0.1f
-        ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
-        : 0f;
-
-    // Pitch attitude (nose above horizon)
-    Vector3 fwd = rot * Vector3.right;
-    float pitchDeg = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;
-
-    // ---------- Stage 0: pilot command / pitch hold ----------
-    // Everything below works in the "AoA-increasing" direction.
-    float manualCmd  = Mathf.Clamp(elevatorSign * (input.elevator + input.trim), -1f, 1f);
-    bool pilotActive = Mathf.Abs(input.elevator) > holdDeadzone;
-    bool holdAllowed = Mathf.Abs(pitchDeg) < holdMaxPitch;
-
-    // 1 = wings roughly level (bank < ~45°), 0 = bank > ~72° or inverted
-    float upY    = (rot * Vector3.up).y;
-    float wPitch = Mathf.Clamp01((upY - 0.3f) / 0.4f);
-
-    float pilotCmd;
-    if (pilotActive || !holdAllowed)
+    public Missile ReleaseLoad(PylonType type)
     {
+        foreach (var pair in missiles)
+        {
+            if (pair.Key.m_type == type && pair.Value != null)
+            {
+                pair.Value.Release(rigidbody);
+                missiles.Remove(pair.Key);
+                return pair.Value;
+            }
+        }
+
+        return null;
+    }
+
+    [Header("AoA limits")]
+    [SerializeField] private float aoaLimitDeg   = 26f;    // upper
+    [SerializeField] private float aoaMinDeg     = -20f;   // lower (negative)
+    [SerializeField] private float aoaMarginDeg  = 2f;
+    [SerializeField] private float elevatorSign  = -1f;    // +1 if positive elevator INCREASES AoA
+    [SerializeField] private float holdAoaTarget = 0f;
+    [SerializeField] private float lowerTrackTau = 0.3f;   // s, lower limiter integrator tracking (0.2-0.5)
+
+    [Header("Pitch hold (no input)")]
+    [SerializeField] private float holdDeadzone = 0.02f;   // |elevator input| below this = "no input"
+    [SerializeField] private float holdMaxPitch = 80f;     // hold disabled beyond this pitch (deg)
+
+    private PIDController aoaLimiter      = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
+    private PIDController pitchHold       = new PIDController(0.05f, 0.01f, 0.01f);
+    private PIDController aoaHold         = new PIDController(0.05f, 0.02f, 0.01f);
+
+    private bool  holdActive;
+    private float holdTargetPitch;
+
+    public void ResetControllers()
+    {
+        aoaLimiter.Reset();
+        aoaLowerLimiter.Reset();
+        pitchHold.Reset();
+        aoaHold.Reset();
         holdActive = false;
-        pitchHold.Calculate(pitchDeg, pitchDeg, dt);
-        pitchHold.TrackOutput(manualCmd);
-        aoaHold.Calculate(aoaDeg, aoaDeg, dt);
-        aoaHold.TrackOutput(manualCmd);
-        pilotCmd = manualCmd;
     }
-    else
+
+    public void ComputeForces(FlightInput input)
     {
-        if (!holdActive) { holdActive = true; holdTargetPitch = pitchDeg; }
-        if (wPitch < 0.5f) holdTargetPitch = pitchDeg;   // while banked, keep re-capturing
+        if (rigidbody == null) return;
+        float dt = Time.fixedDeltaTime;
 
-        float pitchOut = pitchHold.Calculate(pitchDeg, holdTargetPitch, dt);
-        float aoaOut   = aoaHold.Calculate(aoaDeg, holdAoaTarget, dt);
+        Quaternion rot = rigidbody.rotation;
+        Vector3 localVel = Quaternion.Inverse(rot) * rigidbody.linearVelocity;
 
-        pilotCmd = wPitch * pitchOut + (1f - wPitch) * aoaOut;
+        // Angle of attack
+        float aoaDeg = localVel.x > 0.1f
+            ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
+            : 0f;
 
-        // The inactive PID follows the blended command so its integrator can't wind up
-        if (wPitch < 0.05f) pitchHold.TrackOutput(pilotCmd);
-        if (wPitch > 0.95f) aoaHold.TrackOutput(pilotCmd);
+        // Pitch attitude (nose above horizon)
+        Vector3 fwd = rot * Vector3.right;
+        float pitchDeg = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+        // ---------- Stage 0: pilot command / pitch hold ----------
+        // Everything below works in the "AoA-increasing" direction.
+        float manualCmd  = Mathf.Clamp(elevatorSign * (input.elevator + input.trim), -1f, 1f);
+        bool pilotActive = Mathf.Abs(input.elevator) > holdDeadzone;
+        bool holdAllowed = Mathf.Abs(pitchDeg) < holdMaxPitch;
+
+        // 1 = wings roughly level (bank < ~45°), 0 = bank > ~72° or inverted
+        float upY    = (rot * Vector3.up).y;
+        float wPitch = Mathf.Clamp01((upY - 0.3f) / 0.4f);
+
+        float pilotCmd;
+        if (pilotActive || !holdAllowed)
+        {
+            holdActive = false;
+            pitchHold.Calculate(pitchDeg, pitchDeg, dt);
+            pitchHold.TrackOutput(manualCmd);
+            aoaHold.Calculate(aoaDeg, aoaDeg, dt);
+            aoaHold.TrackOutput(manualCmd);
+            pilotCmd = manualCmd;
+        }
+        else
+        {
+            if (!holdActive) { holdActive = true; holdTargetPitch = pitchDeg; }
+            if (wPitch < 0.5f) holdTargetPitch = pitchDeg;   // while banked, keep re-capturing
+
+            float pitchOut = pitchHold.Calculate(pitchDeg, holdTargetPitch, dt);
+            float aoaOut   = aoaHold.Calculate(aoaDeg, holdAoaTarget, dt);
+
+            pilotCmd = wPitch * pitchOut + (1f - wPitch) * aoaOut;
+
+            // The inactive PID follows the blended command so its integrator can't wind up
+            if (wPitch < 0.05f) pitchHold.TrackOutput(pilotCmd);
+            if (wPitch > 0.95f) aoaHold.TrackOutput(pilotCmd);
+        }
+
+        // ---------- Stage 1: upper AoA limit ----------
+        float limitCmd = aoaLimiter.Calculate(aoaDeg, aoaLimitDeg - aoaMarginDeg, dt);
+        float finalCmd;
+        if (limitCmd >= pilotCmd)
+        {
+            finalCmd = pilotCmd;
+            aoaLimiter.TrackOutput(pilotCmd);
+        }
+        else
+        {
+            finalCmd = limitCmd;
+        }
+
+        // ---------- Stage 2: lower AoA limit (always active) ----------
+        float lowerCmd = aoaLowerLimiter.Calculate(aoaDeg, aoaMinDeg + aoaMarginDeg, dt);
+        if (lowerCmd <= finalCmd)
+        {
+            // Inactive: integrator follows the command gradually, so position error can build up
+            aoaLowerLimiter.TrackOutput(finalCmd, dt, lowerTrackTau);
+        }
+        else
+        {
+            finalCmd = lowerCmd;   // active: floor the AoA-increasing command
+        }
+
+        float elevator = elevatorSign * finalCmd;
+
+        // ---------- Apply ----------
+        SetThrottle(input.throttle);
+        float propulsionForce = (float)engine.computePropulsionForce();
+        rigidbody.AddForce(rot * Vector3.right * propulsionForce);
+
+        wings[WingRole.LeftWing].ControlInput     =  input.aileron;
+        wings[WingRole.RightWing].ControlInput    = -input.aileron;
+        wings[WingRole.ElevatorWing].ControlInput =  elevator;
+        wings[WingRole.RudderWing].ControlInput   =  input.rudder;
+
+        AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
+        Quaternion inverseOrientation = Quaternion.Inverse(rot);
+
+        foreach (Wing wing in wings.Values)
+        {
+            wing.Apply(rigidbody, inverseOrientation, airDensity);
+        }
+
+
+        if (rateDamping){
+            // local angular velocity: x = roll, y = yaw, z = pitch
+            Vector3 wl = inverseOrientation * rigidbody.angularVelocity;
+            Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
+            rigidbody.AddTorque(rigidbody.rotation * damp);
+        }
+        // Engine thrust
+        // Wing lift
+        // Aerodynamic drag
+        // Additional forces from aircraft systems
     }
-
-    // ---------- Stage 1: upper AoA limit ----------
-    float limitCmd = aoaLimiter.Calculate(aoaDeg, aoaLimitDeg - aoaMarginDeg, dt);
-    float finalCmd;
-    if (limitCmd >= pilotCmd)
-    {
-        finalCmd = pilotCmd;
-        aoaLimiter.TrackOutput(pilotCmd);
-    }
-    else
-    {
-        finalCmd = limitCmd;
-    }
-
-    // ---------- Stage 2: lower AoA limit (always active) ----------
-    float lowerCmd = aoaLowerLimiter.Calculate(aoaDeg, aoaMinDeg + aoaMarginDeg, dt);
-    if (lowerCmd <= finalCmd)
-    {
-        // Inactive: integrator follows the command gradually, so position error can build up
-        aoaLowerLimiter.TrackOutput(finalCmd, dt, lowerTrackTau);
-    }
-    else
-    {
-        finalCmd = lowerCmd;   // active: floor the AoA-increasing command
-    }
-
-    float elevator = elevatorSign * finalCmd;
-
-    // ---------- Apply ----------
-    SetThrottle(input.throttle);
-    float propulsionForce = (float)engine.computePropulsionForce();
-    rigidbody.AddForce(rot * Vector3.right * propulsionForce);
-
-    wings[WingRole.LeftWing].ControlInput     =  input.aileron;
-    wings[WingRole.RightWing].ControlInput    = -input.aileron;
-    wings[WingRole.ElevatorWing].ControlInput =  elevator;
-    wings[WingRole.RudderWing].ControlInput   =  input.rudder;
-
-    AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
-    Quaternion inverseOrientation = Quaternion.Inverse(rot);
-
-    foreach (Wing wing in wings.Values)
-    {
-        wing.Apply(rigidbody, inverseOrientation, airDensity);
-    }
-
-    // Engine thrust
-    // Wing lift
-    // Aerodynamic drag
-    // Additional forces from aircraft systems
-}
     // Visual updates
     public void UpdateAnimations(FlightInput input)
     {
