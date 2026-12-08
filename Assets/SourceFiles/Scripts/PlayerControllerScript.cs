@@ -18,15 +18,9 @@ public class PlayerControllerScript : MonoBehaviour
     public Vector3 inertiaTensor = new Vector3(51068.2f, 142238f, 105310f); // X = roll, Y = yaw, Z = pitch
 
     public float engineThrust = 75000f;
-    public float elevatorIncidenceDeg = -7f;   // stabilizer mounting angle; negative = leading edge down
+    public float elevatorIncidenceDeg = 0f;   // stabilizer mounting angle; negative = leading edge down
     public float initialTrim = 0f;       // elevator trim at start; negative = nose up (the -7 deg stabilizer incidence already trims level flight)
     public float initialThrottle = 0.2f; // 0..1; thrust is scaled by the throttle (Shift / Ctrl in keyboard mode)
-
-    [Header("Rate damping (stability augmentation)")]
-    public bool rateDamping = true;      // untick to compare with the bare airframe
-    public float rollDamping = 5e4f;    // N*m per rad/s about the forward axis
-    public float pitchDamping = 3e5f;    // N*m per rad/s about the wing axis
-    public float yawDamping = 3e5f;    // N*m per rad/s about the vertical axis
 
     [Header("Start state")]
     public float startAltitude = 100f;
@@ -35,12 +29,11 @@ public class PlayerControllerScript : MonoBehaviour
 
     [Header("Debug")]
     public bool logState = true;
-    public bool applyAero = true;        // untick to test the rigidbody without any aerodynamic force
+    public bool applyAero = true;
     public bool drawDebugRays = true;
     public float debugRayScale = 0.0002f;
 
     private Engine engine;
-    private List<Wing> wings;
     private List<Missile> Missiles = new List<Missile>{};
 
     private InputSource source;
@@ -65,8 +58,6 @@ public class PlayerControllerScript : MonoBehaviour
     private Gun gun = new Gun(new Vector3(4.58f, 0.2f, 0.691f), new Vector3(0, 0, 1), 125);
     private Airplane plane;
 
-    // Wing indices
-    const int LeftWing = 0, RightWing = 1, Elevator = 2, Rudder = 3;
 
     [Header("Debug HUD")]
     public bool showHud = true;
@@ -81,10 +72,18 @@ public class PlayerControllerScript : MonoBehaviour
     private MeshFilter mf;
     private readonly Dictionary<PylonType, Transform> pylons = new();
 
+    float aMin, aMax, rMin, rMax;
+
+    // Camera lag effect, kinda looks a little bit sickening, which is the expected behaviour
+    [Header("Camera Follow")]
+    public float followSmoothTime = 0.25f;
+    private bool wasFollowing;
+    private Quaternion smoothedRotation = Quaternion.identity;
+
     void Awake()
     {
         // Mesh filter for extracting control surfaces
-        mf = GetComponentInChildren<MeshFilter>(); // finds one on this object or a child
+        mf = GetComponentInChildren<MeshFilter>();
         Mesh mesh = mf != null ? mf.sharedMesh : null;
 
         source = GetComponent<InputSource>();
@@ -169,7 +168,7 @@ public class PlayerControllerScript : MonoBehaviour
         plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
               wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca0012));
 
-        GameObject prefab = Resources.Load<GameObject>("AIM-120"); // path without extension
+        GameObject prefab = Resources.Load<GameObject>("AIM-120");
         if (prefab == null)
         {
             Debug.LogError("Missile prefab not found");
@@ -217,7 +216,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
-            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new Engine(0.0, 0.0)));
+            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new Engine(5200, 1.0)));
 
         }
 
@@ -229,7 +228,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
-            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(0.0, 0.0)));
+            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(5200, 1.0)));
 
         }
 
@@ -260,7 +259,6 @@ public class PlayerControllerScript : MonoBehaviour
 
         hudLastVel = rb.linearVelocity;
     }
-
 
     /// <summary>
     /// Spawns a missile on the given pylon in an inert state (kinematic, no gravity, no colliders).
@@ -337,15 +335,6 @@ public class PlayerControllerScript : MonoBehaviour
         Debug.Log($"InputSource mode = {source.mode}");
     }
 
-
-    float aMin, aMax, rMin, rMax;
-
-    [Header("Camera Follow")]
-    public float followSmoothTime = 0.25f;   // bigger = more rotational lag
-
-    private Quaternion smoothedRotation = Quaternion.identity;
-    private bool wasFollowing;
-
     void LateUpdate()
     {
         if (playerCamera == null) return;
@@ -397,15 +386,8 @@ public class PlayerControllerScript : MonoBehaviour
         {
             float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
             lastThrust = thrust;
-
             plane.ComputeForces(inp);
-            if (rateDamping)
-            {
-                // local angular velocity: x = roll, y = yaw, z = pitch
-                Vector3 wl = Quaternion.Inverse(rb.rotation) * rb.angularVelocity;
-                Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
-                rb.AddTorque(rb.rotation * damp);
-            }
+
         }
         UpdateHudData();
         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
