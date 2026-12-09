@@ -19,8 +19,6 @@ public enum MissileControlSurface
     RolleronRight
 }
 
-
-
 public class Missile
 {
 
@@ -83,6 +81,8 @@ public class Missile
         foreach (Wing wing in wings.Values){
             wing.Apply(m_rigidBody);
         }
+
+        // vars = convertToPolar();
 
         if (rateDamping)
         {
