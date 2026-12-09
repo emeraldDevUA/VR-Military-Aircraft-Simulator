@@ -106,6 +106,7 @@ public class Airplane
         Transform transform)
     {
         controlSurfaces[surface] = transform;
+        restRotations[surface]   = transform.localRotation;   // this line is the missing piece
     }
 
     public void AttachMissile(Pylon pylon, Missile missile)
@@ -330,7 +331,7 @@ public class Airplane
         float max = GetMaxDeflection(surface);
         float angle;
 
-        Vector3 hingeAxis = Vector3.right;
+        Vector3 hingeAxis = Vector3.forward;
 
         switch (surface)
         {

@@ -35,6 +35,7 @@ public class PlayerControllerScript : MonoBehaviour
 
     private Engine engine;
     private List<Missile> Missiles = new List<Missile>{};
+    private readonly Dictionary<ControlSurface, Transform> ControlSurfaceTransforms = new();
 
     private InputSource source;
 
@@ -80,6 +81,28 @@ public class PlayerControllerScript : MonoBehaviour
     private bool wasFollowing;
     private Quaternion smoothedRotation = Quaternion.identity;
 
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        foreach (Transform child in root)
+        {
+            if (child.name == name) return child;
+            Transform found = FindDeep(child, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+
+    private static readonly (ControlSurface type, string name)[] surfaceMap =
+    {
+        (ControlSurface.Elevator,     "ElevatorPivot"),
+        (ControlSurface.Rudder,       "RudderPivot"),
+        (ControlSurface.RightAileron, "AileronRightPivot"),
+        (ControlSurface.LeftAileron,  "AileronLeftPivot"),
+    };
+
+
     void Awake()
     {
         // Mesh filter for extracting control surfaces
@@ -103,6 +126,15 @@ public class PlayerControllerScript : MonoBehaviour
             else Debug.LogWarning($"Pylon transform '{p}' not found on {name}");
         }
 
+
+        foreach (var (type, pivotName) in surfaceMap)
+        {
+            Transform t = FindDeep(transform, pivotName);
+            if (t != null)
+                ControlSurfaceTransforms.Add(type, t);
+            else
+                Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
+        }
     }
 
     void Start()
@@ -167,6 +199,10 @@ public class PlayerControllerScript : MonoBehaviour
 
         plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
               wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca0012));
+
+        foreach(var (surface, transform) in ControlSurfaceTransforms){
+            plane.AddControlSurface(surface, transform);
+        }
 
         GameObject prefab = Resources.Load<GameObject>("AIM-120");
         if (prefab == null)
@@ -333,6 +369,9 @@ public class PlayerControllerScript : MonoBehaviour
             maxOrbitDistance
         );
         Debug.Log($"InputSource mode = {source.mode}");
+
+
+        plane.UpdateAnimations( source.input);
     }
 
     void LateUpdate()
@@ -381,7 +420,6 @@ public class PlayerControllerScript : MonoBehaviour
     void FixedUpdate()
     {
         FlightInput inp = source.input;
-
         if (applyAero)
         {
             float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
