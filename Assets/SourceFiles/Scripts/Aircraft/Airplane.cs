@@ -323,6 +323,24 @@ public class Airplane
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
 
+    [Header("Rudder hinge")]
+    [Tooltip("Angle of the hinge line aft of vertical, in degrees. Measure it from the mesh.")]
+    [SerializeField] private float rudderRakeAngle = 28f;
+
+    // Axis in the surface's rest-local space. Assumes local +Y is up and +Z is forward.
+    // Aft lean = negative Z. Swap components if your mesh axes differ.
+    private Vector3 GetHingeAxis(ControlSurface surface)
+    {
+        switch (surface)
+        {
+            case ControlSurface.Rudder:
+                float r = rudderRakeAngle * Mathf.Deg2Rad;
+                return new Vector3(0f, Mathf.Cos(r), -Mathf.Sin(r)).normalized;
+            default:
+                return Vector3.forward;
+        }
+    }
+
     private void AnimateControlSurface(ControlSurface surface, FlightInput controlInput)
     {
         if (!controlSurfaces.TryGetValue(surface, out Transform t))
@@ -331,30 +349,25 @@ public class Airplane
         float max = GetMaxDeflection(surface);
         float angle;
 
-        Vector3 hingeAxis = Vector3.forward;
-
         switch (surface)
         {
             case ControlSurface.LeftAileron:
                 angle = controlInput.aileron * max;
                 break;
-
             case ControlSurface.RightAileron:
-                angle = -controlInput.aileron * max;   // opposite to the left one
+                angle = -controlInput.aileron * max;
                 break;
-
             case ControlSurface.Rudder:
                 angle = controlInput.rudder * max;
-                hingeAxis = Vector3.up;
                 break;
-
             case ControlSurface.Elevator:
                 angle = controlInput.elevator * max;
                 break;
-
             default:
                 return;
         }
+
+        Vector3 hingeAxis = GetHingeAxis(surface);
 
         Quaternion target = restRotations[surface] * Quaternion.AngleAxis(angle, hingeAxis);
         t.localRotation = Quaternion.RotateTowards(t.localRotation, target, 180f * Time.deltaTime);

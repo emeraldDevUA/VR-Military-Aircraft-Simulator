@@ -66,24 +66,61 @@ public class Missile
 
     }
 
+
+    private PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
+
+    private PIDController phiController = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController thetaController = new PIDController(0.095f, 0.05f, 0.005f);
+
+    private MissileInput internalInput;
+    public void ResetControllers()
+    {
+        aoaLimiter.Reset();
+        aoaLowerLimiter.Reset();
+        phiController.Reset();
+        thetaController.Reset();
+        //holdActive = false;
+    }
      public void computeForces(){
-    // Extract control values from the input class
-        float propulsionForce = (float)m_engine.computePropulsionForce();
 
-        Vector3 direction = m_rigidBody.rotation * Vector3.right;
-        Vector3 force = -direction * propulsionForce;
+         if (m_rigidBody == null) return;
+         float dt = Time.fixedDeltaTime;
 
-        Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
-                  $"direction={direction}, force={force}, " +
-                  $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
+         Quaternion rot = m_rigidBody.rotation;
+         Vector3 localVel = Quaternion.Inverse(rot) * m_rigidBody.linearVelocity; 
+         
+         // Angle of attack
+         float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
 
+         // Extract control values from the input class
+         float propulsionForce = (float)m_engine.computePropulsionForce();
+
+         Vector3 direction = m_rigidBody.rotation * Vector3.right;
+         Vector3 force = -direction * propulsionForce;
+
+         Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
+                      $"direction={direction}, force={force}, " +
+                      $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
+         
         m_rigidBody.AddForce(force);
-        foreach (Wing wing in wings.Values){
-            wing.Apply(m_rigidBody);
-        }
 
-        // vars = convertToPolar();
+        // target phi/theta value
+        float targetPhi = 0;
+        float targetTheta = 0;
 
+        //current phi/theta values
+        (float radius, float phi, float theta) = CoordinateConverter.CartesianToSpherical(direction);
+
+        float phiDiff = targetPhi - phi;
+        float thetaDiff = targetTheta - theta;
+
+        phiController.Calculate(phi, targetPhi, dt);
+        phiController.TrackOutput(); // ???
+        
+        thetaController.Calculate(phi, targetPhi, dt);
+        thetaController.TrackOutput(); // ???
+        
         if (rateDamping)
         {
             // local angular velocity: x = roll, y = yaw, z = pitch
@@ -92,7 +129,7 @@ public class Missile
             m_rigidBody.AddTorque(m_rigidBody.rotation * damp);
         }
 
-        // Draw the force vector in the Scene view (scaled down so it's visible)
+         // Draw the force vector in the Scene view (scaled down so it's visible)
         Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
     }
     
