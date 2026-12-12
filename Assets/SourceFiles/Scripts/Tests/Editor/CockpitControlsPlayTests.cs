@@ -39,7 +39,7 @@ public class CockpitControlsPlayTests
     }
 
     [UnityTest]
-    public IEnumerator AdapterDrivesFlightInput()
+    public IEnumerator RouterDrivesFlightInput()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             Assert.Ignore("Open scenes have unsaved changes");
@@ -48,14 +48,23 @@ public class CockpitControlsPlayTests
         yield return new EnterPlayMode();
         yield return null;
 
-        Run(AddAdapter);
+        Run(AddJet);
         yield return null;
         yield return null;
         if (failure == null)
-            Run(AdapterIsDriving);
+            Run(CockpitTakesOver);
         yield return null;
         if (failure == null)
-            Run(AdapterLetsGo);
+            Run(StickAndLeverDrive);
+        yield return null;
+        if (failure == null)
+            Run(LeverFollowsKeyboard);
+        yield return null;
+        if (failure == null)
+            Run(ReleasesWhenCockpitGone);
+        yield return null;
+        if (failure == null)
+            Run(HoldsThrottleWhenSourceDisabled);
 
         yield return new ExitPlayMode();
         if (failure != null)
@@ -63,41 +72,67 @@ public class CockpitControlsPlayTests
     }
 
     InputSource source;
-    CockpitFlightInput adapter;
+    FlightInputRouter router;
+    CockpitInputProvider cockpitProvider;
 
-    void AddAdapter()
+    void AddJet()
     {
         var jet = new GameObject("Test Jet");
+        router = jet.AddComponent<FlightInputRouter>();
         source = jet.AddComponent<InputSource>();
         source.input.throttle = 0.2f;
         source.input.trim = 0.1f;
-        adapter = jet.AddComponent<CockpitFlightInput>();
+        jet.AddComponent<InputSourceProvider>();
+        cockpitProvider = jet.AddComponent<CockpitInputProvider>();
     }
 
-    void AdapterIsDriving()
+    void CockpitTakesOver()
     {
         CockpitControls c = CockpitControls.Current;
-        Assert.IsTrue(adapter.IsDriving, "adapter driving");
-        Assert.IsFalse(source.enabled, "InputSource off");
-        Assert.AreEqual(0.2f, source.input.throttle, 1e-4f, "starting throttle kept");
-        Assert.AreEqual(0.2f, c.Throttle, 1e-4f, "cockpit throttle moved to match");
-        Assert.AreEqual(0.1f, source.input.trim, 1e-4f, "trim kept");
+        Assert.AreEqual(c, cockpitProvider.Active, "cockpit bound");
+        Assert.IsTrue(source.enabled, "InputSource stays on");
+        Assert.AreEqual(0.2f, c.Throttle, 1e-4f, "lever synced to starting throttle");
+        Assert.AreEqual(0.2f, router.Output.throttle, 1e-4f, "router throttle");
+        Assert.AreEqual(0.1f, router.Output.trim, 1e-4f, "trim passes through");
 
         CallPrivate(c.stick, "SetValue", new Vector2(0.5f, 0.25f));
         c.throttle.SetValue(0.9f);
     }
 
-    void AdapterLetsGo()
+    void StickAndLeverDrive()
+    {
+        Assert.AreEqual(0.5f, router.Output.aileron, 1e-4f, "aileron");
+        Assert.AreEqual(0.25f, router.Output.elevator, 1e-4f, "elevator");
+        Assert.AreEqual(0.9f, router.Output.throttle, 1e-4f, "throttle");
+        Assert.AreEqual(0.9f, source.input.throttle, 1e-4f, "keyboard command follows lever");
+
+        source.input.throttle = 0.4f;
+    }
+
+    void LeverFollowsKeyboard()
     {
         CockpitControls c = CockpitControls.Current;
-        Assert.AreEqual(0.5f, source.input.aileron, 1e-4f, "aileron");
-        Assert.AreEqual(0.25f, source.input.elevator, 1e-4f, "elevator");
-        Assert.AreEqual(0.9f, source.input.throttle, 1e-4f, "throttle");
+        Assert.AreEqual(0.4f, c.Throttle, 1e-4f, "lever follows keyboard throttle");
+        Assert.AreEqual(0.4f, router.Output.throttle, 1e-4f, "router throttle follows");
 
         c.enabled = false;
-        CallPrivate(adapter, "Update");
-        Assert.IsFalse(adapter.IsDriving, "adapter released");
-        Assert.IsTrue(source.enabled, "InputSource back on");
+    }
+
+    void ReleasesWhenCockpitGone()
+    {
+        Assert.IsNull(cockpitProvider.Active, "cockpit released");
+        Assert.AreEqual(0f, router.Output.aileron, 1e-4f, "stick no longer drives");
+        Assert.AreEqual(0.4f, router.Output.throttle, 1e-4f, "throttle keeps its value");
+        Assert.AreEqual(0.1f, router.Output.trim, 1e-4f, "trim kept");
+
+        source.enabled = false;
+    }
+
+    void HoldsThrottleWhenSourceDisabled()
+    {
+        Assert.AreEqual(0.4f, router.Output.throttle, 1e-4f, "throttle held with no provider");
+        Assert.AreEqual(0.1f, router.Output.trim, 1e-4f, "trim held with no provider");
+        Assert.AreEqual(0f, router.Output.aileron, 1e-4f, "axes reset");
     }
 
     void Run(Action step)

@@ -41,6 +41,9 @@ public class PlayerControllerScript : MonoBehaviour
     private Engine engine;
     private List<Wing> wings;
     private InputSource source;
+    private FlightInputRouter router;
+
+    public FlightInput ActiveInput => router != null ? router.Output : source.input;
 
     [Header("Orbit Camera")]
     public float mouseSensitivity = 3f;
@@ -77,6 +80,7 @@ public class PlayerControllerScript : MonoBehaviour
     void Awake()
     {
         source = GetComponent<InputSource>();
+        router = GetComponent<FlightInputRouter>();
         if (rb == null) rb = GetComponent<Rigidbody>();
     }
 
@@ -230,11 +234,11 @@ void LateUpdate()
 }
     void FixedUpdate()
     {
-         FlightInput inp = source.input;
+         FlightInput inp = ActiveInput;
 
         if (applyAero)
         {
-            float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
+            float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(inp.throttle);   // forward only, scaled by throttle
             lastThrust = thrust;
 
             plane.ComputeForces(inp);
@@ -294,7 +298,7 @@ void OnGUI()
         $"Accel world: {Fmt(hudAccel)}\n" +
         $"G-load:     {hudGSmooth,7:F2} g\n" +
         $"AoA / Slip: {hudAoA,6:F1}° / {hudSideslip,6:F1}°\n" +
-        $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
+        $"Throttle:   {ActiveInput.throttle,5:F2}   Trim: {ActiveInput.trim,5:F2}\n" +
         $"Thrust:     {lastThrust,8:F0} N\n" +
         $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}";
 
