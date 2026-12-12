@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Materials/AIM120-New.mat.meta
+guid: 8a7b1878e7e01c94caa6f43bb3778ce6
+========
 guid: b42f7a0fa3184194c8c4cf91ae403662
+>>>>>>>> origin/feature/missile-model:Assets/Materials/AIM-9-Material.mat.meta
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 2100000
