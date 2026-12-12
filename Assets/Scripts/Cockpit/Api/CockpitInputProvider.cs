@@ -75,13 +75,14 @@ public class CockpitInputProvider : MonoBehaviour, IFlightInputProvider
         Active = cockpit;
         if (cockpit == null || cockpit.throttle == null || source == null)
             return;
-        cockpit.throttle.SetValue(source.input.throttle);
+        if (source.isActiveAndEnabled)
+            cockpit.throttle.SetValue(source.input.throttle);
         lastSourceThrottle = source.input.throttle;
     }
 
     private void SyncThrottle()
     {
-        if (Active == null || Active.throttle == null || source == null)
+        if (Active == null || Active.throttle == null || source == null || !source.isActiveAndEnabled)
             return;
 
         CockpitThrottle lever = Active.throttle;

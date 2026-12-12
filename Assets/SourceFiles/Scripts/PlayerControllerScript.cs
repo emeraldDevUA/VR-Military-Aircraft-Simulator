@@ -29,6 +29,7 @@ public class PlayerControllerScript : MonoBehaviour
 
     [Header("Start state")]
     public float startAltitude = 100f;
+    public RigidbodyInterpolation interpolation = RigidbodyInterpolation.Interpolate;
     public float startAoADeg = 4.5f;     // nose-up angle of attack at start (about trim for 120 m/s)
     public float startSpeed = 320f;      // m/s along the plane's forward axis (local +X)
 
@@ -95,7 +96,7 @@ public class PlayerControllerScript : MonoBehaviour
         rb.inertiaTensorRotation = Quaternion.identity;   // principal axes = body axes
         rb.inertiaTensor = inertiaTensor;
         rb.maxLinearVelocity = 500f;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;   // smooth the visual between physics steps
+        rb.interpolation = interpolation;   // smooth the visual between physics steps
 
         // The model assumes local +X is forward, so start level and facing +X
         Vector3 startPos = new Vector3(0f, startAltitude, 0f);

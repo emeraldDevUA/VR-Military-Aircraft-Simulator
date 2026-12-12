@@ -32,6 +32,9 @@ public class XRSimulatorFallback : MonoBehaviour
 
         rotateX = simulator.mouseXRotateSensitivity;
         rotateY = simulator.mouseYRotateSensitivity;
+
+        foreach (InputSource source in FindObjectsByType<InputSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            source.enabled = false;
     }
 
     void Update()
