@@ -77,29 +77,31 @@ public class Wing
         ControlInput = controlInput;
     }
 
-    public Vector3 ComputeForce(Rigidbody rb)
+    public Vector3 ComputeForce(Rigidbody rb, Quaternion inverseOrientation = default, float airDensity = 1.225f)
     {
-        // Use the physics body's own pose, not the Transform: with Rigidbody interpolation the Transform
-        // lags the body, which would put the lever arms in the wrong place.
         Quaternion rot = rb.rotation;
         Vector3 worldPoint = rb.position + rot * m_displacement;
-        Vector3 v = Quaternion.Inverse(rot) * rb.GetPointVelocity(worldPoint);
+
+        // Get point velocity in local space
+        Vector3 v = inverseOrientation * rb.GetPointVelocity(worldPoint);
 
         // Remove spanwise flow
         Vector3 vPlane = Vector3.ProjectOnPlane(v, m_spanAxis);
-        float planeSpeed = vPlane.magnitude;
-        if (planeSpeed < 1e-4f)
+        float planeSpeedSq = vPlane.sqrMagnitude;
+
+        if (planeSpeedSq < 1e-8f)
         {
             LastLift = LastDrag = Vector3.zero;
             LastAoA = 0f;
             return Vector3.zero;
         }
 
+        float planeSpeed = Mathf.Sqrt(planeSpeedSq);
+
         Vector3 flowDir = vPlane / planeSpeed;   // direction of motion through the air
         Vector3 dragDir = -flowDir;
 
         Vector3 liftDir = Vector3.Cross(Vector3.Cross(dragDir, m_wingNormal), dragDir).normalized;
-
         float aoa = Mathf.Asin(Mathf.Clamp(Vector3.Dot(dragDir, m_wingNormal), -1f, 1f)) * Mathf.Rad2Deg;
 
         Point coeffs = m_airfoil.SampleByAlpha(aoa);
@@ -112,17 +114,19 @@ public class Wing
 
         dragCoeff += (liftCoeff * liftCoeff) / (Mathf.PI * m_aspectRatio * EfficiencyFactor);
 
-        float airDensity = 1.225f; // replace with an altitude-based lookup
         float dynamicPressure = 0.5f * planeSpeed * planeSpeed * airDensity * m_area;
 
         LastAoA = aoa;
         LastCl = liftCoeff;
         LastCd = dragCoeff;
-        LastLift = rot * (liftDir * liftCoeff * dynamicPressure);
-        LastDrag = rot * (dragDir * dragCoeff * dynamicPressure);
 
-        Vector3 localForce = (liftDir * liftCoeff + dragDir * dragCoeff) * dynamicPressure;
-        Vector3 worldForce = rot * localForce;
+        Vector3 liftForce = liftDir * (liftCoeff * dynamicPressure);
+        Vector3 dragForce = dragDir * (dragCoeff * dynamicPressure);
+
+        LastLift = rot * liftForce;
+        LastDrag = rot * dragForce;
+
+        Vector3 worldForce = rot * (liftForce + dragForce);
 
         // A single NaN in the force permanently corrupts the rigidbody, so never pass one on
         if (float.IsNaN(worldForce.x) || float.IsNaN(worldForce.y) || float.IsNaN(worldForce.z))
@@ -132,9 +136,9 @@ public class Wing
     }
 
     /// <summary>Applies the force at the center of pressure (torque comes for free).</summary>
-    public void Apply(Rigidbody rb)
+    public void Apply(Rigidbody rb, Quaternion inverseOrientation = default, float airDensity = 1.225f)
     {
-        rb.AddForceAtPosition(ComputeForce(rb), rb.position + rb.rotation * m_displacement);
+        rb.AddForceAtPosition(ComputeForce(rb, inverseOrientation, airDensity), rb.position + rb.rotation * m_displacement);
     }
 
     public void DrawDebug(Rigidbody rb, float scale = 0.0002f)
