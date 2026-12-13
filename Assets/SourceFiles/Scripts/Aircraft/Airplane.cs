@@ -354,23 +354,62 @@ public class Airplane
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
 
-    [Header("Rudder hinge")]
-    [Tooltip("Angle of the hinge line aft of vertical, in degrees. Measure it from the mesh.")]
-    [SerializeField] private float rudderRakeAngle = 28f;
+    public Transform rudderHingeBottom{get; set;}
+    public Transform rudderHingeTop{get; set;}
 
-    // Axis in the surface's rest-local space. Assumes local +Y is up and +Z is forward.
-    // Aft lean = negative Z. Swap components if your mesh axes differ.
-    private Vector3 GetHingeAxis(ControlSurface surface)
+    private readonly Dictionary<ControlSurface, Vector3> restPositions = new();
+    private readonly Dictionary<ControlSurface, Vector3> hingePivots = new();  // in parent space
+    private readonly Dictionary<ControlSurface, Vector3> hingeAxes = new();    // in parent space
+    private readonly Dictionary<ControlSurface, float> currentAngles = new();
+
+    public void CacheHinges()
     {
-        switch (surface)
+        foreach (var kv in controlSurfaces)
         {
-            case ControlSurface.Rudder:
-                float r = rudderRakeAngle * Mathf.Deg2Rad;
-                return new Vector3(0f, Mathf.Cos(r), -Mathf.Sin(r)).normalized;
-            default:
-                return Vector3.forward;
+            ControlSurface surface = kv.Key;
+            Transform t = kv.Value;
+            Transform parent = t.parent;
+
+            // Be sure rest state is real, not default(Quaternion)
+            if (!restRotations.TryGetValue(surface, out var rest) ||
+                (rest.x == 0 && rest.y == 0 && rest.z == 0 && rest.w == 0))
+                restRotations[surface] = t.localRotation;
+
+            restPositions[surface] = t.localPosition;
+            currentAngles[surface] = 0f;
+
+            if (surface == ControlSurface.Rudder)
+            {
+                if (rudderHingeBottom == null || rudderHingeTop == null)
+                {
+                    Debug.LogError("Rudder hinge empties are not assigned");
+                    continue;
+                }
+
+                Vector3 p0 = ToParentSpace(parent, rudderHingeBottom.position);
+                Vector3 p1 = ToParentSpace(parent, rudderHingeTop.position);
+                Vector3 axis = p1 - p0;
+
+                if (axis.sqrMagnitude < 1e-8f)
+                {
+                    Debug.LogError("Rudder hinge empties are at the same position");
+                    continue;
+                }
+
+                hingePivots[surface] = p0;
+                hingeAxes[surface] = axis.normalized;
+            }
+            else
+            {
+                hingePivots[surface] = t.localPosition;
+                Vector3 localAxis = Vector3.forward;
+                hingeAxes[surface] = restRotations[surface] * localAxis;
+            }
         }
     }
+
+    private static Vector3 ToParentSpace(Transform parent, Vector3 worldPoint)
+        => parent ? parent.InverseTransformPoint(worldPoint) : worldPoint;
 
     private void AnimateControlSurface(ControlSurface surface, FlightInput controlInput)
     {
@@ -378,30 +417,34 @@ public class Airplane
             return;
 
         float max = GetMaxDeflection(surface);
-        float angle;
+        float target;
 
         switch (surface)
         {
-            case ControlSurface.LeftAileron:
-                angle = controlInput.aileron * max;
-                break;
-            case ControlSurface.RightAileron:
-                angle = -controlInput.aileron * max;
-                break;
-            case ControlSurface.Rudder:
-                angle = controlInput.rudder * max;
-                break;
-            case ControlSurface.Elevator:
-                angle = controlInput.elevator * max;
-                break;
-            default:
-                return;
+            case ControlSurface.LeftAileron:  target =  controlInput.aileron * max; break;
+            case ControlSurface.RightAileron: target = -controlInput.aileron * max; break;
+            case ControlSurface.Rudder:       target =  controlInput.rudder  * max; break;
+            case ControlSurface.Elevator:     target =  controlInput.elevator * max; break;
+            default: return;
         }
 
-        Vector3 hingeAxis = GetHingeAxis(surface);
+        // Smooth the scalar angle, not the quaternion
+        float angle = Mathf.MoveTowards(currentAngles[surface], target, 180f * Time.deltaTime);
+        currentAngles[surface] = angle;
 
-        Quaternion target = restRotations[surface] * Quaternion.AngleAxis(angle, hingeAxis);
-        t.localRotation = Quaternion.RotateTowards(t.localRotation, target, 180f * Time.deltaTime);
+        Vector3 pivot = hingePivots[surface];
+        Quaternion q = Quaternion.AngleAxis(angle, hingeAxes[surface]);  // parent space
+
+        // Rotate orientation and orbit position around the hinge line
+        t.localRotation = q * restRotations[surface];
+        t.localPosition = pivot + q * (restPositions[surface] - pivot);
+
+        if (surface == ControlSurface.Rudder)
+        {
+            Debug.Log($"[Rudder] target={target} angle={angle} max={max} " +
+                      $"axis={hingeAxes[surface]} pivot={pivot} " +
+                      $"localPos={t.localPosition} localRot={t.localRotation.eulerAngles}", t);
+        }
     }
 
 

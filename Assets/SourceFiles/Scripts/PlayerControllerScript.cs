@@ -97,12 +97,12 @@ public class PlayerControllerScript : MonoBehaviour
     private static readonly (ControlSurface type, string name)[] surfaceMap =
     {
         (ControlSurface.Elevator,     "ElevatorPivot"),
-        (ControlSurface.Rudder,       "RudderPivot"),
+        (ControlSurface.Rudder,       "RudderPivotBottom"),
         (ControlSurface.RightAileron, "AileronRightPivot"),
         (ControlSurface.LeftAileron,  "AileronLeftPivot"),
     };
 
-
+    Transform topHinge;
     void Awake()
     {
         // Mesh filter for extracting control surfaces
@@ -135,6 +135,10 @@ public class PlayerControllerScript : MonoBehaviour
             else
                 Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
         }
+
+        topHinge = FindDeep(transform, "RudderPivotTop");
+
+
     }
 
     void Start()
@@ -203,6 +207,11 @@ public class PlayerControllerScript : MonoBehaviour
         foreach(var (surface, transform) in ControlSurfaceTransforms){
             plane.AddControlSurface(surface, transform);
         }
+        plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
+        plane.rudderHingeTop = topHinge;
+
+
+        plane.CacheHinges();
 
         GameObject prefab = Resources.Load<GameObject>("AIM-120");
         if (prefab == null)

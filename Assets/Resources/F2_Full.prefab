@@ -935,8 +935,8 @@ MonoBehaviour:
   playerCamera: {fileID: 8755634548855050720}
   rb: {fileID: 4639709475600313552}
   mass: 9500
-  centerOfMass: {x: -0.7, y: 0, z: 0}
-  inertiaTensor: {x: 83269, y: 101322, z: 22778}
+  centerOfMass: {x: -0.001, y: 0.036, z: 0}
+  inertiaTensor: {x: 22778, y: 101322, z: 83269}
   engineThrust: 75000
   elevatorIncidenceDeg: -7
   initialTrim: 0
@@ -1625,7 +1625,7 @@ Transform:
   m_GameObject: {fileID: 5004661443824224715}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071067, z: 0.7071068, w: 0}
-  m_LocalPosition: {x: 0.35982728, y: -0.7624073, z: -0.006162107}
+  m_LocalPosition: {x: -0.03917265, y: 0.06759274, z: -0.006162107}
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1720,7 +1720,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5916143777338040110}
   m_Layer: 0
-  m_Name: RudderPivot
+  m_Name: RudderPivotBottom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1735,7 +1735,7 @@ Transform:
   m_GameObject: {fileID: 5292118623521823712}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -1, z: -0, w: 0}
-  m_LocalPosition: {x: 3.3, y: 1.85, z: 0}
+  m_LocalPosition: {x: 2.901, y: 1.02, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1860,7 +1860,7 @@ Transform:
   m_GameObject: {fileID: 5499201159612396558}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 2.93, y: 1.07, z: 0}
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2701,6 +2701,7 @@ Transform:
   - {fileID: 7035296939652118801}
   - {fileID: 7188233693361397768}
   - {fileID: 5916143777338040110}
+  - {fileID: 6530211973043304897}
   - {fileID: 7021994679993284451}
   - {fileID: 2392157436288830568}
   - {fileID: 7951071878896597883}
@@ -2711,6 +2712,37 @@ Transform:
   - {fileID: 2343519988523944015}
   m_Father: {fileID: 3877360318598568579}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!1 &7733887967943691154
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6530211973043304897}
+  m_Layer: 0
+  m_Name: RudderPivotTop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6530211973043304897
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7733887967943691154}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -1, z: -0, w: 0}
+  m_LocalPosition: {x: 4.044, y: 2.722, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7087408975322754803}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8112370262089616716
 GameObject:
   m_ObjectHideFlags: 0
