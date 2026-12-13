@@ -186,19 +186,19 @@ public class PlayerControllerScript : MonoBehaviour
         plane = new Airplane(engine, gun, rb);
 
         plane.AddWing(WingRole.RightWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.LeftWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.ElevatorWing, new Wing(area: 6.54f, controlInput: 0f, span: 2.70f, flapRatio: 1.00f,
               wingNormal: elevatorNormal, displacement: new Vector3(tailOffset, -0.1f, 0f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.RudderWing, new Wing(area: 5.31f, controlInput: 0f, span: 3.10f, flapRatio: 0.15f,
-              wingNormal: Vector3.back, displacement: new Vector3(tailOffset, 0f, 0f), airfoil: naca0012));
+              wingNormal: Vector3.back, displacement: new Vector3(tailOffset, 0f, 0f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
-              wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca0012));
+              wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca64a204));
 
         foreach(var (surface, transform) in ControlSurfaceTransforms){
             plane.AddControlSurface(surface, transform);
