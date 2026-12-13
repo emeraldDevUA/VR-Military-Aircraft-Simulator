@@ -5,13 +5,21 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 
 public static class FlightSceneBuilder
 {
-    private const string ScenePath = "Assets/Scenes/Flight_Scene.unity";
+    private const string FlightScenePath = "Assets/Scenes/Flight_Scene.unity";
+    private const string EnvironmentImprovementsScenePath = "Assets/Scenes/Environment improvements.unity";
+    private const string InteractiveCockpitScenePath = "Assets/Scenes/Interactive_Cockpit_Cesium_Scene.unity";
+    private const string EnvironmentVolumeProfilePath =
+        "Assets/EnvironmentImprovements_HDRP/EnvironmentImprovements_HDRP_EnvironmentProfile.asset";
+    private const string CloudyNoonHDRIPath =
+        "Packages/xyz.staggartcreations.skyboxes/Skyboxes/HDRI/Noon (Cloudy).exr";
     private const string SourceScenePath = "Assets/Scenes/GetStarted_Scene.unity";
     private const string JetPrefabPath = "Assets/Prefabs/F2_Player.prefab";
-    private const string SkyboxPath = "Assets/Skyboxes/SkyDay.mat";
+    private const string SkyboxPath = "Packages/xyz.staggartcreations.skyboxes/Skyboxes/Sky_Noon (Cloudy).mat";
     private const string HudGlassPath = "Assets/Materials/F-2-HudGlass.mat";
 
     // Misawa Air Base, 150 m past the runway 10 threshold. Heading is true, derived from both thresholds.
@@ -31,7 +39,33 @@ public static class FlightSceneBuilder
     private const long GoogleSatelliteAssetId = 3830182;
 
     [MenuItem("Tools/Flight Sim/Build Flight Scene")]
-    public static async void Build()
+    public static async void BuildFlightScene()
+    {
+        await BuildScene(FlightScenePath);
+    }
+
+    [MenuItem("Tools/Flight Sim/Build Environment Improvements Scene")]
+    public static void BuildEnvironmentImprovementsScene()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(InteractiveCockpitScenePath) == null)
+        {
+            Debug.LogError($"Cockpit template scene not found at {InteractiveCockpitScenePath}");
+            return;
+        }
+
+        var scene = EditorSceneManager.OpenScene(InteractiveCockpitScenePath, OpenSceneMode.Single);
+        RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>(SkyboxPath);
+        CreateHDRPEnvironmentVolume();
+        EditorSceneManager.SaveScene(scene, EnvironmentImprovementsScenePath);
+        AddToBuildSettings(EnvironmentImprovementsScenePath);
+        PlayerSettings.runInBackground = true;
+        Debug.Log($"Environment Improvements cockpit scene saved to {EnvironmentImprovementsScenePath}");
+    }
+
+    private static async Task BuildScene(string scenePath)
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
@@ -44,6 +78,7 @@ public static class FlightSceneBuilder
 
         CreateSun();
         RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>(SkyboxPath);
+        CreateHDRPEnvironmentVolume();
 
         CesiumGeoreference georeference = CreateGeoreference();
         Cesium3DTileset terrain = CreateTerrain(georeference.transform);
@@ -52,11 +87,63 @@ public static class FlightSceneBuilder
         georeference.SetOriginLongitudeLatitudeHeight(RunwayLongitude, RunwayLatitude, groundHeight);
         CreateJet(jetPrefab, georeference.transform, groundHeight);
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        AddToBuildSettings(ScenePath);
+        EditorSceneManager.SaveScene(scene, scenePath);
+        AddToBuildSettings(scenePath);
         // The headset streaming app holds focus, and tiles stop loading if the game pauses.
         PlayerSettings.runInBackground = true;
-        Debug.Log($"Flight scene saved to {ScenePath}");
+        Debug.Log($"Flight scene saved to {scenePath}");
+    }
+
+    private static void CreateHDRPEnvironmentVolume()
+    {
+        VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(EnvironmentVolumeProfilePath);
+        if (profile == null)
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, EnvironmentVolumeProfilePath);
+        }
+
+        VisualEnvironment visualEnvironment = profile.TryGet<VisualEnvironment>(out var existingEnvironment)
+            ? existingEnvironment
+            : AddVolumeComponent<VisualEnvironment>(profile);
+        visualEnvironment.active = true;
+        visualEnvironment.skyType.Override((int)SkyType.HDRI);
+
+        PhysicallyBasedSky sky = profile.TryGet<PhysicallyBasedSky>(out var existingSky)
+            ? existingSky
+            : AddVolumeComponent<PhysicallyBasedSky>(profile);
+        sky.active = false;
+
+        HDRISky hdriSky = profile.TryGet<HDRISky>(out var existingHDRISky)
+            ? existingHDRISky
+            : AddVolumeComponent<HDRISky>(profile);
+        hdriSky.active = true;
+        hdriSky.hdriSky.Override(AssetDatabase.LoadAssetAtPath<Cubemap>(CloudyNoonHDRIPath));
+        // The stylized cubemap needs a separate exposure boost at HDRP scene exposure.
+        hdriSky.exposure.Override(14f);
+        hdriSky.multiplier.Override(1f);
+
+        Exposure exposure = profile.TryGet<Exposure>(out var existingExposure)
+            ? existingExposure
+            : AddVolumeComponent<Exposure>(profile);
+        exposure.active = true;
+        exposure.mode.Override(ExposureMode.Fixed);
+        exposure.fixedExposure.Override(15.5f);
+
+        var volumeObject = new GameObject("Environment Improvements HDRP Volume");
+        var volume = volumeObject.AddComponent<Volume>();
+        volume.isGlobal = true;
+        volume.priority = 1f;
+        volume.sharedProfile = profile;
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+    }
+
+    private static T AddVolumeComponent<T>(VolumeProfile profile) where T : VolumeComponent
+    {
+        T component = profile.Add<T>(true);
+        AssetDatabase.AddObjectToAsset(component, profile);
+        return component;
     }
 
     private static GameObject GetOrCreateJetPrefab()

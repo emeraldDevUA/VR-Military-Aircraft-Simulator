@@ -1,6 +1,8 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.UI;
 
 /// <summary>Central avionics entry panel, aligned to the existing central screen mesh.</summary>
@@ -19,11 +21,12 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
     private const float CanvasHeight = 400f;
     private INavigationDataSource navigationDataSource;
     private CanvasGroup canvasGroup;
-    private TextMeshPro modeLabel;
-    private TextMeshPro waypointLabel;
-    private TextMeshPro navLabel;
-    private TextMeshPro inputLabel;
-    private TextMeshPro feedbackLabel;
+    private TMP_Text modeLabel;
+    private TMP_Text waypointLabel;
+    private TMP_Text navLabel;
+    private TMP_Text inputLabel;
+    private TMP_Text feedbackLabel;
+    private RectTransform hdrpCanvas;
     private Transform textRoot;
     private Material displayTextMaterial;
     private CockpitDisplayVisualLayer visualLayer;
@@ -192,6 +195,8 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         canvas.sortingOrder = 24;
         canvasGroup = canvasObject.GetComponent<CanvasGroup>();
         canvasGroup.alpha = displayBrightness;
+        if (GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset)
+            hdrpCanvas = canvasRect;
 
         // Keep the existing world-space Canvas for its background and rules. Text uses
         // 3D TMP meshes, parented to the screen transform and scaled from the measured
@@ -301,7 +306,31 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         right.GetComponent<RectTransform>().anchoredPosition = new Vector2(width * 0.5f - thickness * 0.5f, 0f);
     }
 
-    private TextMeshPro CreateLabel(string name, string text, Vector2 position,
+    private TMP_Text CreateLabel(string name, string text, Vector2 position,
+        Vector2 size, float fontSize, Color color, FontStyles style)
+    {
+        if (hdrpCanvas == null)
+            return CreateMeshLabel(name, text, position, size, fontSize, color, style);
+
+        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform rect = obj.GetComponent<RectTransform>();
+        rect.SetParent(hdrpCanvas, false);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        TextMeshProUGUI label = obj.GetComponent<TextMeshProUGUI>();
+        label.font = TMP_Settings.defaultFontAsset;
+        label.text = text;
+        label.fontSize = fontSize;
+        label.fontStyle = style;
+        label.color = color;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Truncate;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private TextMeshPro CreateMeshLabel(string name, string text, Vector2 position,
         Vector2 size, float fontSize, Color color, FontStyles style)
     {
         GameObject obj = new GameObject(name, typeof(RectTransform), typeof(MeshFilter), typeof(MeshRenderer), typeof(TextMeshPro));
