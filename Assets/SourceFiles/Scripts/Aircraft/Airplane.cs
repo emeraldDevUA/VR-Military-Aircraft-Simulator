@@ -191,7 +191,9 @@ public class Airplane
         float dt = Time.fixedDeltaTime;
 
         Quaternion rot = rigidbody.rotation;
-        Vector3 localVel = Quaternion.Inverse(rot) * rigidbody.linearVelocity;
+        Quaternion inverseOrientation = Quaternion.Inverse(rot);
+
+        Vector3 localVel = inverseOrientation * rigidbody.linearVelocity;
 
         // Angle of attack
         float aoaDeg = localVel.x > 0.1f
@@ -275,7 +277,6 @@ public class Airplane
         wings[WingRole.RudderWing].ControlInput   =  input.rudder;
 
         AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
-        Quaternion inverseOrientation = Quaternion.Inverse(rot);
 
         foreach (Wing wing in wings.Values)
         {

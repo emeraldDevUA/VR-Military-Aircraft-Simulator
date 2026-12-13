@@ -70,18 +70,20 @@ public class Missile
     private PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
     private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
 
-    private PIDController phiController = new PIDController(0.095f, 0.05f, 0.005f);
-    private PIDController thetaController = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController yawPid = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.005f);
 
-    private MissileInput internalInput;
+    private MissileInput internalInput = new MissileInput();
+
     public void ResetControllers()
     {
         aoaLimiter.Reset();
         aoaLowerLimiter.Reset();
-        phiController.Reset();
-        thetaController.Reset();
+        yawPid.Reset();
+        pitchPid.Reset();
         //holdActive = false;
     }
+
      public void computeForces(){
 
          if (m_rigidBody == null) return;
@@ -109,18 +111,28 @@ public class Missile
         float targetPhi = 0;
         float targetTheta = 0;
 
-        //current phi/theta values
-        (float radius, float phi, float theta) = CoordinateConverter.CartesianToSpherical(direction);
+        // desired direction from your polar target (convert once, in the correct axis convention)
+        Vector3 desiredDir = CoordinateConverter.SphericalToCartesian(1f, targetPhi, targetTheta).normalized;
 
-        float phiDiff = targetPhi - phi;
-        float thetaDiff = targetTheta - theta;
+        // use velocity as the reference when moving, otherwise the nose
+        Vector3 forward = m_rigidBody.rotation * Vector3.right;
+        Vector3 current = m_rigidBody.linearVelocity.sqrMagnitude > 1f
+            ? m_rigidBody.linearVelocity.normalized
+            : forward;
 
-        phiController.Calculate(phi, targetPhi, dt);
-        phiController.TrackOutput(); // ???
-        
-        thetaController.Calculate(phi, targetPhi, dt);
-        thetaController.TrackOutput(); // ???
-        
+        // error in body frame; body: x = forward, y = up(yaw axis), z = pitch axis
+        Vector3 errLocal = Quaternion.Inverse(m_rigidBody.rotation) * Vector3.Cross(current, desiredDir);
+
+        // errLocal.y ≈ yaw error (rad), errLocal.z ≈ pitch error (rad)
+        // setpoint 0, measurement = -error (or just feed the error straight in)
+        internalInput.yaw   = yawPid.Calculate(-errLocal.y, 0f, dt);
+        internalInput.pitch = pitchPid.Calculate(-errLocal.z, 0f, dt);
+
+        foreach(var record in wings)
+        {
+            record.Value.ControlInput = GetDeflection(internalInput, record.Key);
+        }
+
         if (rateDamping)
         {
             // local angular velocity: x = roll, y = yaw, z = pitch
