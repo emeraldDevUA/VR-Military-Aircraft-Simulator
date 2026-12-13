@@ -936,7 +936,7 @@ MonoBehaviour:
   rb: {fileID: 4639709475600313552}
   mass: 9500
   centerOfMass: {x: -0.001, y: 0.036, z: 0}
-  inertiaTensor: {x: 22778, y: 101322, z: 83269}
+  inertiaTensor: {x: 26769, y: 108735, z: 86340}
   engineThrust: 75000
   elevatorIncidenceDeg: -7
   initialTrim: 0
