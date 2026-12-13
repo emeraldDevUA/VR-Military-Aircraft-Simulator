@@ -2,27 +2,27 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum Command
+{
+    MasterCaution,
+    Altitude,
+    PullUp,
+    Caution,
+    Warning,
+    Bingo,
+    Lock,
+    ChaffFlareOut,
+    ChaffFlareLow,
+    Jammer,
+    TwsSearch,
+    TwsLock,
+    TwsLaunch1,
+    RwrLock,
+    TwsLaunch2
+}
+
 public class AircraftAudioWarningSystem
 {
-    public enum Command
-    {
-        MasterCaution,
-        Altitude,
-        PullUp,
-        Caution,
-        Warning,
-        Bingo,
-        Lock,
-        ChaffFlareOut,
-        ChaffFlareLow,
-        Jammer,
-        TwsSearch,
-        TwsLock,
-        TwsLaunch1,
-        RwrLock,
-        TwsLaunch2
-    }
-
     private readonly AudioSource audioSource;
     private readonly Dictionary<Command, AudioClip> clips = new Dictionary<Command, AudioClip>();
 
@@ -55,13 +55,13 @@ public class AircraftAudioWarningSystem
         }
     }
 
-    public void TriggerWarning(Command command)
+    public void TriggerWarning(Command command, float volume = 1f)
     {
         if (audioSource == null) return;
 
         if (clips.TryGetValue(command, out AudioClip clip) && clip != null)
         {
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, Mathf.Clamp01(volume));
         }
     }
 }
