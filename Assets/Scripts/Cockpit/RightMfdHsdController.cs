@@ -192,6 +192,8 @@ public sealed class RightMfdHsdController : MonoBehaviour
             new Vector2(300f, 34f), 23f, Cyan, FontStyles.Bold);
         bearingLabel = CreateLabel("Bearing", panel.transform, "BRG 000°", new Vector2(280f, -393f),
             new Vector2(260f, 34f), 23f, Cyan, FontStyles.Bold);
+        CreateLabel("NavigationPageKeyLegend", panel.transform, "PREV WP   /   NEXT WP        RNG -   /   RNG +",
+            new Vector2(0f, -442f), new Vector2(850f, 30f), 20f, Green, FontStyles.Bold);
     }
 
     private void UpdateDisplay()
