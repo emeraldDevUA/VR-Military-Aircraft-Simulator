@@ -679,6 +679,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AircraftDestructionTrigger
   triggerKey: 16
+  resetKey: 32
+  autoResetAfterCleanup: 1
+  minCrashSpeed: 15
+  groundDetectDistance: 2.2
   fragmentsContainer: {fileID: 216069296}
   extraPartsToHide:
   - {fileID: 1168803045}
@@ -686,11 +690,17 @@ MonoBehaviour:
   - {fileID: 2101398703}
   - {fileID: 1200514914}
   - {fileID: 754460032}
-  outwardSpeed: 12
-  tumbleSpeed: 7
+  - {fileID: 1340209249}
+  - {fileID: 1725528480}
+  - {fileID: 428215240}
+  - {fileID: 884961414}
+  outwardSpeed: 1.2
+  tumbleSpeed: 1.8
   debrisLifetime: 6
-  boomSound: {fileID: 8300000, guid: 4a43edb6526bd476eb7d64e97bb96f1b, type: 3}
+  boomSound: {fileID: 8300000, guid: 4ec46b37675b34222bb0d82879928c0c, type: 3}
   boomVolume: 1
+  fireDuration: 1.2
+  fireScaleMultiplier: 1.8
 --- !u!1 &216069295
 GameObject:
   m_ObjectHideFlags: 0
