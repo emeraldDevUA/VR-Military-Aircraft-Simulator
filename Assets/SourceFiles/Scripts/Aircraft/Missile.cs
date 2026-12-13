@@ -48,7 +48,7 @@ public class Missile
     public void computeForces(MissileInput input){
 
         // Extract control values from the input class
-        float propulsionForce = (float)m_engine.computePropulsionForce();
+        float propulsionForce = (float)m_engine.ComputePropulsionForce();
         m_rigidBody.AddForce(m_rigidBody.rotation * Vector3.right * propulsionForce);
 
         // Converting input to the actual deflection values.
@@ -96,10 +96,10 @@ public class Missile
          float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
 
          // Extract control values from the input class
-         float propulsionForce = (float)m_engine.computePropulsionForce();
-
+         float propulsionForce = -(float)m_engine.ComputePropulsionForce();
+         m_engine.Update(dt);
          Vector3 direction = m_rigidBody.rotation * Vector3.right;
-         Vector3 force = -direction * propulsionForce;
+         Vector3 force = direction * propulsionForce;
 
          Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
                       $"direction={direction}, force={force}, " +

@@ -33,7 +33,7 @@ public class PlayerControllerScript : MonoBehaviour
     public bool drawDebugRays = true;
     public float debugRayScale = 0.0002f;
 
-    private Engine engine;
+    private LiquidFuelEngine engine;
     private List<Missile> Missiles = new List<Missile>{};
     private readonly Dictionary<ControlSurface, Transform> ControlSurfaceTransforms = new();
 
@@ -165,8 +165,8 @@ public class PlayerControllerScript : MonoBehaviour
                   $"inertiaRot={rb.inertiaTensorRotation.eulerAngles} lossyScale={transform.lossyScale} (must be 1,1,1) " +
                   $"linDamping={rb.linearDamping} angDamping={rb.angularDamping} maxLinVel={rb.maxLinearVelocity}");
 
-        engine = new Engine(engineThrust, 1.0);
-        engine.enableAfterburner = true;
+        engine = new LiquidFuelEngine(engineThrust, 1.0);
+        engine.AfterburnerEnabled = true;
 
         // ---- Airfoils ----
         Airfoil naca64a204 = new Airfoil(CSV_Utils.Read("Airfoils/NACA64A204"));
@@ -218,7 +218,7 @@ public class PlayerControllerScript : MonoBehaviour
         {
             var missile = new Missile(instance.GetComponent<Rigidbody>(),
                                       infraredHomingSystem,
-                                      new Engine(38000.0, 1.0));
+                                      new SolidFuelEngine(38000.0, 12.0));
             Debug.Log($"MASS: {instance.GetComponent<Rigidbody>().mass}");
             MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
             instance.GetComponent<Rigidbody>().maxAngularVelocity = 20f;
@@ -233,7 +233,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
-            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(38000.0, 1.0)));
+            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new SolidFuelEngine(38000.0, 12.0)));
 
         }
 
@@ -252,7 +252,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
-            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new Engine(5200, 1.0)));
+            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new SolidFuelEngine(5200, 5.0)));
 
         }
 
@@ -264,7 +264,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
-            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(5200, 1.0)));
+            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new SolidFuelEngine(5200, 5.0)));
 
         }
 
@@ -422,7 +422,7 @@ public class PlayerControllerScript : MonoBehaviour
         FlightInput inp = source.input;
         if (applyAero)
         {
-            float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
+            float thrust = Mathf.Abs((float)engine.ComputePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
             lastThrust = thrust;
             plane.ComputeForces(inp);
 

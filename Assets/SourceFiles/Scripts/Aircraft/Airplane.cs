@@ -62,7 +62,7 @@ public enum LandingGearState
 public class Airplane
 {
     // Dependencies
-    private Engine engine;
+    private LiquidFuelEngine engine;
     private readonly Gun gun;
 
     // Aircraft components
@@ -88,7 +88,7 @@ public class Airplane
     public bool AirbrakeEnabled { get; private set; }
 
     // Constructor
-    public Airplane(Engine engine, Gun gun, Rigidbody rigidbody)
+    public Airplane(LiquidFuelEngine engine, Gun gun, Rigidbody rigidbody)
     {
         this.engine = engine;
         this.gun = gun;
@@ -122,7 +122,7 @@ public class Airplane
     // Flight controls
 
     public void SetThrottle(float throttle){
-        engine.innerThrottle = throttle;
+        engine.Throttle = throttle;
     }
 
     // Aircraft systems
@@ -176,12 +176,21 @@ public class Airplane
     private bool  holdActive;
     private float holdTargetPitch;
 
+    [Header("Roll rate limit")]
+    [SerializeField] private float rollSign = -1f;   // +1 if positive aileron produces positive local x angular velocity, else -1
+        // maxRollSpeed (deg/s) is already declared above and is used as the cap
+    float maxRollSpeed = 280;
+    private PIDController rollRateUpperLimiter = new PIDController(0.03f, 0.08f, 0.0f);
+    private PIDController rollRateLowerLimiter = new PIDController(0.03f, 0.08f, 0.0f);
+
     public void ResetControllers()
     {
         aoaLimiter.Reset();
         aoaLowerLimiter.Reset();
         pitchHold.Reset();
         aoaHold.Reset();
+        rollRateUpperLimiter.Reset();
+        rollRateLowerLimiter.Reset();
         holdActive = false;
     }
 
@@ -194,6 +203,7 @@ public class Airplane
         Quaternion inverseOrientation = Quaternion.Inverse(rot);
 
         Vector3 localVel = inverseOrientation * rigidbody.linearVelocity;
+        Vector3 wl = inverseOrientation * rigidbody.angularVelocity;
 
         // Angle of attack
         float aoaDeg = localVel.x > 0.1f
@@ -203,6 +213,8 @@ public class Airplane
         // Pitch attitude (nose above horizon)
         Vector3 fwd = rot * Vector3.right;
         float pitchDeg = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+        float rollRateDeg = wl.x * Mathf.Rad2Deg;   // positive = in the direction positive command drives
 
         // ---------- Stage 0: pilot command / pitch hold ----------
         // Everything below works in the "AoA-increasing" direction.
@@ -266,13 +278,32 @@ public class Airplane
 
         float elevator = elevatorSign * finalCmd;
 
+
+        // ---------- Stage 3: Roll Limiter----------
+
+       // rollSign = +1 if positive aileron produces positive wl.x, else -1
+       float rollCmd = Mathf.Clamp(rollSign * input.aileron, -1f, 1f);   // now in "rate-increasing" direction
+
+       // Upper cap (unchanged)
+       float rollUpperCmd = rollRateUpperLimiter.Calculate(rollRateDeg, maxRollSpeed, dt);
+       if (rollUpperCmd >= rollCmd) rollRateUpperLimiter.TrackOutput(rollCmd);
+       else                         rollCmd = rollUpperCmd;
+
+       // Lower cap (unchanged)
+       float rollLowerCmd = rollRateLowerLimiter.Calculate(rollRateDeg, -maxRollSpeed, dt);
+       if (rollLowerCmd <= rollCmd) rollRateLowerLimiter.TrackOutput(rollCmd);
+       else                         rollCmd = rollLowerCmd;
+
+       float aileron = rollSign * rollCmd;
+
+        Debug.Log($"aileron={input.aileron:F2} wl.x={wl.x * Mathf.Rad2Deg:F0}");
         // ---------- Apply ----------
         SetThrottle(input.throttle);
-        float propulsionForce = (float)engine.computePropulsionForce();
+        float propulsionForce = (float)engine.ComputePropulsionForce();
         rigidbody.AddForce(rot * Vector3.right * propulsionForce);
 
-        wings[WingRole.LeftWing].ControlInput     =  input.aileron;
-        wings[WingRole.RightWing].ControlInput    = -input.aileron;
+        wings[WingRole.LeftWing].ControlInput     =  aileron;
+        wings[WingRole.RightWing].ControlInput    = -aileron;
         wings[WingRole.ElevatorWing].ControlInput =  elevator;
         wings[WingRole.RudderWing].ControlInput   =  input.rudder;
 
@@ -286,7 +317,6 @@ public class Airplane
 
         if (rateDamping){
             // local angular velocity: x = roll, y = yaw, z = pitch
-            Vector3 wl = inverseOrientation * rigidbody.angularVelocity;
             Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
             rigidbody.AddTorque(rigidbody.rotation * damp);
         }
@@ -434,7 +464,7 @@ public class Airplane
             .SetNormalG(hudGSmooth)
             .SetLateralG(hudGLat);
 
-        float throttle = (float)engine.innerThrottle;
+        float throttle = (float)engine.Throttle;
         state.Engine
             .SetRpm(Mathf.Lerp(0.65f, 1.0f, throttle))           // idle ~65%
             .SetFtit(Mathf.Lerp(873f, 1073f, throttle))          // ~600-800 °C in K

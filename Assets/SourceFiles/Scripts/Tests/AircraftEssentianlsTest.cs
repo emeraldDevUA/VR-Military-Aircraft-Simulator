@@ -1,73 +1,364 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
-
+using System;
+using Object = UnityEngine.Object;
 // ---------------------------------------------------------------------------
 // Engine
 // ---------------------------------------------------------------------------
-public class EngineTests
+public class LiquidFuelEngineExtraTests
 {
     const double Tol = 1e-9;
 
-    // NOTE: the current convention is that thrust is NEGATIVE (-throttle * maxThrust).
-    [TestCase(100000, 1.0, -100000)]
-    [TestCase(100000, 0.5, -50000)]
-    [TestCase(80000, 0.25, -20000)]
-    [TestCase(100000, 0.0, 0)]
-    public void PropulsionForce_IsMinusThrottleTimesMaxThrust(double maxThrust, double throttle, double expected)
+    // ---- Construction ----
+
+    [Test]
+    public void Constructor_StoresMaxThrust()
     {
-        var engine = new Engine(maxThrust, throttle);
-        Assert.AreEqual(expected, engine.computePropulsionForce(), Tol);
+        Assert.AreEqual(12345.0, new LiquidFuelEngine(12345.0, 0.5).MaxThrust, Tol);
     }
 
     [Test]
-    public void NewEngine_AfterburnerIsOff()
+    public void Constructor_StoresThrottle()
     {
-        Assert.IsFalse(new Engine(1000, 1).enableAfterburner);
+        Assert.AreEqual(0.7, new LiquidFuelEngine(1000, 0.7).Throttle, Tol);
     }
 
     [Test]
-    public void Afterburner_DoublesForce()
+    public void Constructor_DefaultThrottleIsZero()
     {
-        var engine = new Engine(100000, 0.6);
-        double normal = engine.computePropulsionForce();
-
-        engine.enableAfterburner = true;
-
-        Assert.AreEqual(2.0 * normal, engine.computePropulsionForce(), Tol);
+        var engine = new LiquidFuelEngine(1000);
+        Assert.AreEqual(0.0, engine.Throttle, Tol);
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
     }
 
     [Test]
-    public void ChangingThrottle_IsReflectedInForce()
+    public void Constructor_NegativeThrust_Throws()
     {
-        var engine = new Engine(50000, 0.2);
-        Assert.AreEqual(-10000, engine.computePropulsionForce(), Tol);
-
-        engine.innerThrottle = 0.8;
-        Assert.AreEqual(-40000, engine.computePropulsionForce(), Tol);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LiquidFuelEngine(-1, 0.5));
     }
 
     [Test]
-    public void ForceMagnitude_IsMonotonicInThrottle()
+    public void Constructor_ZeroThrust_IsAllowedAndProducesNoForce()
     {
-        var engine = new Engine(100000, 0.0);
-        double previous = 0;
+        var engine = new LiquidFuelEngine(0, 1.0);
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
+    }
 
-        for (double t = 0.1; t <= 1.0 + 1e-9; t += 0.1)
+    // ---- Throttle clamping ----
+
+    [TestCase(-5.0, 0.0)]
+    [TestCase(-0.0001, 0.0)]
+    [TestCase(1.0001, 1.0)]
+    [TestCase(50.0, 1.0)]
+    [TestCase(0.0, 0.0)]
+    [TestCase(1.0, 1.0)]
+    [TestCase(0.42, 0.42)]
+    public void Throttle_IsClampedToUnitRange(double input, double expected)
+    {
+        var engine = new LiquidFuelEngine(1000, 0.5) { Throttle = input };
+        Assert.AreEqual(expected, engine.Throttle, Tol);
+    }
+
+    [Test]
+    public void Constructor_ClampsThrottle()
+    {
+        Assert.AreEqual(1.0, new LiquidFuelEngine(1000, 3.0).Throttle, Tol);
+        Assert.AreEqual(0.0, new LiquidFuelEngine(1000, -3.0).Throttle, Tol);
+    }
+
+    [Test]
+    public void OverThrottle_DoesNotExceedMaxThrust()
+    {
+        var engine = new LiquidFuelEngine(100000, 10.0);
+        Assert.AreEqual(-100000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    // ---- Afterburner ----
+
+    [Test]
+    public void Afterburner_AtZeroThrottle_StillZeroForce()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.0) { AfterburnerEnabled = true };
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void Afterburner_AtFullThrottle_IsTwiceMaxThrust()
+    {
+        var engine = new LiquidFuelEngine(100000, 1.0) { AfterburnerEnabled = true };
+        Assert.AreEqual(-200000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void Afterburner_CanBeToggledBackOff()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.5);
+        double baseline = engine.ComputePropulsionForce();
+
+        engine.AfterburnerEnabled = true;
+        engine.AfterburnerEnabled = false;
+
+        Assert.AreEqual(baseline, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void Afterburner_ScalesWithThrottleChanges()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.5) { AfterburnerEnabled = true };
+        Assert.AreEqual(-100000, engine.ComputePropulsionForce(), Tol);
+
+        engine.Throttle = 0.25;
+        Assert.AreEqual(-50000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    // ---- Force properties ----
+
+    [Test]
+    public void Force_IsNeverPositive()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.0);
+        for (double t = 0.0; t <= 1.0; t += 0.05)
         {
-            engine.innerThrottle = t;
-            double magnitude = System.Math.Abs(engine.computePropulsionForce());
-            Assert.Greater(magnitude, previous, $"throttle {t}");
-            previous = magnitude;
+            engine.Throttle = t;
+            Assert.LessOrEqual(engine.ComputePropulsionForce(), 0.0, $"throttle {t}");
         }
     }
 
     [Test]
-    public void ForceIsFinite()
+    public void Force_IsLinearInMaxThrust()
     {
-        var engine = new Engine(100000, 1.0) { enableAfterburner = true };
-        double f = engine.computePropulsionForce();
-        Assert.IsFalse(double.IsNaN(f) || double.IsInfinity(f));
+        var small = new LiquidFuelEngine(1000, 0.6);
+        var large = new LiquidFuelEngine(5000, 0.6);
+        Assert.AreEqual(5.0 * small.ComputePropulsionForce(), large.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void Force_IsDeterministic()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.33);
+        Assert.AreEqual(engine.ComputePropulsionForce(), engine.ComputePropulsionForce());
+    }
+
+    [Test]
+    public void Update_DoesNotAffectLiquidEngine()
+    {
+        var engine = new LiquidFuelEngine(100000, 0.5);
+        double before = engine.ComputePropulsionForce();
+
+        engine.Update(1000.0);
+
+        Assert.AreEqual(before, engine.ComputePropulsionForce(), Tol);
+    }
+
+    // ---- Reference semantics (class, not struct) ----
+
+    [Test]
+    public void Assignment_CreatesAlias_NotCopy()
+    {
+        var a = new LiquidFuelEngine(1000, 0.5);
+        var b = a;
+        b.Throttle = 1.0;
+        Assert.AreEqual(1.0, a.Throttle, Tol);
+    }
+}
+
+public class SolidFuelEngineTests
+{
+    const double Tol = 1e-9;
+
+    // ---- Construction ----
+
+    [Test]
+    public void Constructor_StoresValues()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        Assert.AreEqual(50000, engine.MaxThrust, Tol);
+        Assert.AreEqual(10, engine.BurnTime, Tol);
+        Assert.AreEqual(0, engine.ElapsedTime, Tol);
+    }
+
+    [Test]
+    public void Constructor_NegativeThrust_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SolidFuelEngine(-1, 10));
+    }
+
+    [TestCase(0.0)]
+    [TestCase(-1.0)]
+    public void Constructor_NonPositiveBurnTime_Throws(double burnTime)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SolidFuelEngine(1000, burnTime));
+    }
+
+    [Test]
+    public void NewEngine_IsNotBurnedOut()
+    {
+        Assert.IsFalse(new SolidFuelEngine(1000, 5).IsBurnedOut);
+    }
+
+    // ---- Force while burning ----
+
+    [Test]
+    public void BeforeIgnition_ProducesFullThrust()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        Assert.AreEqual(-50000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void MidBurn_ProducesFullThrust()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        engine.Update(5.0);
+        Assert.AreEqual(-50000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void JustBeforeBurnout_StillProducesThrust()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        engine.Update(9.999);
+        Assert.IsFalse(engine.IsBurnedOut);
+        Assert.AreEqual(-50000, engine.ComputePropulsionForce(), Tol);
+    }
+
+    // ---- Burnout ----
+
+    [Test]
+    public void ExactlyAtBurnTime_IsBurnedOutWithNoForce()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        engine.Update(10.0);
+        Assert.IsTrue(engine.IsBurnedOut);
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void PastBurnTime_ProducesNoForce()
+    {
+        var engine = new SolidFuelEngine(50000, 10);
+        engine.Update(100.0);
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void AfterBurnout_ForceStaysZero_EvenWithMoreUpdates()
+    {
+        var engine = new SolidFuelEngine(50000, 1);
+        engine.Update(2.0);
+        engine.Update(2.0);
+        engine.Update(2.0);
+        Assert.AreEqual(0.0, engine.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void BurnedOutEngine_DoesNotReignite()
+    {
+        var engine = new SolidFuelEngine(50000, 1);
+        engine.Update(1.0);
+        engine.Update(0.0);
+        Assert.IsTrue(engine.IsBurnedOut);
+    }
+
+    // ---- Time accumulation ----
+
+    [Test]
+    public void Update_AccumulatesElapsedTime()
+    {
+        var engine = new SolidFuelEngine(1000, 10);
+        engine.Update(1.5);
+        engine.Update(2.5);
+        Assert.AreEqual(4.0, engine.ElapsedTime, Tol);
+    }
+
+    [Test]
+    public void Update_ZeroDelta_ChangesNothing()
+    {
+        var engine = new SolidFuelEngine(1000, 10);
+        engine.Update(0.0);
+        Assert.AreEqual(0.0, engine.ElapsedTime, Tol);
+        Assert.IsFalse(engine.IsBurnedOut);
+    }
+
+    [Test]
+    public void ManySmallSteps_ReachBurnout()
+    {
+        // 0.25 is exactly representable in binary, so the sum is exact.
+        // (Ten steps of 0.1 would sum to 0.9999999999999999 and NOT burn out.)
+        var engine = new SolidFuelEngine(1000, 1.0);
+        for (int i = 0; i < 4; i++) engine.Update(0.25);
+        Assert.IsTrue(engine.IsBurnedOut);
+    }
+
+    [Test]
+    public void ElapsedTime_StopsAccumulatingAfterBurnout()
+    {
+        var engine = new SolidFuelEngine(1000, 1.0);
+        engine.Update(1.0);
+        double atBurnout = engine.ElapsedTime;
+
+        engine.Update(5.0);
+
+        Assert.AreEqual(atBurnout, engine.ElapsedTime, Tol);
+    }
+
+    // ---- Total impulse ----
+
+    [Test]
+    public void TotalImpulse_EqualsThrustTimesBurnTime()
+    {
+        const double thrust = 20000, burnTime = 8, dt = 0.25;
+        var engine = new SolidFuelEngine(thrust, burnTime);
+
+        double impulse = 0;
+        while (!engine.IsBurnedOut)
+        {
+            impulse += -engine.ComputePropulsionForce() * dt;
+            engine.Update(dt);
+        }
+
+        Assert.AreEqual(thrust * burnTime, impulse, 1e-6);
+    }
+}
+
+public class EnginePolymorphismTests
+{
+    const double Tol = 1e-9;
+
+    [Test]
+    public void MixedList_SumsForcesViaBaseType()
+    {
+        var engines = new List<Engine>
+        {
+            new LiquidFuelEngine(100000, 0.5),   // -50000
+            new SolidFuelEngine(30000, 10)       // -30000
+        };
+
+        double total = 0;
+        foreach (var e in engines) total += e.ComputePropulsionForce();
+
+        Assert.AreEqual(-80000, total, Tol);
+    }
+
+    [Test]
+    public void MixedList_UpdateBurnsOutOnlySolidEngine()
+    {
+        var liquid = new LiquidFuelEngine(100000, 0.5);
+        var solid = new SolidFuelEngine(30000, 5);
+        var engines = new List<Engine> { liquid, solid };
+
+        foreach (var e in engines) e.Update(5.0);
+
+        Assert.AreEqual(-50000, liquid.ComputePropulsionForce(), Tol);
+        Assert.AreEqual(0.0, solid.ComputePropulsionForce(), Tol);
+    }
+
+    [Test]
+    public void BaseTypeReference_DispatchesToOverride()
+    {
+        Engine e = new LiquidFuelEngine(1000, 1.0);
+        Assert.AreEqual(-1000, e.ComputePropulsionForce(), Tol);
     }
 }
 

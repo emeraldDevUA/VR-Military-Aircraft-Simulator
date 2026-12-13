@@ -528,6 +528,10 @@ PrefabInstance:
       propertyPath: centerOfMass.y
       value: 0.036
       objectReference: {fileID: 0}
+    - target: {fileID: 8272572473055649959, guid: 28b4b21436885a348aeab25d3a440e75, type: 3}
+      propertyPath: inertiaTensor.x
+      value: 22778
+      objectReference: {fileID: 0}
     - target: {fileID: 8755634548855050720, guid: 28b4b21436885a348aeab25d3a440e75, type: 3}
       propertyPath: orthographic
       value: 0

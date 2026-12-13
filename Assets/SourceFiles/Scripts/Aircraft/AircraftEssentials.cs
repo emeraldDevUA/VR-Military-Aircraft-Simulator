@@ -1,30 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-
-public struct Engine
-{
-    public Engine(double thrust, double throttle)
-    {
-        maxThrust = thrust;
-        innerThrottle = throttle;
-        enableAfterburner = false;
-    }
-
-    public double maxThrust { get; private set; }
-
-    public double innerThrottle { get; set; }
-
-    public bool enableAfterburner { get;  set; }
-
-    public double computePropulsionForce()
-    {
-        double afterburner_multiplier = enableAfterburner ? 2 : 1;
-
-        return innerThrottle * maxThrust * afterburner_multiplier;
-    }
-}
-
 /// <summary>
 /// One lifting surface. All vectors are in the aircraft's LOCAL space:
 ///   X = forward, Y = up, Z = LEFT (Unity is left-handed).
