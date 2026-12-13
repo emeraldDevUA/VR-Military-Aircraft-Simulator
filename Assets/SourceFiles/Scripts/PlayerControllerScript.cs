@@ -34,7 +34,7 @@ public class PlayerControllerScript : MonoBehaviour
     public float debugRayScale = 0.0002f;
 
     private LiquidFuelEngine engine;
-    private List<Missile> Missiles = new List<Missile>{};
+    private List<Missile> Missiles = new List<Missile> { };
     private readonly Dictionary<ControlSurface, Transform> ControlSurfaceTransforms = new();
 
     private InputSource source;
@@ -113,7 +113,8 @@ public class PlayerControllerScript : MonoBehaviour
         if (rb == null) rb = GetComponent<Rigidbody>();
 
         gun.HitMask = ~LayerMask.GetMask("Player");
-        gun.OnHit += (bullet, hit) => {
+        gun.OnHit += (bullet, hit) =>
+        {
             Debug.Log("Hit");
         };
 
@@ -204,7 +205,8 @@ public class PlayerControllerScript : MonoBehaviour
         plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
               wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca64a204));
 
-        foreach(var (surface, transform) in ControlSurfaceTransforms){
+        foreach (var (surface, transform) in ControlSurfaceTransforms)
+        {
             plane.AddControlSurface(surface, transform);
         }
         plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
@@ -356,16 +358,20 @@ public class PlayerControllerScript : MonoBehaviour
             cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
         }
 
-        if(source.buttonPressed[3]){
+        if (source.buttonPressed[3])
+        {
             var missile = plane.ReleaseLoad(PylonType.Pylon_far_right);
-            if(missile != null){
+            if (missile != null)
+            {
                 Missiles.Add(missile);
             }
         }
 
-        if(source.buttonPressed[1]){
+        if (source.buttonPressed[1])
+        {
             var missile = plane.ReleaseLoad(PylonType.Pylon11);
-            if(missile != null){
+            if (missile != null)
+            {
                 Missiles.Add(missile);
             }
         }
@@ -380,7 +386,7 @@ public class PlayerControllerScript : MonoBehaviour
         Debug.Log($"InputSource mode = {source.mode}");
 
 
-        plane.UpdateAnimations( source.input);
+        plane.UpdateAnimations(source.input);
     }
 
     void LateUpdate()
@@ -439,7 +445,8 @@ public class PlayerControllerScript : MonoBehaviour
         UpdateHudData();
         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
 
-        foreach(Missile m in Missiles){
+        foreach (Missile m in Missiles)
+        {
             m.computeForces();
         }
 

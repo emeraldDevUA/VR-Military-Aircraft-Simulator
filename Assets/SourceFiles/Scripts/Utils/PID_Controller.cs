@@ -54,7 +54,7 @@ public class PIDController
     {
         if (Mathf.Abs(Ki) < 1e-6f) return;
         float desired = Mathf.Clamp(desiredOutput, OutputMin, OutputMax);
-        float target  = (desired - lastP - lastD) / Ki;
+        float target = (desired - lastP - lastD) / Ki;
         integral += (target - integral) * Mathf.Clamp01(dt / tau);
     }
 

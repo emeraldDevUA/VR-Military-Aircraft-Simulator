@@ -12,8 +12,9 @@ public class Engine
         MaxThrust = maxThrust;
     }
 
-    public virtual double ComputePropulsionForce(){
-        
+    public virtual double ComputePropulsionForce()
+    {
+
         return 0.0;
     }
 

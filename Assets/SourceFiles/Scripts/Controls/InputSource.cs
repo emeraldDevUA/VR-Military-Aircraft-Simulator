@@ -18,9 +18,9 @@ public class InputSource : MonoBehaviour
     public Mode mode = Mode.Joystick;
 
     [Header("Joystick axis names (must exist in Edit > Project Settings > Input Manager)")]
-    public string aileronAxis  = "Aileron";
+    public string aileronAxis = "Aileron";
     public string elevatorAxis = "Elevator";
-    public string rudderAxis   = "Rudder";
+    public string rudderAxis = "Rudder";
     public string throttleAxis = "Throttle";
 
     [Header("Joystick tuning")]
@@ -44,12 +44,12 @@ public class InputSource : MonoBehaviour
     [Header("Keyboard tuning")]
     public float throttleRate = 0.5f;    // throttle change per second
     public float trimRate = 0.2f;        // trim change per second
-    public KeyCode throttleUp   = KeyCode.LeftShift;
+    public KeyCode throttleUp = KeyCode.LeftShift;
     public KeyCode throttleDown = KeyCode.LeftControl;
-    public KeyCode rudderLeft   = KeyCode.Q;
-    public KeyCode rudderRight  = KeyCode.E;
-    public KeyCode trimUp       = KeyCode.R;
-    public KeyCode trimDown     = KeyCode.F;
+    public KeyCode rudderLeft = KeyCode.Q;
+    public KeyCode rudderRight = KeyCode.E;
+    public KeyCode trimUp = KeyCode.R;
+    public KeyCode trimDown = KeyCode.F;
 
     void Awake()
     {
@@ -74,11 +74,11 @@ public class InputSource : MonoBehaviour
         }
 
         // Safety: keep everything in range and free of NaN
-        input.aileron  = Sanitize(input.aileron,  -1f, 1f);
+        input.aileron = Sanitize(input.aileron, -1f, 1f);
         input.elevator = Sanitize(input.elevator, -1f, 1f);
-        input.rudder   = Sanitize(input.rudder,   -1f, 1f);
-        input.trim     = Sanitize(input.trim,     -1f, 1f);
-        input.throttle = Sanitize(input.throttle,  0f, 1f);
+        input.rudder = Sanitize(input.rudder, -1f, 1f);
+        input.trim = Sanitize(input.trim, -1f, 1f);
+        input.throttle = Sanitize(input.throttle, 0f, 1f);
     }
 
     // ---------------------------------------------------------------- Keyboard
@@ -91,19 +91,19 @@ public class InputSource : MonoBehaviour
                         - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
         float eleTarget = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
                         - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
-        input.aileron  = Mathf.MoveTowards(input.aileron,  ailTarget, 4f * Time.deltaTime);
+        input.aileron = Mathf.MoveTowards(input.aileron, ailTarget, 4f * Time.deltaTime);
         input.elevator = Mathf.MoveTowards(input.elevator, eleTarget, 4f * Time.deltaTime);
 
         float rud = 0f;
         if (Input.GetKey(rudderRight)) rud += 1f;
-        if (Input.GetKey(rudderLeft))  rud -= 1f;
+        if (Input.GetKey(rudderLeft)) rud -= 1f;
         input.rudder = rud;
 
         // Throttle and trim are persistent: they stay where you leave them
-        if (Input.GetKey(throttleUp))   input.throttle += throttleRate * Time.deltaTime;
+        if (Input.GetKey(throttleUp)) input.throttle += throttleRate * Time.deltaTime;
         if (Input.GetKey(throttleDown)) input.throttle -= throttleRate * Time.deltaTime;
 
-        if (Input.GetKey(trimUp))   input.trim += trimRate * Time.deltaTime;
+        if (Input.GetKey(trimUp)) input.trim += trimRate * Time.deltaTime;
         if (Input.GetKey(trimDown)) input.trim -= trimRate * Time.deltaTime;
     }
 
@@ -111,8 +111,8 @@ public class InputSource : MonoBehaviour
 
     void ReadJoystick()
     {
-        input.aileron  = ApplyDeadzone(SafeAxis(aileronAxis));
-        input.rudder   = ApplyDeadzone(SafeAxis(rudderAxis));
+        input.aileron = ApplyDeadzone(SafeAxis(aileronAxis));
+        input.rudder = ApplyDeadzone(SafeAxis(rudderAxis));
 
         float elev = ApplyDeadzone(SafeAxis(elevatorAxis));
         input.elevator = invertElevator ? -elev : elev;
@@ -122,7 +122,7 @@ public class InputSource : MonoBehaviour
         input.throttle = throttleIsBipolar ? (thr + 1f) * 0.5f : thr;
 
         // Trim still via keyboard so you can tune out any residual drift
-        if (Input.GetKey(trimUp))   input.trim += trimRate * Time.deltaTime;
+        if (Input.GetKey(trimUp)) input.trim += trimRate * Time.deltaTime;
         if (Input.GetKey(trimDown)) input.trim -= trimRate * Time.deltaTime;
     }
 
@@ -134,8 +134,8 @@ public class InputSource : MonoBehaviour
         for (int i = 0; i < ButtonCount; i++)
         {
             KeyCode key = ButtonKey(i);
-            buttonHeld[i]     = Input.GetKey(key);
-            buttonPressed[i]  = Input.GetKeyDown(key);
+            buttonHeld[i] = Input.GetKey(key);
+            buttonPressed[i] = Input.GetKeyDown(key);
             buttonReleased[i] = Input.GetKeyUp(key);
 
             if (logButtons && buttonPressed[i])
@@ -156,14 +156,14 @@ public class InputSource : MonoBehaviour
     // ----------------------------------------------------------------- Helpers
 
     /// <summary>Safe accessors so other scripts don't have to range-check.</summary>
-    public bool GetButton(int i)     => i >= 0 && i < ButtonCount && buttonHeld[i];
+    public bool GetButton(int i) => i >= 0 && i < ButtonCount && buttonHeld[i];
     public bool GetButtonDown(int i) => i >= 0 && i < ButtonCount && buttonPressed[i];
-    public bool GetButtonUp(int i)   => i >= 0 && i < ButtonCount && buttonReleased[i];
+    public bool GetButtonUp(int i) => i >= 0 && i < ButtonCount && buttonReleased[i];
 
     void EnsureButtonArrays()
     {
-        if (buttonHeld     == null || buttonHeld.Length     != ButtonCount) buttonHeld     = new bool[ButtonCount];
-        if (buttonPressed  == null || buttonPressed.Length  != ButtonCount) buttonPressed  = new bool[ButtonCount];
+        if (buttonHeld == null || buttonHeld.Length != ButtonCount) buttonHeld = new bool[ButtonCount];
+        if (buttonPressed == null || buttonPressed.Length != ButtonCount) buttonPressed = new bool[ButtonCount];
         if (buttonReleased == null || buttonReleased.Length != ButtonCount) buttonReleased = new bool[ButtonCount];
     }
 
@@ -212,25 +212,25 @@ public class InputSource : MonoBehaviour
     }
 
 
-[Header("Debug")]
-public bool showOnScreen = true;
+    [Header("Debug")]
+    public bool showOnScreen = true;
 
-void OnGUI()
-{
-    if (!showOnScreen) return;
+    void OnGUI()
+    {
+        if (!showOnScreen) return;
 
-    string held = "";
-    for (int i = 0; i < ButtonCount; i++)
-        if (buttonHeld[i]) held += i + " ";
+        string held = "";
+        for (int i = 0; i < ButtonCount; i++)
+            if (buttonHeld[i]) held += i + " ";
 
-    string text = "Buttons held: " + (held == "" ? "none" : held);
+        string text = "Buttons held: " + (held == "" ? "none" : held);
 
-    const float width = 300f;
-    const float height = 25f;
-    const float margin = 10f;
+        const float width = 300f;
+        const float height = 25f;
+        const float margin = 10f;
 
-    var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight };
+        var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight };
 
-    GUI.Label(new Rect(Screen.width - width - margin, margin, width, height), text, style);
-}
+        GUI.Label(new Rect(Screen.width - width - margin, margin, width, height), text, style);
+    }
 }

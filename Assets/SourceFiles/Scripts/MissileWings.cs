@@ -14,10 +14,10 @@ public static class MissileWings
     {
         float r = bodyRadius + span * 0.5f; // distance from the axis to the fin's center
 
-        missile.AddWing(top,    new Wing(area, 0f, span, flapRatio, Vector3.forward, new Vector3(xOffset,  r, 0f), airfoil));
+        missile.AddWing(top, new Wing(area, 0f, span, flapRatio, Vector3.forward, new Vector3(xOffset, r, 0f), airfoil));
         missile.AddWing(bottom, new Wing(area, 0f, span, flapRatio, Vector3.forward, new Vector3(xOffset, -r, 0f), airfoil));
-        missile.AddWing(left,   new Wing(area, 0f, span, flapRatio, Vector3.up,      new Vector3(xOffset, 0f,  r), airfoil));
-        missile.AddWing(right,  new Wing(area, 0f, span, flapRatio, Vector3.up,      new Vector3(xOffset, 0f, -r), airfoil));
+        missile.AddWing(left, new Wing(area, 0f, span, flapRatio, Vector3.up, new Vector3(xOffset, 0f, r), airfoil));
+        missile.AddWing(right, new Wing(area, 0f, span, flapRatio, Vector3.up, new Vector3(xOffset, 0f, -r), airfoil));
     }
 
     // AIM-120 AMRAAM: 3.66 m long, 0.178 m diameter, no canards, 4 all-moving tail fins
@@ -55,7 +55,7 @@ public static class MissileWings
         // Rollerons: small roll-damping surfaces on the left/right tail fins
         float rr = radius + 0.2f;
         missile.AddWing(MissileControlSurface.RolleronLeft,
-            new Wing(0.004f, 0f, 0.04f, 0f, Vector3.up, new Vector3(-1.38f, 0f,  rr), airfoil));
+            new Wing(0.004f, 0f, 0.04f, 0f, Vector3.up, new Vector3(-1.38f, 0f, rr), airfoil));
         missile.AddWing(MissileControlSurface.RolleronRight,
             new Wing(0.004f, 0f, 0.04f, 0f, Vector3.up, new Vector3(-1.38f, 0f, -rr), airfoil));
     }

@@ -19,11 +19,13 @@ public enum PylonType
     Pylon11
 }
 
-public struct Pylon{
-    public PylonType m_type{get; set;}
-    public Transform m_transform{get; set;}
+public struct Pylon
+{
+    public PylonType m_type { get; set; }
+    public Transform m_transform { get; set; }
 
-    public Pylon(PylonType type, Transform transform){
+    public Pylon(PylonType type, Transform transform)
+    {
         m_type = type;
         m_transform = transform;
     }
@@ -106,7 +108,7 @@ public class Airplane
         Transform transform)
     {
         controlSurfaces[surface] = transform;
-        restRotations[surface]   = transform.localRotation;   // this line is the missing piece
+        restRotations[surface] = transform.localRotation;   // this line is the missing piece
     }
 
     public void AttachMissile(Pylon pylon, Missile missile)
@@ -121,7 +123,8 @@ public class Airplane
 
     // Flight controls
 
-    public void SetThrottle(float throttle){
+    public void SetThrottle(float throttle)
+    {
         engine.Throttle = throttle;
     }
 
@@ -157,10 +160,10 @@ public class Airplane
     }
 
     [Header("AoA limits")]
-    [SerializeField] private float aoaLimitDeg   = 26f;    // upper
-    [SerializeField] private float aoaMinDeg     = -20f;   // lower (negative)
-    [SerializeField] private float aoaMarginDeg  = 2f;
-    [SerializeField] private float elevatorSign  = -1f;    // +1 if positive elevator INCREASES AoA
+    [SerializeField] private float aoaLimitDeg = 26f;    // upper
+    [SerializeField] private float aoaMinDeg = -20f;   // lower (negative)
+    [SerializeField] private float aoaMarginDeg = 2f;
+    [SerializeField] private float elevatorSign = -1f;    // +1 if positive elevator INCREASES AoA
     [SerializeField] private float holdAoaTarget = 0f;
     [SerializeField] private float lowerTrackTau = 0.3f;   // s, lower limiter integrator tracking (0.2-0.5)
 
@@ -168,17 +171,17 @@ public class Airplane
     [SerializeField] private float holdDeadzone = 0.02f;   // |elevator input| below this = "no input"
     [SerializeField] private float holdMaxPitch = 80f;     // hold disabled beyond this pitch (deg)
 
-    private PIDController aoaLimiter      = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
     private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
-    private PIDController pitchHold       = new PIDController(0.05f, 0.01f, 0.01f);
-    private PIDController aoaHold         = new PIDController(0.05f, 0.02f, 0.01f);
+    private PIDController pitchHold = new PIDController(0.05f, 0.01f, 0.01f);
+    private PIDController aoaHold = new PIDController(0.05f, 0.02f, 0.01f);
 
-    private bool  holdActive;
+    private bool holdActive;
     private float holdTargetPitch;
 
     [Header("Roll rate limit")]
     [SerializeField] private float rollSign = -1f;   // +1 if positive aileron produces positive local x angular velocity, else -1
-        // maxRollSpeed (deg/s) is already declared above and is used as the cap
+                                                     // maxRollSpeed (deg/s) is already declared above and is used as the cap
     float maxRollSpeed = 280;
     private PIDController rollRateUpperLimiter = new PIDController(0.03f, 0.08f, 0.0f);
     private PIDController rollRateLowerLimiter = new PIDController(0.03f, 0.08f, 0.0f);
@@ -218,12 +221,12 @@ public class Airplane
 
         // ---------- Stage 0: pilot command / pitch hold ----------
         // Everything below works in the "AoA-increasing" direction.
-        float manualCmd  = Mathf.Clamp(elevatorSign * (input.elevator + input.trim), -1f, 1f);
+        float manualCmd = Mathf.Clamp(elevatorSign * (input.elevator + input.trim), -1f, 1f);
         bool pilotActive = Mathf.Abs(input.elevator) > holdDeadzone;
         bool holdAllowed = Mathf.Abs(pitchDeg) < holdMaxPitch;
 
         // 1 = wings roughly level (bank < ~45°), 0 = bank > ~72° or inverted
-        float upY    = (rot * Vector3.up).y;
+        float upY = (rot * Vector3.up).y;
         float wPitch = Mathf.Clamp01((upY - 0.3f) / 0.4f);
 
         float pilotCmd;
@@ -242,7 +245,7 @@ public class Airplane
             if (wPitch < 0.5f) holdTargetPitch = pitchDeg;   // while banked, keep re-capturing
 
             float pitchOut = pitchHold.Calculate(pitchDeg, holdTargetPitch, dt);
-            float aoaOut   = aoaHold.Calculate(aoaDeg, holdAoaTarget, dt);
+            float aoaOut = aoaHold.Calculate(aoaDeg, holdAoaTarget, dt);
 
             pilotCmd = wPitch * pitchOut + (1f - wPitch) * aoaOut;
 
@@ -281,20 +284,20 @@ public class Airplane
 
         // ---------- Stage 3: Roll Limiter----------
 
-       // rollSign = +1 if positive aileron produces positive wl.x, else -1
-       float rollCmd = Mathf.Clamp(rollSign * input.aileron, -1f, 1f);   // now in "rate-increasing" direction
+        // rollSign = +1 if positive aileron produces positive wl.x, else -1
+        float rollCmd = Mathf.Clamp(rollSign * input.aileron, -1f, 1f);   // now in "rate-increasing" direction
 
-       // Upper cap (unchanged)
-       float rollUpperCmd = rollRateUpperLimiter.Calculate(rollRateDeg, maxRollSpeed, dt);
-       if (rollUpperCmd >= rollCmd) rollRateUpperLimiter.TrackOutput(rollCmd);
-       else                         rollCmd = rollUpperCmd;
+        // Upper cap (unchanged)
+        float rollUpperCmd = rollRateUpperLimiter.Calculate(rollRateDeg, maxRollSpeed, dt);
+        if (rollUpperCmd >= rollCmd) rollRateUpperLimiter.TrackOutput(rollCmd);
+        else rollCmd = rollUpperCmd;
 
-       // Lower cap (unchanged)
-       float rollLowerCmd = rollRateLowerLimiter.Calculate(rollRateDeg, -maxRollSpeed, dt);
-       if (rollLowerCmd <= rollCmd) rollRateLowerLimiter.TrackOutput(rollCmd);
-       else                         rollCmd = rollLowerCmd;
+        // Lower cap (unchanged)
+        float rollLowerCmd = rollRateLowerLimiter.Calculate(rollRateDeg, -maxRollSpeed, dt);
+        if (rollLowerCmd <= rollCmd) rollRateLowerLimiter.TrackOutput(rollCmd);
+        else rollCmd = rollLowerCmd;
 
-       float aileron = rollSign * rollCmd;
+        float aileron = rollSign * rollCmd;
 
         Debug.Log($"aileron={input.aileron:F2} wl.x={wl.x * Mathf.Rad2Deg:F0}");
         // ---------- Apply ----------
@@ -302,10 +305,10 @@ public class Airplane
         float propulsionForce = (float)engine.ComputePropulsionForce();
         rigidbody.AddForce(rot * Vector3.right * propulsionForce);
 
-        wings[WingRole.LeftWing].ControlInput     =  aileron;
-        wings[WingRole.RightWing].ControlInput    = -aileron;
-        wings[WingRole.ElevatorWing].ControlInput =  elevator;
-        wings[WingRole.RudderWing].ControlInput   =  input.rudder;
+        wings[WingRole.LeftWing].ControlInput = aileron;
+        wings[WingRole.RightWing].ControlInput = -aileron;
+        wings[WingRole.ElevatorWing].ControlInput = elevator;
+        wings[WingRole.RudderWing].ControlInput = input.rudder;
 
         AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
 
@@ -315,7 +318,8 @@ public class Airplane
         }
 
 
-        if (rateDamping){
+        if (rateDamping)
+        {
             // local angular velocity: x = roll, y = yaw, z = pitch
             Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
             rigidbody.AddTorque(rigidbody.rotation * damp);
@@ -354,8 +358,8 @@ public class Airplane
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
 
-    public Transform rudderHingeBottom{get; set;}
-    public Transform rudderHingeTop{get; set;}
+    public Transform rudderHingeBottom { get; set; }
+    public Transform rudderHingeTop { get; set; }
 
     private readonly Dictionary<ControlSurface, Vector3> restPositions = new();
     private readonly Dictionary<ControlSurface, Vector3> hingePivots = new();  // in parent space
@@ -421,10 +425,10 @@ public class Airplane
 
         switch (surface)
         {
-            case ControlSurface.LeftAileron:  target =  controlInput.aileron * max; break;
+            case ControlSurface.LeftAileron: target = controlInput.aileron * max; break;
             case ControlSurface.RightAileron: target = -controlInput.aileron * max; break;
-            case ControlSurface.Rudder:       target =  controlInput.rudder  * max; break;
-            case ControlSurface.Elevator:     target =  controlInput.elevator * max; break;
+            case ControlSurface.Rudder: target = controlInput.rudder * max; break;
+            case ControlSurface.Elevator: target = controlInput.elevator * max; break;
             default: return;
         }
 
@@ -475,14 +479,14 @@ public class Airplane
         AtmosphereUtils.sampleAtmosphereCached(alt, out float a, out float rho);
 
         // Orientation. Local +X forward, +Y up, +Z left (same as your HUD)
-        Vector3 fwd  = rigidbody.rotation * Vector3.right;
-        Vector3 up   = rigidbody.rotation * Vector3.up;
+        Vector3 fwd = rigidbody.rotation * Vector3.right;
+        Vector3 up = rigidbody.rotation * Vector3.up;
         Vector3 left = rigidbody.rotation * Vector3.forward;
 
         float heading = Mathf.Atan2(fwd.x, fwd.z);               // 0 = +Z (north), clockwise
         if (heading < 0f) heading += 2f * Mathf.PI;
         float pitch = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f));
-        float roll  = Mathf.Atan2(left.y, up.y);                 // positive = right wing down
+        float roll = Mathf.Atan2(left.y, up.y);                 // positive = right wing down
 
         // Speeds
         float tas = hudSpeed;
@@ -542,5 +546,5 @@ public class Airplane
     {
         return missiles;
     }
-    
+
 }
