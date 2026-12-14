@@ -11,7 +11,6 @@ public static class FlightSceneBuilder
     private const string ScenePath = "Assets/Scenes/Flight_Scene.unity";
     private const string SourceScenePath = "Assets/Scenes/GetStarted_Scene.unity";
     private const string JetPrefabPath = "Assets/Prefabs/F2_Player.prefab";
-    private const string SkyboxPath = "Assets/Skyboxes/SkyDay.mat";
     private const string HudGlassPath = "Assets/Materials/F-2-HudGlass.mat";
 
     // Misawa Air Base, 150 m past the runway 10 threshold. Heading is true, derived from both thresholds.
@@ -43,7 +42,6 @@ public static class FlightSceneBuilder
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         CreateSun();
-        RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>(SkyboxPath);
 
         CesiumGeoreference georeference = CreateGeoreference();
         Cesium3DTileset terrain = CreateTerrain(georeference.transform);
@@ -53,6 +51,7 @@ public static class FlightSceneBuilder
         CreateJet(jetPrefab, georeference.transform, groundHeight);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
+        HdrpSceneSetup.SetUpScene(ScenePath);
         AddToBuildSettings(ScenePath);
         // The headset streaming app holds focus, and tiles stop loading if the game pauses.
         PlayerSettings.runInBackground = true;
@@ -190,6 +189,8 @@ public static class FlightSceneBuilder
         }
 
         var controller = jet.GetComponent<PlayerControllerScript>();
+        if (controller.cameraPoint == null || controller.playerCamera == null)
+            return;
         Vector3 center = hud.bounds.center;
         controller.cameraPoint.position = new Vector3(center.x - EyeBehindHud, center.y + EyeAboveHud, center.z);
         controller.playerCamera.transform.rotation = Quaternion.LookRotation(Vector3.right);

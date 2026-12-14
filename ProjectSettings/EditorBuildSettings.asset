@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Flight_Scene.unity
+    guid: fc7ee2fc5c9d74c0fba752a7ee50d3d4
+  - enabled: 1
     path: Assets/Scenes/VR_Cockpit_Test.unity
     guid: 3c17879b7477d413890f76c713f804d9
   - enabled: 1

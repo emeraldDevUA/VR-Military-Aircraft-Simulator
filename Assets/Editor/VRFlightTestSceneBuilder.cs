@@ -11,6 +11,7 @@ public static class VRFlightTestSceneBuilder
     public const string ScenePath = "Assets/Scenes/VR_Flight_Test.unity";
     private const string TexturePath = "Assets/Textures/CheckerGround.png";
     private const string MaterialPath = "Assets/Materials/CheckerGround.mat";
+    private static readonly Color GroundTint = new Color(0.3f, 0.3f, 0.3f);
     private const float GroundSize = 100000f;
     private const float CheckerCellMeters = 30f;
 
@@ -66,7 +67,11 @@ public static class VRFlightTestSceneBuilder
     {
         var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
         if (material != null)
+        {
+            material.SetColor("_BaseColor", GroundTint);
+            EditorUtility.SetDirty(material);
             return material;
+        }
 
         Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
         if (texture == null)
@@ -78,12 +83,13 @@ public static class VRFlightTestSceneBuilder
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(MaterialPath));
-        material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        material.SetTexture("_BaseMap", texture);
+        material = new Material(Shader.Find("HDRP/Lit"));
+        material.SetTexture("_BaseColorMap", texture);
         float cellsInTexture = 8f;
         float tiling = GroundSize / (CheckerCellMeters * cellsInTexture);
-        material.SetTextureScale("_BaseMap", Vector2.one * tiling);
+        material.SetTextureScale("_BaseColorMap", Vector2.one * tiling);
         material.SetFloat("_Smoothness", 0f);
+        material.SetColor("_BaseColor", GroundTint);
         AssetDatabase.CreateAsset(material, MaterialPath);
         return material;
     }

@@ -80,6 +80,7 @@ public class CockpitControlsPlayTests
         var jet = new GameObject("Test Jet");
         router = jet.AddComponent<FlightInputRouter>();
         source = jet.AddComponent<InputSource>();
+        source.mode = InputSource.Mode.Keyboard;
         source.input.throttle = 0.2f;
         source.input.trim = 0.1f;
         jet.AddComponent<InputSourceProvider>();

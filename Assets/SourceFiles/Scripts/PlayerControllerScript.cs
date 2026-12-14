@@ -63,7 +63,7 @@ public class PlayerControllerScript : MonoBehaviour
     private int step;
     private float lastThrust;
 
-    private Gun gun = new Gun(new Vector3(0.1f, 0.1f, -2.0f), new Vector3(0, 0, 1), 125);
+    private Gun gun = new Gun(new Vector3(4.58f, 0.2f, 0.691f), new Vector3(0, 0, 1), 125);
     private Airplane plane;
 
     // Wing indices
@@ -78,11 +78,19 @@ public class PlayerControllerScript : MonoBehaviour
     private Vector3 hudAccel, hudLastVel;
     private float hudSpeed, hudG, hudGSmooth, hudAoA, hudSideslip;
 
+    [SerializeField] BulletVisualizer bulletVisualizer;
     void Awake()
     {
         source = GetComponent<InputSource>();
         router = GetComponent<FlightInputRouter>();
         if (rb == null) rb = GetComponent<Rigidbody>();
+
+
+        gun.HitMask = ~LayerMask.GetMask("Player");   // don't shoot yourself
+        gun.OnHit += (bullet, hit) => { /* damage, impact FX */ };
+        if (bulletVisualizer == null) bulletVisualizer = GetComponent<BulletVisualizer>();
+        if (bulletVisualizer != null) bulletVisualizer.Bind(gun);
+
     }
 
     void Start()
@@ -198,6 +206,7 @@ void Update()
         cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
     }
 
+
     float scroll = Input.GetAxis("Mouse ScrollWheel");
 
     targetOrbitDistance = Mathf.Clamp(
@@ -205,7 +214,11 @@ void Update()
         minOrbitDistance,
         maxOrbitDistance
     );
+    Debug.Log($"InputSource mode = {source.mode}");
 }
+
+
+float aMin, aMax, rMin, rMax;
 
 void LateUpdate()
 {
@@ -219,7 +232,7 @@ void LateUpdate()
         0f
     );
 
-    Vector3 orbitDirection = orbitRotation * Vector3.back;
+    Vector3 orbitDirection = orbitRotation * Vector3.forward;
 
     // Fixed distance from the aircraft origin.
     playerCamera.transform.position =
@@ -231,7 +244,12 @@ void LateUpdate()
         Vector3.up
     );
 
-
+    float a = Input.GetAxisRaw(source.aileronAxis);
+    float r = Input.GetAxisRaw(source.rudderAxis);
+    aMin = Mathf.Min(aMin, a); aMax = Mathf.Max(aMax, a);
+    rMin = Mathf.Min(rMin, r); rMax = Mathf.Max(rMax, r);
+    if (Time.frameCount % 30 == 0)
+        Debug.Log($"ail raw {a:F2} [{aMin:F2}..{aMax:F2}]  rud raw {r:F2} [{rMin:F2}..{rMax:F2}]");
 }
     void FixedUpdate()
     {
@@ -252,7 +270,7 @@ void LateUpdate()
             }
         }
          UpdateHudData();
-
+         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
     }
 
 void UpdateHudData()

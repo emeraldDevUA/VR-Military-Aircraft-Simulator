@@ -2,6 +2,7 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 
 /// <summary>
 /// Builds a lightweight, world-space F-2-style HUD on the pilot-facing side of the
@@ -250,38 +251,15 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         // the pilot retains a tinted, see-through pane without changing the FBX material.
         privateCombinerMaterial = new Material(originalCombinerMaterial);
         privateCombinerMaterial.name = originalCombinerMaterial.name + " (HUD runtime transparent instance)";
-        if (privateCombinerMaterial.HasProperty("_Surface"))
-            privateCombinerMaterial.SetFloat("_Surface", 1f);
-        if (privateCombinerMaterial.HasProperty("_Blend"))
-            privateCombinerMaterial.SetFloat("_Blend", 0f);
-        if (privateCombinerMaterial.HasProperty("_ZWrite"))
-            privateCombinerMaterial.SetFloat("_ZWrite", 0f);
-        if (privateCombinerMaterial.HasProperty("_SrcBlend"))
-            privateCombinerMaterial.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-        if (privateCombinerMaterial.HasProperty("_DstBlend"))
-            privateCombinerMaterial.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-        if (privateCombinerMaterial.HasProperty("_AlphaClip"))
-            privateCombinerMaterial.SetFloat("_AlphaClip", 0f);
-        Color tint = privateCombinerMaterial.HasProperty("_BaseColor")
-            ? privateCombinerMaterial.GetColor("_BaseColor") : privateCombinerMaterial.color;
+        Color tint = TintOf(privateCombinerMaterial);
         tint.a = combinerTintAlpha;
-        if (privateCombinerMaterial.HasProperty("_BaseColor"))
-            privateCombinerMaterial.SetColor("_BaseColor", tint);
-        if (privateCombinerMaterial.HasProperty("_Color"))
-            privateCombinerMaterial.SetColor("_Color", tint);
-
-        privateCombinerMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        privateCombinerMaterial.DisableKeyword("_ALPHATEST_ON");
-        privateCombinerMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-        privateCombinerMaterial.renderQueue = (int)RenderQueue.Transparent;
+        ConfigureTransparent(privateCombinerMaterial, tint);
         renderer.sharedMaterial = privateCombinerMaterial;
     }
 
     private void CreatePrivateMaterials()
     {
-        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-        if (unlit == null)
-            unlit = Shader.Find("Unlit/Color");
+        Shader unlit = Shader.Find("HDRP/Unlit");
         if (unlit == null)
         {
             Debug.LogError("No suitable unlit shader is available for HUD line geometry.", this);
@@ -290,7 +268,7 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         }
 
         privateLineMaterial = new Material(unlit);
-        ConfigureTransparentUnlit(privateLineMaterial, HudGreen);
+        ConfigureTransparent(privateLineMaterial, HudGreen);
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
         {
@@ -310,17 +288,23 @@ public sealed class FighterHudDisplayController : MonoBehaviour
             privateTextMaterial.SetFloat("_CullMode", 0f);
     }
 
-    private static void ConfigureTransparentUnlit(Material material, Color color)
+    private static Color TintOf(Material material)
     {
-        material.color = color;
+        if (material.HasProperty("_UnlitColor"))
+            return material.GetColor("_UnlitColor");
+        if (material.HasProperty("_BaseColor"))
+            return material.GetColor("_BaseColor");
+        return material.color;
+    }
+
+    private static void ConfigureTransparent(Material material, Color color)
+    {
+        if (material.HasProperty("_UnlitColor"))
+            material.SetColor("_UnlitColor", color);
         if (material.HasProperty("_BaseColor"))
             material.SetColor("_BaseColor", color);
-        if (material.HasProperty("_Surface"))
-            material.SetFloat("_Surface", 1f);
-        if (material.HasProperty("_ZWrite"))
-            material.SetFloat("_ZWrite", 0f);
-        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        material.renderQueue = (int)RenderQueue.Transparent;
+        HDMaterial.SetSurfaceType(material, true);
+        HDMaterial.ValidateMaterial(material);
     }
 
     private void CreateSymbology()

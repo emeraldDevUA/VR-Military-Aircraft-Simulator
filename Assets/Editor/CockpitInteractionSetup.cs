@@ -372,7 +372,8 @@ public static partial class CockpitInteractionSetup
         var material = AssetDatabase.LoadAssetAtPath<Material>(ShaftMaterialPath);
         if (material == null)
         {
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.36f, 0.38f) };
+            material = new Material(Shader.Find("HDRP/Lit"));
+            material.SetColor("_BaseColor", new Color(0.35f, 0.36f, 0.38f));
             material.SetFloat("_Metallic", 0.8f);
             material.SetFloat("_Smoothness", 0.5f);
             AssetDatabase.CreateAsset(material, ShaftMaterialPath);

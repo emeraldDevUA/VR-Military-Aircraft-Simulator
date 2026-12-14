@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+
+public static class HdrpSceneSetup
+{
+    private const float SunLux = 100000f;
+    private const float FixedEv = 12f;
+    private const float CockpitFillLumen = 5000f;
+    private const string ExposureProfilePath = "Assets/Settings/FlightExposure.asset";
+    private const string ExposureVolumeName = "Flight Exposure";
+    private const string CockpitFillName = "Cockpit Fill Light";
+
+    private static readonly string[] Scenes =
+    {
+        "Assets/Scenes/Flight_Scene.unity",
+        "Assets/Scenes/VR_Cockpit_Test.unity",
+    };
+
+    [MenuItem("Tools/Flight Sim/Set Up Flight Scenes For HDRP")]
+    public static void Run()
+    {
+        UrpToHdrpMaterials.ConvertAll();
+        HudRuntimeMaterials.Ensure();
+        ReimportModelsWithStaleMaterials();
+
+        foreach (string scene in Scenes)
+            SetUpScene(scene);
+
+        VRFlightTestSceneBuilder.Build();
+        Check(Scenes.Append(VRFlightTestSceneBuilder.ScenePath));
+    }
+
+    [MenuItem("Tools/Flight Sim/Check Flight Scenes For HDRP")]
+    public static void CheckAll() => Check(Scenes.Append(VRFlightTestSceneBuilder.ScenePath));
+
+    internal static void SetUpScene(string path)
+    {
+        foreach (string prefab in AssetDatabase.GetDependencies(path, true).Where(p => p.EndsWith(".prefab")))
+            CleanPrefab(prefab);
+
+        var scene = EditorSceneManager.OpenScene(path);
+        int removed = 0;
+        foreach (GameObject go in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Select(t => t.gameObject))
+            if (!PrefabUtility.IsPartOfPrefabInstance(go))
+                removed += GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
+
+        foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (!light.TryGetComponent(out HDAdditionalLightData _))
+                light.gameObject.AddComponent<HDAdditionalLightData>();
+            if (light.type == LightType.Directional)
+            {
+                light.lightUnit = LightUnit.Lux;
+                light.intensity = SunLux;
+            }
+            EditorUtility.SetDirty(light);
+        }
+
+        foreach (Camera camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (!camera.TryGetComponent(out HDAdditionalCameraData _))
+                camera.gameObject.AddComponent<HDAdditionalCameraData>();
+
+        EnsureExposureVolume();
+        EnsureCockpitFill();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log($"HDRP setup {path}: removed {removed} missing scripts");
+    }
+
+    // Auto exposure pumps as the head turns between cockpit and sky, which is uncomfortable in VR.
+    private static void EnsureExposureVolume()
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ExposureProfilePath);
+        if (profile == null)
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, ExposureProfilePath);
+        }
+        if (!profile.TryGet(out Exposure exposure))
+        {
+            exposure = profile.Add<Exposure>(true);
+            AssetDatabase.AddObjectToAsset(exposure, profile);
+        }
+        exposure.mode.Override(ExposureMode.Fixed);
+        exposure.fixedExposure.Override(FixedEv);
+        EditorUtility.SetDirty(exposure);
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssets();
+
+        GameObject go = GameObject.Find(ExposureVolumeName) ?? new GameObject(ExposureVolumeName);
+        if (!go.TryGetComponent(out Volume volume))
+            volume = go.AddComponent<Volume>();
+        volume.isGlobal = true;
+        volume.priority = 10;
+        volume.sharedProfile = profile;
+    }
+
+    // The pilot's eyes cannot adapt to the shaded cockpit, so a soft fill keeps the panel readable.
+    private static void EnsureCockpitFill()
+    {
+        PlayerControllerScript jet = Object.FindFirstObjectByType<PlayerControllerScript>();
+        Camera head = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(c => c.CompareTag("MainCamera"));
+        if (jet == null || head == null)
+            return;
+
+        Transform fill = jet.transform.Find(CockpitFillName);
+        if (fill == null)
+        {
+            fill = new GameObject(CockpitFillName).transform;
+            fill.SetParent(jet.transform, false);
+        }
+        fill.position = head.transform.position + jet.transform.right * 0.2f + jet.transform.up * 0.05f;
+
+        if (!fill.TryGetComponent(out Light light))
+            light = fill.gameObject.AddComponent<Light>();
+        if (!fill.TryGetComponent(out HDAdditionalLightData _))
+            fill.gameObject.AddComponent<HDAdditionalLightData>();
+        light.type = LightType.Point;
+        light.lightUnit = LightUnit.Lumen;
+        light.intensity = CockpitFillLumen;
+        light.range = 1.6f;
+        light.shadows = LightShadows.None;
+        light.color = new Color(1f, 0.96f, 0.9f);
+        EditorUtility.SetDirty(light);
+    }
+
+    private static void CleanPrefab(string path)
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        int removed = root.GetComponentsInChildren<Transform>(true)
+            .Sum(t => GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject));
+        if (removed > 0)
+        {
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Debug.Log($"HDRP setup {path}: removed {removed} missing scripts");
+        }
+        PrefabUtility.UnloadPrefabContents(root);
+    }
+
+    private static void ReimportModelsWithStaleMaterials()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            bool stale = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().Any(IsBroken);
+            if (stale)
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+        }
+    }
+
+    // HDRP draws these legacy light modes with its magenta error material.
+    private static readonly HashSet<string> LegacyLightModes = new HashSet<string>
+    {
+        "Always", "ForwardBase", "Deferred", "PrepassBase", "Vertex", "VertexLMRGBM", "VertexLM",
+    };
+
+    private static bool IsBroken(Material material)
+    {
+        Shader shader = material.shader;
+        if (shader == null || !shader.isSupported || shader.name == "Hidden/InternalErrorShader")
+            return true;
+        var lightMode = new ShaderTagId("LightMode");
+        for (int i = 0; i < shader.passCount; i++)
+            if (!LegacyLightModes.Contains(shader.FindPassTagValue(i, lightMode).name))
+                return false;
+        return shader.passCount > 0;
+    }
+
+    private static void Check(IEnumerable<string> scenes)
+    {
+        foreach (string path in scenes)
+        {
+            EditorSceneManager.OpenScene(path);
+            var broken = new SortedSet<string>();
+            foreach (Renderer renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (Material material in renderer.sharedMaterials)
+                    if (material != null && IsBroken(material))
+                        broken.Add($"{material.name} ({AssetDatabase.GetAssetPath(material)}) on {renderer.name}");
+            foreach (string line in broken)
+                Debug.LogWarning($"HDRP check {path}: {line}");
+            Debug.Log($"HDRP check {path}: {broken.Count} broken materials");
+        }
+    }
+}

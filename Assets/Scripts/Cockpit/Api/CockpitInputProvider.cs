@@ -92,9 +92,9 @@ public class CockpitInputProvider : MonoBehaviour, IFlightInputProvider
             if (keyboard)
                 source.input.throttle = lever.Value;
         }
-        else if (!keyboard || source.input.throttle != lastSourceThrottle)
+        else if (source.input.throttle != lastSourceThrottle)
             lever.SetValue(source.input.throttle);
-        else
+        else if (keyboard)
             source.input.throttle = lever.Value;
         lastSourceThrottle = source.input.throttle;
     }
