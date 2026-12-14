@@ -369,9 +369,9 @@ MonoBehaviour:
   m_LightAngle: 1
   m_MaxDepthBias: 0.001
   m_ShadowResolution:
-    m_Override: 512
+    m_Override: 2048
     m_UseOverride: 1
-    m_Level: 0
+    m_Level: 3
   m_ShadowDimmer: 1
   m_VolumetricShadowDimmer: 1
   m_ShadowFadeDistance: 10000
@@ -381,9 +381,9 @@ MonoBehaviour:
     m_Level: 0
   m_RayTracedContactShadow: 0
   m_ShadowTint: {r: 0, g: 0, b: 0, a: 1}
-  m_PenumbraTint: 0
-  m_NormalBias: 0.75
-  m_SlopeBias: 0.5
+  m_PenumbraTint: 1
+  m_NormalBias: 0.74
+  m_SlopeBias: 0.463
   m_ShadowUpdateMode: 0
   m_AlwaysDrawDynamicShadows: 0
   m_UpdateShadowOnLightMovement: 0
@@ -430,7 +430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4452819049436004643, guid: a0cfe596bf089124aae3978e5eb905ee, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.6
+      value: -4.41
       objectReference: {fileID: 0}
     - target: {fileID: 4452819049436004643, guid: a0cfe596bf089124aae3978e5eb905ee, type: 3}
       propertyPath: m_LocalPosition.y
@@ -438,7 +438,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4452819049436004643, guid: a0cfe596bf089124aae3978e5eb905ee, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10
+      value: 10.63
       objectReference: {fileID: 0}
     - target: {fileID: 4452819049436004643, guid: a0cfe596bf089124aae3978e5eb905ee, type: 3}
       propertyPath: m_LocalRotation.w
@@ -658,7 +658,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 12457456962332136, guid: 67c70856fb4109346b087066ab67be80, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.3422929
+      value: 1.11
       objectReference: {fileID: 0}
     - target: {fileID: 12457456962332136, guid: 67c70856fb4109346b087066ab67be80, type: 3}
       propertyPath: m_LocalPosition.z
@@ -695,6 +695,22 @@ PrefabInstance:
     - target: {fileID: 3208680327090932059, guid: 67c70856fb4109346b087066ab67be80, type: 3}
       propertyPath: m_Name
       value: NavalDrone
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330675774243583442, guid: 67c70856fb4109346b087066ab67be80, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330675774243583442, guid: 67c70856fb4109346b087066ab67be80, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330675774243583442, guid: 67c70856fb4109346b087066ab67be80, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330675774243583442, guid: 67c70856fb4109346b087066ab67be80, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.44
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1071,63 +1087,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8406c4fbc1b51fc498c488e10ddae914, type: 3}
---- !u!1001 &1944021542
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 9.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.4864189
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 14.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490256468923447731, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6068112963021078087, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
-      propertyPath: m_Name
-      value: New Prefab
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: bb757d22cb84f9d4d933c1fe4923648f, type: 3}
 --- !u!1001 &2106853132
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1142,7 +1101,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8148579938058781620, guid: 1786696f332c4b643a89c648f0c83f57, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.6386623
+      value: -4.53
       objectReference: {fileID: 0}
     - target: {fileID: 8148579938058781620, guid: 1786696f332c4b643a89c648f0c83f57, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1200,4 +1159,3 @@ SceneRoots:
   - {fileID: 104633992}
   - {fileID: 1283136592}
   - {fileID: 528388758}
-  - {fileID: 1944021542}
