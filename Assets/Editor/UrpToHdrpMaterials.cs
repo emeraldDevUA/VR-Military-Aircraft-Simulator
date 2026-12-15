@@ -86,8 +86,24 @@ public static class UrpToHdrpMaterials
             material.SetFloat("_AlphaCutoffEnable", 1f);
             material.SetFloat("_AlphaCutoff", saved.Float("_Cutoff", 0.5f));
         }
-        HDMaterial.SetSurfaceType(material, saved.Float("_Surface", 0f) > 0.5f);
+        if (saved.Float("_Cull", 2f) < 0.5f)
+            material.SetFloat("_DoubleSidedEnable", 1f);
+        bool transparent = saved.Float("_Surface", 0f) > 0.5f;
+        if (transparent)
+            material.SetFloat("_BlendMode", HdrpBlendMode(saved.Float("_Blend", 0f)));
+        HDMaterial.SetSurfaceType(material, transparent);
         HDMaterial.ValidateMaterial(material);
+    }
+
+    // URP: 0 alpha, 1 premultiply, 2 additive, 3 multiply. HDRP: 0 alpha, 1 additive, 4 premultiply.
+    private static float HdrpBlendMode(float urpBlend)
+    {
+        switch (Mathf.RoundToInt(urpBlend))
+        {
+            case 1: return 4f;
+            case 2: return 1f;
+            default: return 0f;
+        }
     }
 
     private class Saved

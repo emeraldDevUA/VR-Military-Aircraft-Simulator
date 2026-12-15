@@ -11,8 +11,8 @@ using UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering;
 public static class HdrpSceneSetup
 {
     private const float SunLux = 100000f;
-    private const float FixedEv = 12f;
-    private const float CockpitFillLumen = 5000f;
+    private const float FixedEv = 14f;
+    private const float CockpitFillLumen = 10000f;
     private const string ExposureProfilePath = "Assets/Settings/FlightExposure.asset";
     private const string ExposureVolumeName = "Flight Exposure";
     private const string CockpitFillName = "Cockpit Fill Light";
@@ -76,6 +76,7 @@ public static class HdrpSceneSetup
     }
 
     // Auto exposure pumps as the head turns between cockpit and sky, which is uncomfortable in VR.
+    // The physically based sky matches the sun, so sky, ground and ambient light stay in balance.
     private static void EnsureExposureVolume()
     {
         var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ExposureProfilePath);
@@ -84,14 +85,13 @@ public static class HdrpSceneSetup
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, ExposureProfilePath);
         }
-        if (!profile.TryGet(out Exposure exposure))
-        {
-            exposure = profile.Add<Exposure>(true);
-            AssetDatabase.AddObjectToAsset(exposure, profile);
-        }
+
+        var exposure = Override<Exposure>(profile);
         exposure.mode.Override(ExposureMode.Fixed);
         exposure.fixedExposure.Override(FixedEv);
-        EditorUtility.SetDirty(exposure);
+        Override<VisualEnvironment>(profile).skyType.Override((int)SkyType.PhysicallyBased);
+        Override<PhysicallyBasedSky>(profile);
+        Override<MotionBlur>(profile).intensity.Override(0f);
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
 
@@ -101,6 +101,18 @@ public static class HdrpSceneSetup
         volume.isGlobal = true;
         volume.priority = 10;
         volume.sharedProfile = profile;
+    }
+
+    private static T Override<T>(VolumeProfile profile) where T : VolumeComponent
+    {
+        if (!profile.TryGet(out T component))
+        {
+            component = profile.Add<T>(true);
+            AssetDatabase.AddObjectToAsset(component, profile);
+        }
+        component.active = true;
+        EditorUtility.SetDirty(component);
+        return component;
     }
 
     // The pilot's eyes cannot adapt to the shaded cockpit, so a soft fill keeps the panel readable.
