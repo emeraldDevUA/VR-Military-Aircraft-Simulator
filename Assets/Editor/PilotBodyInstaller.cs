@@ -103,6 +103,7 @@ public static class PilotBodyInstaller
         Vector3 eyeOffset = rig.InverseTransformPoint(head.position + pilot.transform.rotation * EyeFromHead);
         // The camera sits where the head would be.
         animator.GetBoneTransform(HumanBodyBones.Neck).localScale = Vector3.zero;
+        AddBodyIK(pilot, animator, origin);
         Object.DestroyImmediate(animator);
         foreach (SkinnedMeshRenderer skin in pilot.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
@@ -112,6 +113,39 @@ public static class PilotBodyInstaller
 
         Debug.Log($"Pilot seated in {scene.name}: body eye {eyeOffset:F3} from camera");
         return pilot;
+    }
+
+    private static void AddBodyIK(GameObject pilot, Animator animator, XROrigin origin)
+    {
+        var body = pilot.AddComponent<CockpitPilotBody>();
+        body.head = origin.Camera.transform;
+        body.rig = origin.transform;
+        body.spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+        body.chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+        body.upperChest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
+        if (body.upperChest == null)
+            body.upperChest = body.chest;
+        body.neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+        body.left = Arm(animator, origin, true);
+        body.right = Arm(animator, origin, false);
+    }
+
+    private static CockpitPilotBody.Arm Arm(Animator animator, XROrigin origin, bool left)
+    {
+        string side = left ? "Left" : "Right";
+        HumanBodyBones B(string name) => (HumanBodyBones)System.Enum.Parse(typeof(HumanBodyBones), side + name);
+        Transform controller = origin.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == side + " Controller");
+        return new CockpitPilotBody.Arm
+        {
+            upper = animator.GetBoneTransform(B("UpperArm")),
+            lower = animator.GetBoneTransform(B("LowerArm")),
+            hand = animator.GetBoneTransform(B("Hand")),
+            index = new[] { "IndexProximal", "IndexIntermediate", "IndexDistal" }.Select(n => animator.GetBoneTransform(B(n))).Where(t => t != null).ToArray(),
+            thumb = new[] { "ThumbProximal", "ThumbIntermediate", "ThumbDistal" }.Select(n => animator.GetBoneTransform(B(n))).Where(t => t != null).ToArray(),
+            controller = controller,
+            interactor = controller != null ? controller.GetComponentInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.NearFarInteractor>(true) : null,
+            controllerModel = controller != null ? controller.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == side + " Controller Visual")?.gameObject : null,
+        };
     }
 
     // Leans the body back to the backrest angle, then slides it onto the cushion and against the backrest.
