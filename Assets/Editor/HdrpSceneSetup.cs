@@ -5,6 +5,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Receiver.Rendering;
+using UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering;
 
 public static class HdrpSceneSetup
 {
@@ -183,9 +185,29 @@ public static class HdrpSceneSetup
                 foreach (Material material in renderer.sharedMaterials)
                     if (material != null && IsBroken(material))
                         broken.Add($"{material.name} ({AssetDatabase.GetAssetPath(material)}) on {renderer.name}");
+            CheckAffordanceColors(broken);
             foreach (string line in broken)
                 Debug.LogWarning($"HDRP check {path}: {line}");
             Debug.Log($"HDRP check {path}: {broken.Count} broken materials");
         }
     }
+
+    // XRI affordances read their colour property from the material every frame.
+#pragma warning disable CS0618
+    private static void CheckAffordanceColors(ISet<string> broken)
+    {
+        foreach (var receiver in Object.FindObjectsByType<ColorMaterialPropertyAffordanceReceiver>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var helper = receiver.GetComponent<MaterialPropertyBlockHelper>();
+            if (helper == null || string.IsNullOrEmpty(receiver.colorPropertyName))
+                continue;
+            Renderer renderer = helper.rendererTarget != null ? helper.rendererTarget : helper.GetComponent<Renderer>();
+            if (renderer == null || helper.materialIndex >= renderer.sharedMaterials.Length)
+                continue;
+            Material material = renderer.sharedMaterials[helper.materialIndex];
+            if (material != null && !material.HasColor(receiver.colorPropertyName))
+                broken.Add($"{material.name} has no {receiver.colorPropertyName} for affordance on {receiver.name}");
+        }
+    }
+#pragma warning restore CS0618
 }
