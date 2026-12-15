@@ -1,6 +1,7 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 /// <summary>Central avionics entry panel, aligned to the existing central screen mesh.</summary>
@@ -204,6 +205,8 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         displayTextMaterial = new Material(font.material);
         if (overlayShader != null)
             displayTextMaterial.shader = overlayShader;
+        // HDRP skips the Overlay queue.
+        displayTextMaterial.renderQueue = (int)RenderQueue.Transparent + 50;
         if (displayTextMaterial.HasProperty("_CullMode"))
             displayTextMaterial.SetFloat("_CullMode", 0f);
 

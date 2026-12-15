@@ -284,6 +284,8 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         privateTextMaterial.name = font.material.name + " (Fighter HUD private overlay)";
         if (overlay != null)
             privateTextMaterial.shader = overlay;
+        // HDRP skips the Overlay queue, so draw the text after the transparent combiner instead.
+        privateTextMaterial.renderQueue = (int)RenderQueue.Transparent + 50;
         if (privateTextMaterial.HasProperty("_CullMode"))
             privateTextMaterial.SetFloat("_CullMode", 0f);
     }
