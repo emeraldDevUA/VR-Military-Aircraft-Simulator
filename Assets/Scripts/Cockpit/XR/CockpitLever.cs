@@ -63,9 +63,14 @@ public class CockpitLever : XRBaseInteractable, IFarAttachProvider
 
     public override bool IsSelectableBy(IXRSelectInteractor interactor) => base.IsSelectableBy(interactor) && (IsSelected(interactor) || InReach(interactor));
 
+    public override float GetDistanceSqrToInteractor(IXRInteractor interactor) =>
+        CockpitHand.ShapeOf(this) == CockpitHand.Shape.Pinch && interactor != null
+            ? GetDistance(CockpitHand.ReachOrigin(interactor, this)).distanceSqr
+            : base.GetDistanceSqrToInteractor(interactor);
+
     private bool InReach(IXRInteractor interactor)
     {
-        Vector3 origin = interactor.transform.position;
+        Vector3 origin = CockpitHand.ReachOrigin(interactor, this);
         return (grabCollider.ClosestPoint(origin) - origin).sqrMagnitude <= feel.grabReach * feel.grabReach;
     }
 
