@@ -63,9 +63,15 @@ public static class HdrpSceneSetup
             EditorUtility.SetDirty(light);
         }
 
+        // SMAA keeps thin panel text from shimmering in the headset without the ghosting TAA adds.
         foreach (Camera camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (!camera.TryGetComponent(out HDAdditionalCameraData _))
-                camera.gameObject.AddComponent<HDAdditionalCameraData>();
+        {
+            if (!camera.TryGetComponent(out HDAdditionalCameraData data))
+                data = camera.gameObject.AddComponent<HDAdditionalCameraData>();
+            data.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.SMAAQuality = HDAdditionalCameraData.SMAAQualityLevel.High;
+            EditorUtility.SetDirty(data);
+        }
 
         EnsureExposureVolume();
         EnsureCockpitFill();
