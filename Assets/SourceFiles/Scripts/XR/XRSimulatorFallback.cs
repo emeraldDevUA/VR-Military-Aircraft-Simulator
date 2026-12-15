@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
+using UnityEngine.XR.Management;
 
 public class XRSimulatorFallback : MonoBehaviour
 {
@@ -15,13 +16,8 @@ public class XRSimulatorFallback : MonoBehaviour
 
     void Start()
     {
-        var displays = new List<XRDisplaySubsystem>();
-        SubsystemManager.GetSubsystems(displays);
-        foreach (XRDisplaySubsystem display in displays)
-        {
-            if (display.running)
-                return;
-        }
+        if (HeadsetLoaded())
+            return;
 
         if (simulatorPrefab == null)
             return;
@@ -35,6 +31,21 @@ public class XRSimulatorFallback : MonoBehaviour
 
         foreach (InputSource source in FindObjectsByType<InputSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             source.enabled = false;
+    }
+
+    // The display can start a few frames after Start, so trust the loader instead.
+    private static bool HeadsetLoaded()
+    {
+        XRManagerSettings manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
+        if (manager != null && manager.activeLoader != null)
+            return true;
+
+        var displays = new List<XRDisplaySubsystem>();
+        SubsystemManager.GetSubsystems(displays);
+        foreach (XRDisplaySubsystem display in displays)
+            if (display.running)
+                return true;
+        return false;
     }
 
     void Update()
