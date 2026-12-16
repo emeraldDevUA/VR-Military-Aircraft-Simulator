@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class AtmosphereUtils{
+public class AtmosphereUtils
+{
 
 
     private const float MaxAlt = 11000f;
@@ -21,30 +22,30 @@ public class AtmosphereUtils{
     }
 
 
-public static void computeLookUpTable()
-{
-    s_density = new float[TableSize];
-    s_speedOfSound = new float[TableSize];
-
-    for (int i = 0; i < TableSize; i++)
+    public static void computeLookUpTable()
     {
-        // Uses the exact function, so the table can never drift from it
-        Atmosphere(i * Step, out s_speedOfSound[i], out s_density[i]);
+        s_density = new float[TableSize];
+        s_speedOfSound = new float[TableSize];
+
+        for (int i = 0; i < TableSize; i++)
+        {
+            // Uses the exact function, so the table can never drift from it
+            Atmosphere(i * Step, out s_speedOfSound[i], out s_density[i]);
+        }
     }
-}
 
-public static void sampleAtmosphereCached(float altM, out float speedOfSound, out float density)
-{
-    if (s_density == null)
-        computeLookUpTable();
+    public static void sampleAtmosphereCached(float altM, out float speedOfSound, out float density)
+    {
+        if (s_density == null)
+            computeLookUpTable();
 
-    float f = Mathf.Clamp(altM, 0f, MaxAlt) * InvStep;
-    int i = (int)f;
-    if (i > TableSize - 2) i = TableSize - 2;   // altitude exactly at the top of the table
-    float t = f - i;
+        float f = Mathf.Clamp(altM, 0f, MaxAlt) * InvStep;
+        int i = (int)f;
+        if (i > TableSize - 2) i = TableSize - 2;   // altitude exactly at the top of the table
+        float t = f - i;
 
-    density = Mathf.Lerp(s_density[i], s_density[i + 1], t);
-    speedOfSound = Mathf.Lerp(s_speedOfSound[i], s_speedOfSound[i + 1], t);
-}
+        density = Mathf.Lerp(s_density[i], s_density[i + 1], t);
+        speedOfSound = Mathf.Lerp(s_speedOfSound[i], s_speedOfSound[i + 1], t);
+    }
 
 }

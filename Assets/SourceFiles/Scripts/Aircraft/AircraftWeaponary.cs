@@ -7,9 +7,9 @@ public abstract class HomingSystem
 {
     protected string m_homingMode = "";
 
-    public Target m_lockedTarget { get; set;}
+    public Target m_lockedTarget { get; set; }
 
-    public Vector3 m_position{ get; set;} = new Vector3(0,0,0);
+    public Vector3 m_position { get; set; } = new Vector3(0, 0, 0);
 
     public HomingSystem()
     {
@@ -32,12 +32,13 @@ public class InfraredHomingSystem : HomingSystem
 
         float ThresholdValue = 9999;
         float intensity = target.m_heatSignature.GetHeatValue(this);
-        
-        if(intensity > ThresholdValue){
+
+        if (intensity > ThresholdValue)
+        {
             m_lockedTarget = target;
             return true;
         }
-        
+
         return false;
     }
     public override bool ValidateLock() { return false; }

@@ -19,18 +19,16 @@ public enum MissileControlSurface
     RolleronRight
 }
 
-
-
 public class Missile
 {
 
     private Rigidbody m_rigidBody;
-    
+
     private readonly Dictionary<MissileControlSurface, Wing> wings = new();
     private readonly Dictionary<MissileControlSurface, Transform> controlSurfaces = new();
 
     private Engine m_engine;
-    
+
     private HomingSystem m_homingSystem;
     // warhead
 
@@ -47,15 +45,16 @@ public class Missile
         m_engine = engine;
     }
 
-    public void computeForces(MissileInput input){
+    public void computeForces(MissileInput input)
+    {
 
         // Extract control values from the input class
-        float propulsionForce = (float)m_engine.computePropulsionForce();
+        float propulsionForce = (float)m_engine.ComputePropulsionForce();
         m_rigidBody.AddForce(m_rigidBody.rotation * Vector3.right * propulsionForce);
 
         // Converting input to the actual deflection values.
         // They have to be augmented by the LQR controller.
-        foreach(var record in wings)
+        foreach (var record in wings)
         {
             record.Value.ControlInput = GetDeflection(input, record.Key);
         }
@@ -68,20 +67,72 @@ public class Missile
 
     }
 
-     public void computeForces(){
-    // Extract control values from the input class
-        float propulsionForce = (float)m_engine.computePropulsionForce();
 
+    private PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
+
+    private PIDController yawPid = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.005f);
+
+    private MissileInput internalInput = new MissileInput();
+
+    public void ResetControllers()
+    {
+        aoaLimiter.Reset();
+        aoaLowerLimiter.Reset();
+        yawPid.Reset();
+        pitchPid.Reset();
+        //holdActive = false;
+    }
+
+    public void computeForces()
+    {
+
+        if (m_rigidBody == null) return;
+        float dt = Time.fixedDeltaTime;
+
+        Quaternion rot = m_rigidBody.rotation;
+        Vector3 localVel = Quaternion.Inverse(rot) * m_rigidBody.linearVelocity;
+
+        // Angle of attack
+        float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
+
+        // Extract control values from the input class
+        float propulsionForce = -(float)m_engine.ComputePropulsionForce();
+        m_engine.Update(dt);
         Vector3 direction = m_rigidBody.rotation * Vector3.right;
-        Vector3 force = -direction * propulsionForce;
+        Vector3 force = direction * propulsionForce;
 
         Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
-                  $"direction={direction}, force={force}, " +
-                  $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
+                     $"direction={direction}, force={force}, " +
+                     $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
         m_rigidBody.AddForce(force);
-        foreach (Wing wing in wings.Values){
-            wing.Apply(m_rigidBody);
+
+        // target phi/theta value
+        float targetPhi = 0;
+        float targetTheta = 0;
+
+        // desired direction from your polar target (convert once, in the correct axis convention)
+        Vector3 desiredDir = CoordinateConverter.SphericalToCartesian(1f, targetPhi, targetTheta).normalized;
+
+        // use velocity as the reference when moving, otherwise the nose
+        Vector3 forward = m_rigidBody.rotation * Vector3.right;
+        Vector3 current = m_rigidBody.linearVelocity.sqrMagnitude > 1f
+            ? m_rigidBody.linearVelocity.normalized
+            : forward;
+
+        // error in body frame; body: x = forward, y = up(yaw axis), z = pitch axis
+        Vector3 errLocal = Quaternion.Inverse(m_rigidBody.rotation) * Vector3.Cross(current, desiredDir);
+
+        // errLocal.y ≈ yaw error (rad), errLocal.z ≈ pitch error (rad)
+        // setpoint 0, measurement = -error (or just feed the error straight in)
+        internalInput.yaw = yawPid.Calculate(-errLocal.y, 0f, dt);
+        internalInput.pitch = pitchPid.Calculate(-errLocal.z, 0f, dt);
+
+        foreach (var record in wings)
+        {
+            record.Value.ControlInput = GetDeflection(internalInput, record.Key);
         }
 
         if (rateDamping)
@@ -95,14 +146,16 @@ public class Missile
         // Draw the force vector in the Scene view (scaled down so it's visible)
         Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
     }
-    
+
     // Called when the pilot tries to lock the missile onto the target
-    public void TryLock(Target target) {
+    public void TryLock(Target target)
+    {
         m_homingSystem.TryLock(target);
     }
 
     // Called after the lock was SUCCESSFULLY established; the missile is fired from its rails
-    public void Attack() {
+    public void Attack()
+    {
 
     }
 
@@ -111,15 +164,16 @@ public class Missile
     public void Detonate()
     {
         Rigidbody lockedBody = m_homingSystem.m_lockedTarget.m_rigidBody;
-        if(Vector3.Distance(m_homingSystem.m_position, lockedBody.position) <= eps){
+        if (Vector3.Distance(m_homingSystem.m_position, lockedBody.position) <= eps)
+        {
             // m_warhead.detonate();_h
         }
     }
 
-        public void AddWing(MissileControlSurface role, Wing wing)
-        {
-            wings[role] = wing;
-        }
+    public void AddWing(MissileControlSurface role, Wing wing)
+    {
+        wings[role] = wing;
+    }
 
 
     public static float GetDeflection(MissileInput input, MissileControlSurface surface)
@@ -168,5 +222,5 @@ public class Missile
                 Physics.IgnoreCollision(c, planeCol);
         }
     }
-    
+
 }

@@ -52,7 +52,8 @@ public abstract class Warhead
     protected virtual void OnExploded(GameObject debris) { }
 }
 
-public class HighExplosiveWarhead : Warhead{
+public class HighExplosiveWarhead : Warhead
+{
 
 
     public HighExplosiveWarhead(WarheadData data) : base(data) { }

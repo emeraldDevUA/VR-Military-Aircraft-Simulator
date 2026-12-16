@@ -33,8 +33,9 @@ public class PlayerControllerScript : MonoBehaviour
     public bool drawDebugRays = true;
     public float debugRayScale = 0.0002f;
 
-    private Engine engine;
-    private List<Missile> Missiles = new List<Missile>{};
+    private LiquidFuelEngine engine;
+    private List<Missile> Missiles = new List<Missile> { };
+    private readonly Dictionary<ControlSurface, Transform> ControlSurfaceTransforms = new();
 
     private InputSource source;
 
@@ -80,6 +81,28 @@ public class PlayerControllerScript : MonoBehaviour
     private bool wasFollowing;
     private Quaternion smoothedRotation = Quaternion.identity;
 
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        foreach (Transform child in root)
+        {
+            if (child.name == name) return child;
+            Transform found = FindDeep(child, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+
+    private static readonly (ControlSurface type, string name)[] surfaceMap =
+    {
+        (ControlSurface.Elevator,     "ElevatorPivot"),
+        (ControlSurface.Rudder,       "RudderPivotBottom"),
+        (ControlSurface.RightAileron, "AileronRightPivot"),
+        (ControlSurface.LeftAileron,  "AileronLeftPivot"),
+    };
+
+    Transform topHinge;
     void Awake()
     {
         // Mesh filter for extracting control surfaces
@@ -90,7 +113,8 @@ public class PlayerControllerScript : MonoBehaviour
         if (rb == null) rb = GetComponent<Rigidbody>();
 
         gun.HitMask = ~LayerMask.GetMask("Player");
-        gun.OnHit += (bullet, hit) => {
+        gun.OnHit += (bullet, hit) =>
+        {
             Debug.Log("Hit");
         };
 
@@ -102,6 +126,19 @@ public class PlayerControllerScript : MonoBehaviour
             if (t != null) pylons[p] = t;
             else Debug.LogWarning($"Pylon transform '{p}' not found on {name}");
         }
+
+
+        foreach (var (type, pivotName) in surfaceMap)
+        {
+            Transform t = FindDeep(transform, pivotName);
+            if (t != null)
+                ControlSurfaceTransforms.Add(type, t);
+            else
+                Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
+        }
+
+        topHinge = FindDeep(transform, "RudderPivotTop");
+
 
     }
 
@@ -133,8 +170,8 @@ public class PlayerControllerScript : MonoBehaviour
                   $"inertiaRot={rb.inertiaTensorRotation.eulerAngles} lossyScale={transform.lossyScale} (must be 1,1,1) " +
                   $"linDamping={rb.linearDamping} angDamping={rb.angularDamping} maxLinVel={rb.maxLinearVelocity}");
 
-        engine = new Engine(engineThrust, 1.0);
-        engine.enableAfterburner = true;
+        engine = new LiquidFuelEngine(engineThrust, 1.0);
+        engine.AfterburnerEnabled = true;
 
         // ---- Airfoils ----
         Airfoil naca64a204 = new Airfoil(CSV_Utils.Read("Airfoils/NACA64A204"));
@@ -154,19 +191,29 @@ public class PlayerControllerScript : MonoBehaviour
         plane = new Airplane(engine, gun, rb);
 
         plane.AddWing(WingRole.RightWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, -2.35f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.LeftWing, new Wing(area: 6.96f, controlInput: 0f, span: 2.50f, flapRatio: 0.10f,
-              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca2412));
+              wingNormal: Vector3.up, displacement: new Vector3(wingOffset, 0f, +2.35f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.ElevatorWing, new Wing(area: 6.54f, controlInput: 0f, span: 2.70f, flapRatio: 1.00f,
               wingNormal: elevatorNormal, displacement: new Vector3(tailOffset, -0.1f, 0f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.RudderWing, new Wing(area: 5.31f, controlInput: 0f, span: 3.10f, flapRatio: 0.15f,
-              wingNormal: Vector3.back, displacement: new Vector3(tailOffset, 0f, 0f), airfoil: naca0012));
+              wingNormal: Vector3.back, displacement: new Vector3(tailOffset, 0f, 0f), airfoil: naca64a204));
 
         plane.AddWing(WingRole.Hull, new Wing(area: 15.0f / 3, controlInput: 0f, span: 4.8f / 3f, flapRatio: 0f,
-              wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca0012));
+              wingNormal: Vector3.up, displacement: new Vector3(0.0f, 0f, -0.0f), airfoil: naca64a204));
+
+        foreach (var (surface, transform) in ControlSurfaceTransforms)
+        {
+            plane.AddControlSurface(surface, transform);
+        }
+        plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
+        plane.rudderHingeTop = topHinge;
+
+
+        plane.CacheHinges();
 
         GameObject prefab = Resources.Load<GameObject>("AIM-120");
         if (prefab == null)
@@ -182,7 +229,7 @@ public class PlayerControllerScript : MonoBehaviour
         {
             var missile = new Missile(instance.GetComponent<Rigidbody>(),
                                       infraredHomingSystem,
-                                      new Engine(38000.0, 1.0));
+                                      new SolidFuelEngine(38000.0, 12.0));
             Debug.Log($"MASS: {instance.GetComponent<Rigidbody>().mass}");
             MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
             instance.GetComponent<Rigidbody>().maxAngularVelocity = 20f;
@@ -197,7 +244,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
-            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new Engine(38000.0, 1.0)));
+            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new SolidFuelEngine(38000.0, 12.0)));
 
         }
 
@@ -216,7 +263,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
-            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new Engine(5200, 1.0)));
+            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new SolidFuelEngine(5200, 5.0)));
 
         }
 
@@ -228,7 +275,7 @@ public class PlayerControllerScript : MonoBehaviour
             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
 
             plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
-            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new Engine(5200, 1.0)));
+            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new SolidFuelEngine(5200, 5.0)));
 
         }
 
@@ -311,16 +358,20 @@ public class PlayerControllerScript : MonoBehaviour
             cameraPitch = Mathf.Clamp(cameraPitch, -85f, 85f);
         }
 
-        if(source.buttonPressed[3]){
+        if (source.buttonPressed[3])
+        {
             var missile = plane.ReleaseLoad(PylonType.Pylon_far_right);
-            if(missile != null){
+            if (missile != null)
+            {
                 Missiles.Add(missile);
             }
         }
 
-        if(source.buttonPressed[1]){
+        if (source.buttonPressed[1])
+        {
             var missile = plane.ReleaseLoad(PylonType.Pylon11);
-            if(missile != null){
+            if (missile != null)
+            {
                 Missiles.Add(missile);
             }
         }
@@ -333,6 +384,9 @@ public class PlayerControllerScript : MonoBehaviour
             maxOrbitDistance
         );
         Debug.Log($"InputSource mode = {source.mode}");
+
+
+        plane.UpdateAnimations(source.input);
     }
 
     void LateUpdate()
@@ -381,10 +435,9 @@ public class PlayerControllerScript : MonoBehaviour
     void FixedUpdate()
     {
         FlightInput inp = source.input;
-
         if (applyAero)
         {
-            float thrust = Mathf.Abs((float)engine.computePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
+            float thrust = Mathf.Abs((float)engine.ComputePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
             lastThrust = thrust;
             plane.ComputeForces(inp);
 
@@ -392,7 +445,8 @@ public class PlayerControllerScript : MonoBehaviour
         UpdateHudData();
         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
 
-        foreach(Missile m in Missiles){
+        foreach (Missile m in Missiles)
+        {
             m.computeForces();
         }
 

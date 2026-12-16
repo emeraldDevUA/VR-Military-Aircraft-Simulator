@@ -173,7 +173,7 @@ MonoBehaviour:
       advancedUpscalerNames:
       - DLSS
       - STP
-      DLSSPerfQualitySetting: 0
+      DLSSPerfQualitySetting: 2
       DLSSInjectionPoint: 0
       TAAUInjectionPoint: 0
       STPInjectionPoint: 2
