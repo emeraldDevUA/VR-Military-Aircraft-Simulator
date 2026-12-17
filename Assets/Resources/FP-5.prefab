@@ -105,7 +105,7 @@ PrefabInstance:
       addedObject: {fileID: 1586980644191400477}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d3cc7665889cffe459e6fd935ef1fd0e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3398176158716803665}
+      addedObject: {fileID: 6551673806929719815}
   m_SourcePrefab: {fileID: 100100000, guid: d3cc7665889cffe459e6fd935ef1fd0e, type: 3}
 --- !u!4 &3901947845984438303 stripped
 Transform:
@@ -125,7 +125,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4426282282813264549}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 6000
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -144,8 +144,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!65 &3398176158716803665
-BoxCollider:
+--- !u!136 &6551673806929719815
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -162,6 +162,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.14463133, y: 0.02, z: 0.02}
-  m_Center: {x: 0.0030379929, y: 0, z: 0.0042935763}
+  serializedVersion: 2
+  m_Radius: 0.008
+  m_Height: 0.15
+  m_Direction: 0
+  m_Center: {x: 0.0030379929, y: 0, z: -0}

@@ -12,4 +12,7 @@ public static class Units
     public static double RadToDeg(double r) => r * 180.0 / Math.PI;
     public static double DegToRad(double d) => d * Math.PI / 180.0;
     public static double KelvinToCelsius(double k) => k - 273.15;
+
+
+    public const double kN = 1000;
 }
