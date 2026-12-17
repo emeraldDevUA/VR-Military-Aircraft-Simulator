@@ -10,13 +10,18 @@ public enum MissileControlSurface
     CanardLeft,
     CanardRight,
 
+    WingTop,
+    WingBottom,
+    WingLeft,
+    WingRight,
+
     TailFinTop,
     TailFinBottom,
     TailFinLeft,
     TailFinRight,
 
     RolleronLeft,
-    RolleronRight
+    RolleronRight,
 }
 
 public class Missile
@@ -98,8 +103,14 @@ public class Missile
         float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
 
         // Extract control values from the input class
+        //float propulsionForce = -(float)m_engine.ComputePropulsionForce();
+
+        // This is a problem, I don't understand why it works the way it does.
+        // But it should be just positive
         float propulsionForce = -(float)m_engine.ComputePropulsionForce();
+        m_rigidBody.AddForce(rot * Vector3.right * propulsionForce);
         m_engine.Update(dt);
+
         Vector3 direction = m_rigidBody.rotation * Vector3.right;
         Vector3 force = direction * propulsionForce;
 
@@ -107,7 +118,7 @@ public class Missile
                      $"direction={direction}, force={force}, " +
                      $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
-        m_rigidBody.AddForce(force);
+        //m_rigidBody.AddForce(force);
 
         // target phi/theta value
         float targetPhi = 0;
