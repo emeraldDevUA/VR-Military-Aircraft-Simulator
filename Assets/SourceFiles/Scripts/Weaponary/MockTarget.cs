@@ -2,64 +2,157 @@ using UnityEngine;
 
 using System.Collections.Generic;
 
+
 public static class FP5FlamingoSurfaces
 {
-    // Estimates; tweak to match your model.
-    const float FuselageRadius = 0.4f;   // m
-    const float WingSemiSpan   = 2.5f;   // m per wing -> ~6 m total with fuselage
-    const float WingArea       = 3.5f;   // m² per wing (root ~2.0 m, tip ~0.8 m chord)
-    const float WingZ          = -0.0f;  // m, wing aerodynamic center relative to CoM (+Z = nose)
+    // Coordinate system:
+    // +X = Forward
+    // -X = Rear
+    // +Y = Up
+    // -Y = Down
+    // +Z = Left
+    // -Z = Right
 
-    const float FinSpan        = 1.0f;   // m per fin
-    const float FinArea        = 0.9f;   // m² per fin
-    const float FinZ           = -4.5f;  // m, behind CoM
-    const float FinFlapRatio   = 0.35f;  // all-moving-ish surface; use 1.0 for a full all-moving fin
+    // Fuselage
+    private const float FuselageRadius = 0.4f;
 
-    public static Dictionary<MissileControlSurface, Wing> Build(Airfoil wingAirfoil, Airfoil finAirfoil)
+    // Main wings
+    private const float WingSemiSpan = 2.5f;
+    private const float WingArea = 3.5f;
+
+    // Longitudinal position of the wings relative to CoM.
+    private const float WingX = 0f;
+
+    // Tail fins
+    private const float FinSpan = 1.0f;
+    private const float FinArea = 0.9f;
+
+    // Negative X means behind the CoM.
+    private const float FinX = -4.5f;
+
+    private const float FinFlapRatio = 0.35f;
+
+
+    public static Dictionary<MissileControlSurface, Wing> Build(
+        Airfoil wingAirfoil,
+        Airfoil finAirfoil)
     {
-        var surfaces = new Dictionary<MissileControlSurface, Wing>();
+        var surfaces =
+            new Dictionary<MissileControlSurface, Wing>();
 
-        // Wings at body center: fixed lifting surfaces (flapRatio 0, no control input).
-        // Normal = up, so span axis lies along the body's X axis.
-        float wingX = FuselageRadius + WingSemiSpan * 0.5f;
+
+        // ==================================================
+        // MAIN WINGS
+        // ==================================================
+
+        // Each wing extends outward along the Z axis.
+        // Left  = +Z
+        // Right = -Z
+        //
+        // Surface normal = +Y (up).
+
+        float wingOffset =
+            FuselageRadius + WingSemiSpan * 0.5f;
 
         surfaces[MissileControlSurface.WingLeft] = new Wing(
-            WingArea, 0f, WingSemiSpan, 0f,
-            Vector3.up, new Vector3(-wingX, 0f, WingZ), wingAirfoil);
+            WingArea,
+            0f,
+            WingSemiSpan,
+            0f,
+            Vector3.up,
+            new Vector3(WingX, 0f, wingOffset),
+            wingAirfoil
+        );
 
         surfaces[MissileControlSurface.WingRight] = new Wing(
-            WingArea, 0f, WingSemiSpan, 0f,
-            Vector3.up, new Vector3(wingX, 0f, WingZ), wingAirfoil);
+            WingArea,
+            0f,
+            WingSemiSpan,
+            0f,
+            Vector3.up,
+            new Vector3(WingX, 0f, -wingOffset),
+            wingAirfoil
+        );
 
-        // Cruciform tail. Left/right fins are horizontal (pitch + roll),
-        // top/bottom fins are vertical (yaw).
-        float finOffset = FuselageRadius + FinSpan * 0.5f;
+
+        // ==================================================
+        // CRUCIFORM TAIL
+        // ==================================================
+
+        float finOffset =
+            FuselageRadius + FinSpan * 0.5f;
+
+
+        // LEFT TAIL FIN
+        // Position: +Z
+        // Surface normal: +Y
 
         surfaces[MissileControlSurface.TailFinLeft] = new Wing(
-            FinArea, 0f, FinSpan, FinFlapRatio,
-            Vector3.up, new Vector3(-finOffset, 0f, FinZ), finAirfoil);
+            FinArea,
+            0f,
+            FinSpan,
+            FinFlapRatio,
+            Vector3.up,
+            new Vector3(FinX, 0f, finOffset),
+            finAirfoil
+        );
+
+
+        // RIGHT TAIL FIN
+        // Position: -Z
+        // Surface normal: +Y
 
         surfaces[MissileControlSurface.TailFinRight] = new Wing(
-            FinArea, 0f, FinSpan, FinFlapRatio,
-            Vector3.up, new Vector3(finOffset, 0f, FinZ), finAirfoil);
+            FinArea,
+            0f,
+            FinSpan,
+            FinFlapRatio,
+            Vector3.up,
+            new Vector3(FinX, 0f, -finOffset),
+            finAirfoil
+        );
+
+
+        // TOP TAIL FIN
+        // Position: +Y
+        // Surface normal: +Z
 
         surfaces[MissileControlSurface.TailFinTop] = new Wing(
-            FinArea, 0f, FinSpan, FinFlapRatio,
-            Vector3.right, new Vector3(0f, finOffset, FinZ), finAirfoil);
+            FinArea,
+            0f,
+            FinSpan,
+            FinFlapRatio,
+            Vector3.forward,
+            new Vector3(FinX, finOffset, 0f),
+            finAirfoil
+        );
+
+
+        // BOTTOM TAIL FIN
+        // Position: -Y
+        // Surface normal: +Z
 
         surfaces[MissileControlSurface.TailFinBottom] = new Wing(
-            FinArea, 0f, FinSpan, FinFlapRatio,
-            Vector3.right, new Vector3(0f, -finOffset, FinZ), finAirfoil);
+            FinArea,
+            0f,
+            FinSpan,
+            FinFlapRatio,
+            Vector3.forward,
+            new Vector3(FinX, -finOffset, 0f),
+            finAirfoil
+        );
+
 
         return surfaces;
     }
 }
 
 
+
 public class MockTarget : MonoBehaviour
 {
     [Header("Launch parameters")]
-    [SerializeField] private float launchSpeed = -500f;
+    [SerializeField] private float launchSpeed = -150f;
 
     [Header("Debug")]
     [SerializeField] private bool enableLogging = true;
