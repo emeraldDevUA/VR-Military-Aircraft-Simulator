@@ -97,7 +97,8 @@ public class Missile
         float dt = Time.fixedDeltaTime;
 
         Quaternion rot = m_rigidBody.rotation;
-        Vector3 localVel = Quaternion.Inverse(rot) * m_rigidBody.linearVelocity;
+            Quaternion inverseOrientation = Quaternion.Inverse(rot);
+        Vector3 localVel = inverseOrientation * m_rigidBody.linearVelocity;
 
         // Angle of attack
         float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
@@ -121,8 +122,8 @@ public class Missile
         //m_rigidBody.AddForce(force);
 
         // target phi/theta value
-        float targetPhi = 0;
-        float targetTheta = 0;
+        float targetPhi = 1;
+        float targetTheta = 0f;
 
         // desired direction from your polar target (convert once, in the correct axis convention)
         Vector3 desiredDir = CoordinateConverter.SphericalToCartesian(1f, targetPhi, targetTheta).normalized;
@@ -141,9 +142,15 @@ public class Missile
         internalInput.yaw = yawPid.Calculate(-errLocal.y, 0f, dt);
         internalInput.pitch = pitchPid.Calculate(-errLocal.z, 0f, dt);
 
+        //Debug.Log($"yaw = {internalInput.yaw}, pitch = {internalInput.pitch}");
+
+        AtmosphereUtils.sampleAtmosphereCached(m_rigidBody.position.y, out _, out float airDensity);
         foreach (var record in wings)
         {
             record.Value.ControlInput = GetDeflection(internalInput, record.Key);
+            //Debug.Log($"ctrl input = {record.Value.ControlInput}");
+            record.Value.Apply(m_rigidBody, inverseOrientation, airDensity);
+            record.Value.DrawDebug(m_rigidBody);
         }
 
         if (rateDamping)

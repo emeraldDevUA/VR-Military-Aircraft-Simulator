@@ -8,7 +8,7 @@ public static class FP5FlamingoSurfaces
     const float FuselageRadius = 0.4f;   // m
     const float WingSemiSpan   = 2.5f;   // m per wing -> ~6 m total with fuselage
     const float WingArea       = 3.5f;   // m² per wing (root ~2.0 m, tip ~0.8 m chord)
-    const float WingZ          = -0.2f;  // m, wing aerodynamic center relative to CoM (+Z = nose)
+    const float WingZ          = -0.0f;  // m, wing aerodynamic center relative to CoM (+Z = nose)
 
     const float FinSpan        = 1.0f;   // m per fin
     const float FinArea        = 0.9f;   // m² per fin
@@ -59,7 +59,7 @@ public static class FP5FlamingoSurfaces
 public class MockTarget : MonoBehaviour
 {
     [Header("Launch parameters")]
-    [SerializeField] private float launchSpeed = 400f;
+    [SerializeField] private float launchSpeed = -500f;
 
     [Header("Debug")]
     [SerializeField] private bool enableLogging = true;
@@ -98,7 +98,7 @@ public class MockTarget : MonoBehaviour
     {
         Airfoil wingAirfoil = new Airfoil(CSV_Utils.Read("Airfoils/NACA2412"));
         Airfoil finAirfoil = new Airfoil(CSV_Utils.Read("Airfoils/NACA0012"));
-        engine = new LiquidFuelEngine(55.8 * Units.kN, 1.0);
+        engine = new LiquidFuelEngine(16.8 * Units.kN, 1.0);
         homingSystem = new InfraredHomingSystem();
         missile = new Missile(rb, homingSystem, engine);
 
