@@ -90,79 +90,250 @@ public class Missile
         //holdActive = false;
     }
 
+
     public void computeForces()
     {
+        if (m_rigidBody == null)
+            return;
 
-        if (m_rigidBody == null) return;
         float dt = Time.fixedDeltaTime;
 
+        if (dt <= 0f)
+            return;
+
         Quaternion rot = m_rigidBody.rotation;
-            Quaternion inverseOrientation = Quaternion.Inverse(rot);
-        Vector3 localVel = inverseOrientation * m_rigidBody.linearVelocity;
+        Quaternion inverseOrientation = Quaternion.Inverse(rot);
 
-        // Angle of attack
-        float aoaDeg = localVel.x > 0.1f ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg : 0f;
+        // Velocity in body coordinates.
+        Vector3 localVel =
+            inverseOrientation * m_rigidBody.linearVelocity;
 
-        // Extract control values from the input class
-        //float propulsionForce = -(float)m_engine.ComputePropulsionForce();
+        // Angle of attack (available for other control logic).
+        float aoaDeg = localVel.x > 0.1f
+            ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
+            : 0f;
 
-        // This is a problem, I don't understand why it works the way it does.
-        // But it should be just positive
-        float propulsionForce = -(float)m_engine.ComputePropulsionForce();
-        m_rigidBody.AddForce(rot * Vector3.right * propulsionForce);
+
+        // --------------------------------------------------
+        // 1. PROPULSION
+        // --------------------------------------------------
+
+        // Preserving your original engine calculation and sign.
+        float propulsionForce =
+            -(float)m_engine.ComputePropulsionForce();
+
+        Vector3 forward = rot * Vector3.right;
+
+        m_rigidBody.AddForce(forward * propulsionForce);
+
         m_engine.Update(dt);
 
-        Vector3 direction = m_rigidBody.rotation * Vector3.right;
-        Vector3 force = direction * propulsionForce;
+        Vector3 force = forward * propulsionForce;
 
-        Debug.Log($"[computeForces] propulsionForce={propulsionForce:F2} N, " +
-                     $"direction={direction}, force={force}, " +
-                     $"velocity={m_rigidBody.linearVelocity}, speed={m_rigidBody.linearVelocity.magnitude:F2} m/s");
 
-        //m_rigidBody.AddForce(force);
+        // --------------------------------------------------
+        // 2. WORLD-SPACE TARGET DIRECTION
+        // --------------------------------------------------
 
-        // target phi/theta value
-        float targetPhi = 1;
-        float targetTheta = 0f;
+        // Azimuth and elevation are in radians.
+        float targetAzimuth = 0;
+        float targetElevation = 0f;
 
-        // desired direction from your polar target (convert once, in the correct axis convention)
-        Vector3 desiredDir = CoordinateConverter.SphericalToCartesian(1f, targetPhi, targetTheta).normalized;
+        // Your original spherical convention:
+        // Azimuth 0       = world +Z
+        // Azimuth PI/2    = world +X
+        // Elevation PI/2  = world +Y
+        Vector3 desiredDir =
+            CoordinateConverter.SphericalToCartesian(
+                1f,
+                targetAzimuth,
+                targetElevation
+            ).normalized;
 
-        // use velocity as the reference when moving, otherwise the nose
-        Vector3 forward = m_rigidBody.rotation * Vector3.right;
-        Vector3 current = m_rigidBody.linearVelocity.sqrMagnitude > 1f
-            ? m_rigidBody.linearVelocity.normalized
-            : forward;
 
-        // error in body frame; body: x = forward, y = up(yaw axis), z = pitch axis
-        Vector3 errLocal = Quaternion.Inverse(m_rigidBody.rotation) * Vector3.Cross(current, desiredDir);
+        // --------------------------------------------------
+        // 3. CURRENT FLIGHT-PATH DIRECTION
+        // --------------------------------------------------
 
-        // errLocal.y ≈ yaw error (rad), errLocal.z ≈ pitch error (rad)
-        // setpoint 0, measurement = -error (or just feed the error straight in)
-        internalInput.yaw = yawPid.Calculate(-errLocal.y, 0f, dt);
-        internalInput.pitch = pitchPid.Calculate(-errLocal.z, 0f, dt);
+        Vector3 velocity = m_rigidBody.linearVelocity;
 
-        //Debug.Log($"yaw = {internalInput.yaw}, pitch = {internalInput.pitch}");
+        const float minimumSpeed = 1f;
 
-        AtmosphereUtils.sampleAtmosphereCached(m_rigidBody.position.y, out _, out float airDensity);
+        Vector3 currentDir;
+
+        if (velocity.sqrMagnitude > minimumSpeed * minimumSpeed)
+        {
+            // Actual velocity direction in world coordinates.
+            currentDir = velocity.normalized;
+        }
+        else
+        {
+            // Velocity direction is unreliable near zero speed.
+            // Fall back to the drone's nose direction.
+            currentDir = forward.normalized;
+        }
+
+
+        // --------------------------------------------------
+        // 4. ANGULAR ERROR BETWEEN VELOCITY AND TARGET
+        // --------------------------------------------------
+
+        float dot = Mathf.Clamp(
+            Vector3.Dot(currentDir, desiredDir),
+            -1f,
+            1f
+        );
+
+        Vector3 cross = Vector3.Cross(currentDir, desiredDir);
+
+        float sinAngle = cross.magnitude;
+
+        // atan2 is numerically more reliable than acos.
+        float angle = Mathf.Atan2(sinAngle, dot);
+
+        Vector3 rotationErrorWorld = Vector3.zero;
+
+        if (sinAngle > 0.00001f)
+        {
+            // Rotation vector from current velocity toward target.
+            rotationErrorWorld = cross * (angle / sinAngle);
+        }
+        else if (dot < 0f)
+        {
+            // Special case: velocity and target point in opposite
+            // directions. Choose a perpendicular rotation axis.
+
+            Vector3 fallbackAxis = Vector3.ProjectOnPlane(
+                rot * Vector3.up,
+                currentDir
+            );
+
+            if (fallbackAxis.sqrMagnitude < 0.00001f)
+            {
+                fallbackAxis = Vector3.ProjectOnPlane(
+                    rot * Vector3.forward,
+                    currentDir
+                );
+            }
+
+            rotationErrorWorld =
+                fallbackAxis.normalized * Mathf.PI;
+        }
+
+
+        // --------------------------------------------------
+        // 5. CONVERT ERROR INTO BODY COORDINATES
+        // --------------------------------------------------
+
+        Vector3 rotationErrorLocal =
+            inverseOrientation * rotationErrorWorld;
+
+        // Body convention:
+        // X = forward / roll axis
+        // Y = yaw axis
+        // Z = pitch axis
+
+        // Calculate PID outputs.
+        //
+        // Calculate(current, target, dt)
+        // Error = target - current
+        //
+        // Passing current = 0 and target = error makes
+        // the PID output proportional to the rotation error.
+
+        internalInput.yaw = yawPid.Calculate(
+            0f,
+            rotationErrorLocal.y,
+            dt
+        );
+
+        internalInput.pitch = pitchPid.Calculate(
+            0f,
+            rotationErrorLocal.z,
+            dt
+        );
+
+
+        // --------------------------------------------------
+        // 6. APPLY AERODYNAMIC CONTROL SURFACES
+        // --------------------------------------------------
+
+        AtmosphereUtils.sampleAtmosphereCached(
+            m_rigidBody.position.y,
+            out _,
+            out float airDensity
+        );
+
         foreach (var record in wings)
         {
-            record.Value.ControlInput = GetDeflection(internalInput, record.Key);
-            //Debug.Log($"ctrl input = {record.Value.ControlInput}");
-            record.Value.Apply(m_rigidBody, inverseOrientation, airDensity);
+            record.Value.ControlInput =
+                GetDeflection(internalInput, record.Key);
+
+            record.Value.Apply(
+                m_rigidBody,
+                inverseOrientation,
+                airDensity
+            );
+
             record.Value.DrawDebug(m_rigidBody);
         }
 
+
+        // --------------------------------------------------
+        // 7. ANGULAR RATE DAMPING
+        // --------------------------------------------------
+
         if (rateDamping)
         {
-            // local angular velocity: x = roll, y = yaw, z = pitch
-            Vector3 wl = Quaternion.Inverse(m_rigidBody.rotation) * m_rigidBody.angularVelocity;
-            Vector3 damp = new Vector3(-rollDamping * wl.x, -yawDamping * wl.y, -pitchDamping * wl.z);
-            m_rigidBody.AddTorque(m_rigidBody.rotation * damp);
+            // Local angular velocity:
+            // X = roll
+            // Y = yaw
+            // Z = pitch
+
+            Vector3 wl =
+                inverseOrientation * m_rigidBody.angularVelocity;
+
+            Vector3 damp = new Vector3(
+                -rollDamping * wl.x,
+                -yawDamping * wl.y,
+                -pitchDamping * wl.z
+            );
+
+            m_rigidBody.AddTorque(rot * damp);
         }
 
-        // Draw the force vector in the Scene view (scaled down so it's visible)
-        Debug.DrawRay(m_rigidBody.position, force * 0.01f, Color.red);
+
+        // --------------------------------------------------
+        // 8. DEBUG VISUALIZATION
+        // --------------------------------------------------
+
+        // Red: propulsion force.
+        Debug.DrawRay(
+            m_rigidBody.position,
+            force * 0.01f,
+            Color.red
+        );
+
+        // Green: desired world-space direction.
+        Debug.DrawRay(
+            m_rigidBody.position,
+            desiredDir * 5f,
+            Color.green
+        );
+
+        // Cyan: actual velocity direction.
+        Debug.DrawRay(
+            m_rigidBody.position,
+            currentDir * 5f,
+            Color.cyan
+        );
+
+        // Yellow: drone nose direction.
+        Debug.DrawRay(
+            m_rigidBody.position,
+            forward * 5f,
+            Color.yellow
+        );
     }
 
     // Called when the pilot tries to lock the missile onto the target
@@ -192,7 +363,6 @@ public class Missile
     {
         wings[role] = wing;
     }
-
 
     public static float GetDeflection(MissileInput input, MissileControlSurface surface)
     {
