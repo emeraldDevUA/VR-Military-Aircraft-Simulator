@@ -147,8 +147,6 @@ public static class FP5FlamingoSurfaces
     }
 }
 
-
-
 public class MockTarget : MonoBehaviour
 {
     [Header("Launch parameters")]
