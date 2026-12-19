@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 932379341051853917}
   - component: {fileID: 3539241180434378886}
   - component: {fileID: 3366980703615067953}
+  - component: {fileID: 9171238200362598215}
   m_Layer: 0
   m_Name: AIM-120
   m_TagString: Untagged
@@ -82,6 +83,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.66, y: 0.2, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &9171238200362598215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6536992193887338252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80a05b850c3f3144aa720c8edb888883, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RigidbodyLogger
+  logToFile: 1
+  format: 0
+  directoryOverride: 
+  filePrefix: rb
+  sampleEveryNFixedUpdates: 1
+  flushIntervalSeconds: 1
+  maxFileSizeMB: 100
+  logCollisions: 1
 --- !u!1001 &77149293586302574
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -76,8 +76,8 @@ public class Missile
     private PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
     private PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
 
-    private PIDController yawPid = new PIDController(0.095f, 0.05f, 0.005f);
-    private PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.005f);
+    private PIDController yawPid = new PIDController(0.095f, 0.05f, 0.000f);
+    private PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.000f);
 
     private MissileInput internalInput = new MissileInput();
 
@@ -136,8 +136,8 @@ public class Missile
         // --------------------------------------------------
 
         // Azimuth and elevation are in radians.
-        float targetAzimuth = 0;
-        float targetElevation = 0f;
+        float targetAzimuth = 3.14f/6.0f;
+        float targetElevation = 3.14f/3.0f;
 
         // Your original spherical convention:
         // Azimuth 0       = world +Z
@@ -241,7 +241,7 @@ public class Missile
         // Passing current = 0 and target = error makes
         // the PID output proportional to the rotation error.
 
-        internalInput.yaw = yawPid.Calculate(
+        internalInput.yaw = -yawPid.Calculate(
             0f,
             rotationErrorLocal.y,
             dt
@@ -253,7 +253,7 @@ public class Missile
             dt
         );
 
-
+        Debug.Log($"pitch = {internalInput.yaw}");
         // --------------------------------------------------
         // 6. APPLY AERODYNAMIC CONTROL SURFACES
         // --------------------------------------------------
@@ -334,6 +334,7 @@ public class Missile
             forward * 5f,
             Color.yellow
         );
+
     }
 
     // Called when the pilot tries to lock the missile onto the target
