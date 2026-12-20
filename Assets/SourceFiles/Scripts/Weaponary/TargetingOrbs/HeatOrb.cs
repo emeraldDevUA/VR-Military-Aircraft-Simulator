@@ -14,7 +14,7 @@ public class HeatOrb : MonoBehaviour
 
     public float GetHeatValue(InfraredHomingSystem homingSystem)
     {
-        Vector3 offset = homingSystem.m_position - Position; // orb -> seeker
+        Vector3 offset = homingSystem.Position - Position; // orb -> seeker
 
         float distanceFactor = 1.0f / Mathf.Max(offset.sqrMagnitude, 0.01f);
         float directionalFactor = 1.0f;

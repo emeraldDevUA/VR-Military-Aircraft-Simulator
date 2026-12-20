@@ -59,7 +59,6 @@ public class PlayerControllerScript : MonoBehaviour
     private Gun gun = new Gun(new Vector3(4.58f, 0.2f, 0.691f), new Vector3(0, 0, 1), 125);
     private Airplane plane;
 
-
     [Header("Debug HUD")]
     public bool showHud = true;
     public KeyCode hudToggleKey = KeyCode.F3;
@@ -81,6 +80,7 @@ public class PlayerControllerScript : MonoBehaviour
     private bool wasFollowing;
     private Quaternion smoothedRotation = Quaternion.identity;
 
+    private PylonType selectedPylon = 0;
 
     private static Transform FindDeep(Transform root, string name)
     {
@@ -102,7 +102,8 @@ public class PlayerControllerScript : MonoBehaviour
         (ControlSurface.LeftAileron,  "AileronLeftPivot"),
     };
 
-    Transform topHinge;
+    private Transform topHinge;
+
     void Awake()
     {
         // Mesh filter for extracting control surfaces
@@ -127,7 +128,6 @@ public class PlayerControllerScript : MonoBehaviour
             else Debug.LogWarning($"Pylon transform '{p}' not found on {name}");
         }
 
-
         foreach (var (type, pivotName) in surfaceMap)
         {
             Transform t = FindDeep(transform, pivotName);
@@ -138,8 +138,6 @@ public class PlayerControllerScript : MonoBehaviour
         }
 
         topHinge = FindDeep(transform, "RudderPivotTop");
-
-
     }
 
     void Start()
@@ -209,9 +207,9 @@ public class PlayerControllerScript : MonoBehaviour
         {
             plane.AddControlSurface(surface, transform);
         }
+
         plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
         plane.rudderHingeTop = topHinge;
-
 
         plane.CacheHinges();
 
@@ -369,11 +367,21 @@ public class PlayerControllerScript : MonoBehaviour
 
         if (source.buttonPressed[1])
         {
-            var missile = plane.ReleaseLoad(PylonType.Pylon11);
+            var missile = plane.ReleaseLoad(selectedPylon);
             if (missile != null)
             {
                 Missiles.Add(missile);
             }
+        }
+
+        if(source.buttonPressed[6]){
+            if((int)selectedPylon < 13)
+                selectedPylon += 1;
+        }
+
+        if(source.buttonPressed[5]){
+            if((int)selectedPylon > 0)
+                selectedPylon -= 1;
         }
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
@@ -384,8 +392,6 @@ public class PlayerControllerScript : MonoBehaviour
             maxOrbitDistance
         );
         Debug.Log($"InputSource mode = {source.mode}");
-
-
         plane.UpdateAnimations(source.input);
     }
 
@@ -498,7 +504,8 @@ public class PlayerControllerScript : MonoBehaviour
             $"AoA / Slip: {hudAoA,6:F1}° / {hudSideslip,6:F1}°\n" +
             $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
             $"Thrust:     {lastThrust,8:F0} N\n" +
-            $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}";
+            $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}" +
+            $"Selected Pylon {selectedPylon}";
 
         GUI.Box(new Rect(10, 10, 400, 235), GUIContent.none);
         GUI.Label(new Rect(18, 14, 385, 230), text);

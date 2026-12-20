@@ -3,20 +3,20 @@ using System.Collections.Generic;
 
 public enum PylonType
 {
-    Pylon_far_right,
-    Pylon_far_left,
-    Pylon,
-    Pylon1,
-    Pylon2,
-    Pylon3,
-    Pylon4,
-    Pylon5,
-    Pylon6,
-    Pylon7,
-    Pylon8,
-    Pylon9,
-    Pylon10,
-    Pylon11
+    Pylon_far_right = 0,
+    Pylon_far_left = 1,
+    Pylon = 2,
+    Pylon1 = 3,
+    Pylon2 = 4,
+    Pylon3 = 5,
+    Pylon4 = 6,
+    Pylon5 = 7,
+    Pylon6 = 8,
+    Pylon7 = 9,
+    Pylon8 = 10,
+    Pylon9 = 11,
+    Pylon10 = 12,
+    Pylon11 = 13
 }
 
 public struct Pylon
@@ -30,6 +30,7 @@ public struct Pylon
         m_transform = transform;
     }
 }
+
 public enum WingRole
 {
     Hull,
@@ -317,7 +318,6 @@ public class Airplane
             wing.Apply(rigidbody, inverseOrientation, airDensity);
         }
 
-
         if (rateDamping)
         {
             // local angular velocity: x = roll, y = yaw, z = pitch
@@ -450,7 +450,6 @@ public class Airplane
                       $"localPos={t.localPosition} localRot={t.localRotation.eulerAngles}", t);
         }
     }
-
 
     double GetRadarAltitude()
     {
