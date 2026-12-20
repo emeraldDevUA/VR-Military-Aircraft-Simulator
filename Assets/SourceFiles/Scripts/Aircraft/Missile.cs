@@ -351,8 +351,8 @@ public class Missile
     // Called on contact or if you are close enough to the target
     public void Detonate()
     {
-        Rigidbody lockedBody = m_homingSystem.m_lockedTarget.RigidBody;
-        if (Vector3.Distance(m_homingSystem.m_position, lockedBody.position) <= eps)
+        Rigidbody lockedBody = m_homingSystem.LockedTarget.RigidBody;
+        if (Vector3.Distance(m_homingSystem.Position, lockedBody.position) <= eps)
         {
             // m_warhead.detonate();_h
         }
