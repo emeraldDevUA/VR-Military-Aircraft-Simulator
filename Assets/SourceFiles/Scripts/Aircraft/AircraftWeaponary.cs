@@ -31,7 +31,7 @@ public class InfraredHomingSystem : HomingSystem
     {
 
         float ThresholdValue = 9999;
-        float intensity = target.m_heatSignature.GetHeatValue(this);
+        float intensity = target.HeatSignature.GetHeatValue(this);
 
         if (intensity > ThresholdValue)
         {

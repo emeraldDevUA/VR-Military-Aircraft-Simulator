@@ -119,6 +119,52 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &30387444
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 30387446}
+  - component: {fileID: 30387445}
+  m_Layer: 0
+  m_Name: HeatOrb
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &30387445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30387444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b492610b64ba4324ba73d3cee7fc1657, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeatOrb
+  m_intensity: 50
+  m_type: 1
+--- !u!4 &30387446
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30387444}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.76139134, z: -0, w: 0.6482926}
+  m_LocalPosition: {x: 5.2199993, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 578306058}
+  m_LocalEulerAnglesHint: {x: 0, y: 99.174, z: 0}
 --- !u!1 &287944505
 GameObject:
   m_ObjectHideFlags: 0
@@ -297,6 +343,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7806827206155343700, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 400960480}
+    - targetCorrespondingSourceObject: {fileID: 7806827206155343700, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1484444454}
+    - targetCorrespondingSourceObject: {fileID: 7806827206155343700, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 30387446}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4785023147087884922, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
       insertIndex: -1
@@ -304,6 +356,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4785023147087884922, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 578306062}
+    - targetCorrespondingSourceObject: {fileID: 4785023147087884922, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 578306064}
   m_SourcePrefab: {fileID: 100100000, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
 --- !u!1 &400960479
 GameObject:
@@ -392,6 +447,11 @@ MonoBehaviour:
   noseAxis: {x: -1, y: 0, z: 0}
   cameraDistanceBehind: 20
   cameraHeightAbove: 5
+--- !u!54 &578306061 stripped
+Rigidbody:
+  m_CorrespondingSourceObject: {fileID: 8258583579075721088, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
+  m_PrefabInstance: {fileID: 378537780}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &578306062
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -412,6 +472,21 @@ MonoBehaviour:
   flushIntervalSeconds: 1
   maxFileSizeMB: 100
   logCollisions: 1
+--- !u!114 &578306064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 578306056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16d7440f1bd67f4e8c6ea44fffedc11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Target
+  m_rigidBody: {fileID: 578306061}
+  m_heatSignature: {fileID: 30387445}
+  m_radarSignature: {fileID: 1484444453}
 --- !u!1001 &1259497858
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -496,6 +571,51 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 434448566}
   m_SourcePrefab: {fileID: 100100000, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
+--- !u!1 &1484444452
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1484444454}
+  - component: {fileID: 1484444453}
+  m_Layer: 0
+  m_Name: RadarOrb
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1484444453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484444452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17fffdaf89ee0f64a9e653ff6bab5fe1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadarOrb
+  m_area: 35
+--- !u!4 &1484444454
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484444452}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 578306058}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1614125982
 GameObject:
   m_ObjectHideFlags: 0

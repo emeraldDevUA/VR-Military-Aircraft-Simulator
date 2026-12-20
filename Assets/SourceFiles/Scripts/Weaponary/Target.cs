@@ -1,20 +1,20 @@
 using UnityEngine;
 
-
-public class Target
+public class Target : MonoBehaviour
 {
+    [SerializeField] private Rigidbody m_rigidBody;
+    [SerializeField] private HeatOrb m_heatSignature;
+    [SerializeField] private RadarOrb m_radarSignature;
 
-    public HeatOrb m_heatSignature { get; set; }
-    public RadarOrb m_radarSignature { get; set; }
+    public Rigidbody RigidBody => m_rigidBody;
+    public HeatOrb HeatSignature => m_heatSignature;
+    public RadarOrb RadarSignature => m_radarSignature;
 
-    public Rigidbody m_rigidBody { get; set; }
-
-    public Target(Rigidbody rigidBody, HeatOrb heatSignature, RadarOrb radarSignature)
+    // Auto-fills the fields when you add the component or use "Reset" in the Inspector
+    private void Reset()
     {
-        m_rigidBody = rigidBody;
-        m_heatSignature = heatSignature;
-        m_radarSignature = radarSignature;
+        m_rigidBody = GetComponent<Rigidbody>();
+        m_heatSignature = GetComponentInChildren<HeatOrb>();
+        m_radarSignature = GetComponentInChildren<RadarOrb>();
     }
-
-
 }
