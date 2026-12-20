@@ -301,6 +301,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4785023147087884922, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 578306060}
+    - targetCorrespondingSourceObject: {fileID: 4785023147087884922, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 578306062}
   m_SourcePrefab: {fileID: 100100000, guid: 6749e7c205012fc4bab70e7079110f3a, type: 3}
 --- !u!1 &400960479
 GameObject:
@@ -389,6 +392,26 @@ MonoBehaviour:
   noseAxis: {x: -1, y: 0, z: 0}
   cameraDistanceBehind: 20
   cameraHeightAbove: 5
+--- !u!114 &578306062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 578306056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80a05b850c3f3144aa720c8edb888883, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RigidbodyLogger
+  logToFile: 1
+  format: 0
+  directoryOverride: 
+  filePrefix: rb
+  sampleEveryNFixedUpdates: 1
+  flushIntervalSeconds: 1
+  maxFileSizeMB: 100
+  logCollisions: 1
 --- !u!1001 &1259497858
 PrefabInstance:
   m_ObjectHideFlags: 0

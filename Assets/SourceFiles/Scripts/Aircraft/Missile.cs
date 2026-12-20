@@ -136,8 +136,8 @@ public class Missile
         // --------------------------------------------------
 
         // Azimuth and elevation are in radians.
-        float targetAzimuth = 3.14f/6.0f;
-        float targetElevation = 3.14f/3.0f;
+        float targetAzimuth = 0;
+        float targetElevation = 0;
 
         // Your original spherical convention:
         // Azimuth 0       = world +Z
@@ -253,7 +253,6 @@ public class Missile
             dt
         );
 
-        Debug.Log($"pitch = {internalInput.yaw}");
         // --------------------------------------------------
         // 6. APPLY AERODYNAMIC CONTROL SURFACES
         // --------------------------------------------------
@@ -334,7 +333,6 @@ public class Missile
             forward * 5f,
             Color.yellow
         );
-
     }
 
     // Called when the pilot tries to lock the missile onto the target
