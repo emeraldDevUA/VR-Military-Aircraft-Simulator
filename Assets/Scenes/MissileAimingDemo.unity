@@ -440,7 +440,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b96ee14e72e4154bb9bbb0aab136a23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  launchSpeed: 200
+  launchSpeed: 285
   enableLogging: 1
   logInterval: 0.5
   playerCamera: {fileID: 1754667662}

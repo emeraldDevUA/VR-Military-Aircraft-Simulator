@@ -191,7 +191,7 @@ public class MockTarget : MonoBehaviour
         Airfoil finAirfoil = new Airfoil(CSV_Utils.Read("Airfoils/NACA0012"));
         engine = new LiquidFuelEngine(16.8 * Units.kN, 1.0);
         homingSystem = new InfraredHomingSystem();
-        missile = new Missile(rb, homingSystem, engine);
+        missile = new CruiseMissile(rb, homingSystem, engine);
 
         foreach (var kvp in FP5FlamingoSurfaces.Build(wingAirfoil, finAirfoil))
         {
