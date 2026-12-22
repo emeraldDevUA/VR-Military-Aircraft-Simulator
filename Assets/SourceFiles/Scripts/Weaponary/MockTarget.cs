@@ -157,6 +157,7 @@ public class MockTarget : MonoBehaviour
     [SerializeField] private float logInterval = 0.5f;   // seconds between per-step logs
 
     [Header("Camera")]
+    [SerializeField] private bool enableCamera = true;
     public Camera playerCamera;
     [SerializeField] private Vector3 noseAxis = Vector3.forward;  // local axis pointing out the nose
     [SerializeField] private float cameraDistanceBehind = 20f;
@@ -202,17 +203,20 @@ public class MockTarget : MonoBehaviour
 
         missile.Release(rb);
 
-        if (playerCamera == null) playerCamera = Camera.main;
-        if (playerCamera != null)
+        if (enableCamera)
         {
-            // Detach so the camera isn't moved by parenting
-            playerCamera.transform.SetParent(null, true);
+            if (playerCamera == null) playerCamera = Camera.main;
+            if (playerCamera != null)
+            {
+                // Detach so the camera isn't moved by parenting
+                playerCamera.transform.SetParent(null, true);
+            }
         }
     }
 
     void LateUpdate()
     {
-        if (playerCamera == null) return;
+        if (!enableCamera || playerCamera == null) return;
 
         Vector3 nose = transform.TransformDirection(noseAxis.normalized);
 

@@ -58,13 +58,13 @@ public class CruiseMissile : Missile
         {
             switch (surface)
             {
-               case MissileControlSurface.TailFinRight:
                case MissileControlSurface.TailFinTop:
                case MissileControlSurface.TailFinBottom:
+               return Mathf.Clamp(input.pitch + input.yaw, -1f, 1f);
+
+               case MissileControlSurface.TailFinRight:
                case MissileControlSurface.TailFinLeft:
-                return Mathf.Clamp(input.pitch, -1f, 1f);
-
-
+               return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
 
                 default:
                     return 0f;

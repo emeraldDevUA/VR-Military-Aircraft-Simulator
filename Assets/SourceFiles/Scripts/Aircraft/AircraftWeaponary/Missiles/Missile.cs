@@ -230,8 +230,8 @@ public class Missile
 
         return CoordinateConverter.SphericalToCartesian(
             1f,
-            0f,
-            0.0f
+            3.14f/2.0f,
+            0.01f
         ).normalized;
     }
 
