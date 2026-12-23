@@ -458,9 +458,57 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2124693683674393571, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_Mass
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 2124693683674393571, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 2500
+      objectReference: {fileID: 0}
+    - target: {fileID: 2124693683674393571, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 260000
+      objectReference: {fileID: 0}
+    - target: {fileID: 2225510413094634878, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_Mass
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 2225510413094634878, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 10000
+      objectReference: {fileID: 0}
+    - target: {fileID: 2225510413094634878, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 100000
+      objectReference: {fileID: 0}
+    - target: {fileID: 5307944605783548995, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0111
+      objectReference: {fileID: 0}
     - target: {fileID: 5587485024035210656, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_Name
       value: LandingGear
+      objectReference: {fileID: 0}
+    - target: {fileID: 5589216005486719424, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.0111
+      objectReference: {fileID: 0}
+    - target: {fileID: 5589216005486719424, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0136
+      objectReference: {fileID: 0}
+    - target: {fileID: 6215976523491452307, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_Mass
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 6215976523491452307, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.damper
+      value: 25000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6215976523491452307, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_SuspensionSpring.spring
+      value: 260000
       objectReference: {fileID: 0}
     - target: {fileID: 6849287548971058626, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -503,12 +551,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      propertyPath: m_Mass
+      value: 9507
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_ImplicitCom
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_CenterOfMass.x
-      value: -2.4
+      value: -3.85
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_CenterOfMass.z
