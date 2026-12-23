@@ -8,6 +8,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AircraftPhysicsScene.unity
     guid: 6888813f2bd9e4521b9b1343abf0c60f
+  - enabled: 1
+    path: Assets/Scenes/Flight_Scene.unity
+    guid: fc7ee2fc5c9d74c0fba752a7ee50d3d4
+  - enabled: 1
+    path: Assets/Scenes/Interactive_Cockpit_Cesium_Scene.unity
+    guid: a98274e954630fe4081f340dee63ac56
+  - enabled: 1
+    path: Assets/Scenes/Environment improvements.unity
+    guid: 305a5c97a87f0a047a20dbdb3d846433
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: cbfc3ce0b6f6eea4a875372b0300d76d, type: 2}

@@ -1,6 +1,8 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.UI;
 
 /// <summary>Central avionics entry panel, aligned to the existing central screen mesh.</summary>
@@ -16,22 +18,41 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
     [SerializeField, Range(0.25f, 1f)] private float displayBrightness = 1f;
 
     private const float CanvasWidth = 1200f;
+    private const int MaxInputDigits = 6;
     private const float CanvasHeight = 400f;
     private INavigationDataSource navigationDataSource;
     private CanvasGroup canvasGroup;
-    private TextMeshPro modeLabel;
-    private TextMeshPro waypointLabel;
-    private TextMeshPro navLabel;
-    private TextMeshPro inputLabel;
-    private TextMeshPro feedbackLabel;
+    private TMP_Text modeLabel;
+    private TMP_Text waypointLabel;
+    private TMP_Text navLabel;
+    private TMP_Text inputLabel;
+    private TMP_Text feedbackLabel;
+    private RectTransform hdrpCanvas;
     private Transform textRoot;
     private Material displayTextMaterial;
+    private CockpitDisplayVisualLayer visualLayer;
     private string inputBuffer = string.Empty;
     private string feedback = "READY";
     private float nextRefreshTime;
 
     public float DisplayBrightness => displayBrightness;
     public string InputBuffer => inputBuffer;
+
+    /// <summary>Optional graphic layer drawn behind the central avionics content.</summary>
+    public CockpitDisplayVisualLayer VisualLayer => visualLayer;
+
+    /// <summary>Load a PNG, JPG/JPEG, or SVG file into the optional display graphic layer.</summary>
+    public bool LoadVisualFile(string path, float opacity = 1f) =>
+        visualLayer != null && visualLayer.LoadFromFile(path, opacity);
+
+    /// <summary>Show an imported Sprite asset behind the central avionics text.</summary>
+    public void SetVisual(Sprite sprite, float opacity = 1f) => visualLayer?.SetSprite(sprite, opacity);
+
+    /// <summary>Show a Texture2D asset behind the central avionics text.</summary>
+    public void SetVisual(Texture2D texture, float opacity = 1f) => visualLayer?.SetTexture(texture, opacity);
+
+    /// <summary>Clear the optional graphic layer.</summary>
+    public void ClearVisual() => visualLayer?.Clear();
 
     private void Awake()
     {
@@ -74,14 +95,14 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
     {
         if (digit < 0 || digit > 9)
             return;
-        if (inputBuffer.Length >= 2)
+        if (inputBuffer.Length >= MaxInputDigits)
         {
             feedback = "INPUT FULL - CLEAR";
             UpdateDisplay();
             return;
         }
         inputBuffer += digit.ToString(CultureInfo.InvariantCulture);
-        feedback = "ENTER WAYPOINT 1-3";
+        feedback = "ENT CONFIRM / CLR CLEAR";
         UpdateDisplay();
     }
 
@@ -93,25 +114,31 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         UpdateDisplay();
     }
 
-    /// <summary>Confirm a waypoint number (1-3); invalid input leaves selection unchanged.</summary>
+    /// <summary>Confirm the entry and select a waypoint when it matches the current route.</summary>
     public void ConfirmInput()
     {
-        ResolveNavigationDataSource();
-        NavigationWaypoint[] waypoints = navigationDataSource != null
-            ? navigationDataSource.CurrentNavigationSnapshot.Waypoints : null;
-        int waypointNumber;
-        if (waypoints == null || !int.TryParse(inputBuffer, NumberStyles.Integer,
-                CultureInfo.InvariantCulture, out waypointNumber) || waypointNumber < 1 || waypointNumber > waypoints.Length)
+        if (inputBuffer.Length == 0)
         {
-            feedback = "REJECTED - ENTER 1-3";
-            inputBuffer = string.Empty;
+            feedback = "NO INPUT";
             UpdateDisplay();
             return;
         }
 
-        navigationSelectionState.SetActiveWaypoint(waypointNumber - 1, waypoints.Length);
-        feedback = "WP" + waypointNumber.ToString(CultureInfo.InvariantCulture) + " ACCEPTED";
+        string confirmedInput = inputBuffer;
         inputBuffer = string.Empty;
+        ResolveNavigationDataSource();
+        NavigationWaypoint[] waypoints = navigationDataSource != null
+            ? navigationDataSource.CurrentNavigationSnapshot.Waypoints : null;
+        int waypointNumber;
+        if (navigationSelectionState != null && waypoints != null &&
+            int.TryParse(confirmedInput, NumberStyles.None, CultureInfo.InvariantCulture, out waypointNumber) &&
+            waypointNumber >= 1 && waypointNumber <= waypoints.Length)
+        {
+            navigationSelectionState.SetActiveWaypoint(waypointNumber - 1, waypoints.Length);
+            feedback = "CONFIRMED " + confirmedInput + " / WP" + waypointNumber;
+        }
+        else
+            feedback = "CONFIRMED " + confirmedInput;
         UpdateDisplay();
     }
 
@@ -175,6 +202,8 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         canvas.sortingOrder = 24;
         canvasGroup = canvasObject.GetComponent<CanvasGroup>();
         canvasGroup.alpha = displayBrightness;
+        if (GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset)
+            hdrpCanvas = canvasRect;
 
         // Keep the existing world-space Canvas for its background and rules. Text uses
         // 3D TMP meshes, parented to the screen transform and scaled from the measured
@@ -209,6 +238,7 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
 
         GameObject panel = CreateImage("Panel", canvasRect, new Vector2(CanvasWidth, CanvasHeight), new Color32(2, 12, 15, 255));
         AddBorder(panel.GetComponent<RectTransform>(), CanvasWidth, CanvasHeight, new Color32(29, 122, 111, 255), 3f);
+        visualLayer = CockpitDisplayVisualLayer.Create(panel.transform, new Vector2(CanvasWidth, CanvasHeight));
         modeLabel = CreateLabel("Mode", "F2  /  CENTRAL AVIONICS", new Vector2(0f, 150f),
             new Vector2(1120f, 48f), 38f, Cyan, FontStyles.Bold);
         CreateLine(panel.transform, new Vector2(0f, 116f), new Vector2(1100f, 3f), DimLine);
@@ -217,7 +247,7 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         navLabel = CreateLabel("Navigation", "HDG ---°     BRG ---°     DIST --.- NM", new Vector2(230f, 65f),
             new Vector2(620f, 48f), 28f, Cyan, FontStyles.Bold);
         CreateLine(panel.transform, new Vector2(0f, 15f), new Vector2(1100f, 2f), DimLine);
-        CreateLabel("InputCaption", "WP SELECT", new Vector2(-390f, -46f), new Vector2(250f, 40f), 24f, Green, FontStyles.Bold);
+        CreateLabel("InputCaption", "KEYPAD", new Vector2(-390f, -46f), new Vector2(250f, 40f), 24f, Green, FontStyles.Bold);
         inputLabel = CreateLabel("Input", "_", new Vector2(-150f, -46f), new Vector2(250f, 54f), 42f, Green, FontStyles.Bold);
         feedbackLabel = CreateLabel("Feedback", "READY", new Vector2(335f, -46f), new Vector2(500f, 40f), 23f, Green, FontStyles.Bold);
         CreateLine(panel.transform, new Vector2(0f, -100f), new Vector2(1100f, 2f), DimLine);
@@ -283,7 +313,31 @@ public sealed class CentralAvionicsControlPanelController : MonoBehaviour
         right.GetComponent<RectTransform>().anchoredPosition = new Vector2(width * 0.5f - thickness * 0.5f, 0f);
     }
 
-    private TextMeshPro CreateLabel(string name, string text, Vector2 position,
+    private TMP_Text CreateLabel(string name, string text, Vector2 position,
+        Vector2 size, float fontSize, Color color, FontStyles style)
+    {
+        if (hdrpCanvas == null)
+            return CreateMeshLabel(name, text, position, size, fontSize, color, style);
+
+        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform rect = obj.GetComponent<RectTransform>();
+        rect.SetParent(hdrpCanvas, false);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        TextMeshProUGUI label = obj.GetComponent<TextMeshProUGUI>();
+        label.font = TMP_Settings.defaultFontAsset;
+        label.text = text;
+        label.fontSize = fontSize;
+        label.fontStyle = style;
+        label.color = color;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Truncate;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private TextMeshPro CreateMeshLabel(string name, string text, Vector2 position,
         Vector2 size, float fontSize, Color color, FontStyles style)
     {
         GameObject obj = new GameObject(name, typeof(RectTransform), typeof(MeshFilter), typeof(MeshRenderer), typeof(TextMeshPro));

@@ -2,6 +2,7 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 
 /// <summary>
 /// Builds a lightweight, world-space F-2-style HUD on the pilot-facing side of the
@@ -35,6 +36,7 @@ public sealed class FighterHudDisplayController : MonoBehaviour
     private Transform graphicRoot;
     private Material privateLineMaterial;
     private Material privateTextMaterial;
+    private Canvas hdrpTextCanvas;
     private Material privateCombinerMaterial;
     private Material originalCombinerMaterial;
     private float nextUpdateTime;
@@ -42,15 +44,15 @@ public sealed class FighterHudDisplayController : MonoBehaviour
     private float halfHeight;
     private float topBankY;
 
-    private TextMeshPro speedValue;
-    private TextMeshPro altitudeValue;
-    private TextMeshPro headingValue;
-    private TextMeshPro verticalSpeedValue;
-    private TextMeshPro machValue;
-    private TextMeshPro gValue;
-    private TextMeshPro navigationValue;
-    private TextMeshPro[] headingLabels;
-    private TextMeshPro[] pitchLabels;
+    private TMP_Text speedValue;
+    private TMP_Text altitudeValue;
+    private TMP_Text headingValue;
+    private TMP_Text verticalSpeedValue;
+    private TMP_Text machValue;
+    private TMP_Text gValue;
+    private TMP_Text navigationValue;
+    private TMP_Text[] headingLabels;
+    private TMP_Text[] pitchLabels;
     private HudLine[] headingTicks;
     private HudLine[] pitchLadder;
     private HudLine[] bankTicks;
@@ -279,7 +281,8 @@ public sealed class FighterHudDisplayController : MonoBehaviour
 
     private void CreatePrivateMaterials()
     {
-        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        bool useHdrp = GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset;
+        Shader unlit = Shader.Find(useHdrp ? "HDRP/Unlit" : "Universal Render Pipeline/Unlit");
         if (unlit == null)
             unlit = Shader.Find("Unlit/Color");
         if (unlit == null)
@@ -290,7 +293,16 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         }
 
         privateLineMaterial = new Material(unlit);
-        ConfigureTransparentUnlit(privateLineMaterial, HudGreen);
+        if (useHdrp && privateLineMaterial.HasProperty("_UnlitColor"))
+        {
+            privateLineMaterial.SetColor("_UnlitColor", HudGreen);
+            privateLineMaterial.SetFloat("_SurfaceType", 1f);
+            HDMaterial.ValidateMaterial(privateLineMaterial);
+        }
+        else
+        {
+            ConfigureTransparentUnlit(privateLineMaterial, HudGreen);
+        }
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null)
         {
@@ -325,6 +337,15 @@ public sealed class FighterHudDisplayController : MonoBehaviour
 
     private void CreateSymbology()
     {
+        if (GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset)
+        {
+            GameObject canvasObject = new GameObject("HUD_TextCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(graphicRoot, false);
+            hdrpTextCanvas = canvasObject.GetComponent<Canvas>();
+            hdrpTextCanvas.renderMode = RenderMode.WorldSpace;
+            hdrpTextCanvas.sortingOrder = 80;
+        }
+
         halfWidth = Mathf.Max(0.01f, halfWidth);
         halfHeight = Mathf.Max(0.01f, halfHeight);
         // Reserve a separate top band for the bank arc. The previous .69 position
@@ -345,7 +366,7 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         CreateText("HUD_GLoad", "1.0 G", new Vector2(halfWidth * 0.57f, -halfHeight * 0.62f),
             halfWidth * 0.6f, 0.009f, 13f, HudGreen);
 
-        headingLabels = new TextMeshPro[5];
+        headingLabels = new TMP_Text[5];
         headingTicks = new HudLine[13];
         for (int i = 0; i < headingTicks.Length; i++)
             headingTicks[i] = CreateLine("HeadingTick_" + i, 0.00065f, HudDim);
@@ -354,7 +375,7 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         headingCaret = CreateLine("HeadingIndex", 0.0011f, HudBright);
 
         pitchLadder = new HudLine[16];
-        pitchLabels = new TextMeshPro[8];
+        pitchLabels = new TMP_Text[8];
         for (int i = 0; i < pitchLadder.Length; i++)
             pitchLadder[i] = CreateLine("PitchLadder_" + i, 0.00075f, HudGreen);
         for (int i = 0; i < pitchLabels.Length; i++)
@@ -532,16 +553,20 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         aircraftTail.Set(new Vector2(-0.007f, -0.004f), new Vector2(0.007f, -0.004f));
     }
 
-    private TextMeshPro CreateText(string name, string value, Vector2 position, float widthMeters,
+    private TMP_Text CreateText(string name, string value, Vector2 position, float widthMeters,
         float heightMeters, float fontSize, Color color)
     {
-        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(MeshFilter), typeof(MeshRenderer), typeof(TextMeshPro));
-        obj.transform.SetParent(graphicRoot, false);
+        bool useCanvas = hdrpTextCanvas != null;
+        GameObject obj = useCanvas
+            ? new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI))
+            : new GameObject(name, typeof(RectTransform), typeof(MeshFilter), typeof(MeshRenderer), typeof(TextMeshPro));
+        float textScale = useCanvas ? TextTransformScale / 10f : TextTransformScale;
+        obj.transform.SetParent(useCanvas ? hdrpTextCanvas.transform : graphicRoot, false);
         obj.transform.localPosition = new Vector3(position.x, position.y, -0.0002f);
-        obj.transform.localScale = Vector3.one * TextTransformScale;
+        obj.transform.localScale = Vector3.one * textScale;
         RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(widthMeters / TextTransformScale, heightMeters / TextTransformScale);
-        TextMeshPro text = obj.GetComponent<TextMeshPro>();
+        rect.sizeDelta = new Vector2(widthMeters / textScale, heightMeters / textScale);
+        TMP_Text text = obj.GetComponent<TMP_Text>();
         text.font = TMP_Settings.defaultFontAsset;
         text.text = value;
         text.fontSize = fontSize;
@@ -549,17 +574,23 @@ public sealed class FighterHudDisplayController : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Truncate;
-        text.fontSharedMaterial = privateTextMaterial;
+        if (text is TextMeshProUGUI uiText)
+            uiText.raycastTarget = false;
+        else
+            text.fontSharedMaterial = privateTextMaterial;
         text.ForceMeshUpdate();
         // TMP measures glyphs in font units. Expand the text container to the measured
         // glyph height so a short display row cannot truncate every character.
         rect.sizeDelta = new Vector2(
-            Mathf.Max(widthMeters / TextTransformScale, text.preferredWidth * 1.05f),
-            Mathf.Max(heightMeters / TextTransformScale, text.preferredHeight * 1.05f));
+            Mathf.Max(widthMeters / textScale, text.preferredWidth * 1.05f),
+            Mathf.Max(heightMeters / textScale, text.preferredHeight * 1.05f));
         MeshRenderer renderer = obj.GetComponent<MeshRenderer>();
-        renderer.shadowCastingMode = ShadowCastingMode.Off;
-        renderer.receiveShadows = false;
-        renderer.sortingOrder = 80;
+        if (renderer != null)
+        {
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.sortingOrder = 80;
+        }
         if (name == "HUD_Speed") speedValue = text;
         else if (name == "HUD_Altitude") altitudeValue = text;
         else if (name == "HUD_Heading") headingValue = text;

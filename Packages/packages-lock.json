@@ -231,6 +231,12 @@
         "com.unity.render-pipelines.core": "17.3.0"
       }
     },
+    "xyz.staggartcreations.skyboxes": {
+      "version": "file:xyz.staggartcreations.skyboxes",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unity.xr.core-utils": {
       "version": "2.5.3",
       "depth": 1,
