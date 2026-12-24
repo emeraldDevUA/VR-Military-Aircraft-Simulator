@@ -354,6 +354,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 54232115646669278, guid: 3b777af8b7db62549814783184bf4521, type: 3}
+      propertyPath: mode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2070491190198305099, guid: 3b777af8b7db62549814783184bf4521, type: 3}
       propertyPath: m_IsKinematic
       value: 0

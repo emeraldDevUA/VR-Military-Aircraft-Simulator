@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -61,6 +60,7 @@ public class AircraftDestructionTrigger : MonoBehaviour
 
         if (fragmentsContainer == null)
         {
+            Transform fallback = null;
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == $"{gameObject.name}Fragments")
@@ -68,7 +68,14 @@ public class AircraftDestructionTrigger : MonoBehaviour
                     fragmentsContainer = t;
                     break;
                 }
+
+                // Aircraft prefab fragment containers may include an airframe suffix
+                // and therefore not match the trigger object's name exactly.
+                if (fallback == null && t.name.EndsWith("Fragments", System.StringComparison.Ordinal))
+                    fallback = t;
             }
+
+            if (fragmentsContainer == null) fragmentsContainer = fallback;
         }
 
         if (fragmentsContainer != null)
@@ -393,13 +400,7 @@ public class DestructionResetRunner : MonoBehaviour
 
     public void LaunchShards(Transform container, Camera cam, Transform refTransform, Vector3 baseVelocity, float airframeSize, float outwardSpeed, float tumbleSpeed)
     {
-        StartCoroutine(LaunchShardsNextFixedStep(container, cam, refTransform, baseVelocity, airframeSize, outwardSpeed, tumbleSpeed));
-    }
-
-    private IEnumerator LaunchShardsNextFixedStep(Transform container, Camera cam, Transform refTransform, Vector3 baseVelocity, float airframeSize, float outwardSpeed, float tumbleSpeed)
-    {
-        yield return new WaitForFixedUpdate();
-        if (container == null) yield break;
+        if (container == null) return;
 
         Vector3 rightAxis = cam != null ? cam.transform.right : refTransform.right;
         Vector3 upAxis = cam != null ? cam.transform.up : refTransform.up;

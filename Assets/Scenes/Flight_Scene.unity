@@ -233,6 +233,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2642161045850350787, guid: 991153ca881b0481d94c23fdb39ed545, type: 3}
       insertIndex: -1
       addedObject: {fileID: 280274987}
+    - targetCorrespondingSourceObject: {fileID: 2642161045850350787, guid: 991153ca881b0481d94c23fdb39ed545, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 280274989}
   m_SourcePrefab: {fileID: 100100000, guid: 991153ca881b0481d94c23fdb39ed545, type: 3}
 --- !u!4 &280274985 stripped
 Transform:
@@ -293,6 +296,32 @@ MonoBehaviour:
       z: 4137640.5040960764
       w: 1
   _localToGlobeFixedMatrixIsValid: 1
+--- !u!114 &280274989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280274986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b299f953e1fc42d0a596687c841d609, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AircraftDestructionTrigger
+  triggerKey: 1
+  resetKey: 21
+  autoResetAfterCleanup: 1
+  minCrashSpeed: 8
+  groundDetectDistance: 3
+  fragmentsContainer: {fileID: 0}
+  extraPartsToHide: []
+  outwardSpeed: 1.1
+  tumbleSpeed: 2.8
+  debrisLifetime: 6
+  boomSound: {fileID: 0}
+  boomVolume: 1
+  fireDuration: 1.4
+  fireScaleMultiplier: 1.15
 --- !u!1 &291843945
 GameObject:
   m_ObjectHideFlags: 0
