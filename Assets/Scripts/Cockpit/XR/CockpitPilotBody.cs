@@ -36,8 +36,25 @@ public class CockpitPilotBody : MonoBehaviour
         [NonSerialized] public Vector3 lastGrab;
         [NonSerialized] public CockpitHand.Shape holdShape;
         [NonSerialized] public Quaternion gloveFromHand;
+        [NonSerialized] public Quaternion cuffFromLower;
         [NonSerialized] public Vector3 lowerRest;
         [NonSerialized] public Vector3 gloveWrist;
+
+        // Reads the hand and glove axes from the rest pose.
+        public void Measure(bool isLeft)
+        {
+            Vector3 finger = index.Length > 0 ? index[0].position - hand.position : hand.up;
+            Vector3 thumbSide = thumb.Length > 0 ? thumb[0].position - hand.position : hand.right;
+            Vector3 palm = Vector3.Cross(finger, thumbSide) * (isLeft ? -1f : 1f);
+            fingerAxis = hand.InverseTransformDirection(finger).normalized;
+            palmAxis = Vector3.ProjectOnPlane(hand.InverseTransformDirection(palm), fingerAxis).normalized;
+            if (glove == null)
+                return;
+            glove.MeasureAxes();
+            Quaternion gloveAxes = Quaternion.Inverse(Quaternion.LookRotation(glove.FingerAxis, glove.PalmAxis));
+            gloveFromHand = Quaternion.LookRotation(fingerAxis, palmAxis) * gloveAxes;
+            cuffFromLower = Quaternion.Inverse(lower.rotation) * Quaternion.LookRotation(hand.position - lower.position, hand.rotation * palmAxis) * gloveAxes;
+        }
     }
 
     private const int PositionAndRotation = 3;
@@ -94,23 +111,16 @@ public class CockpitPilotBody : MonoBehaviour
         for (int i = 0; i < arm.thumb.Length; i++)
             arm.rest[3 + arm.index.Length + i] = arm.thumb[i].localRotation;
 
-        Vector3 finger = arm.index.Length > 0 ? arm.index[0].position - arm.hand.position : arm.hand.up;
+        if (arm.glove != null)
+            arm.glove.EnsureSetup();
+        arm.Measure(usage == "LeftHand");
         Vector3 thumb = arm.thumb.Length > 0 ? arm.thumb[0].position - arm.hand.position : arm.hand.right;
-        Vector3 palm = Vector3.Cross(finger, thumb) * (usage == "LeftHand" ? -1f : 1f);
-        arm.fingerAxis = arm.hand.InverseTransformDirection(finger).normalized;
-        arm.palmAxis = Vector3.ProjectOnPlane(arm.hand.InverseTransformDirection(palm), arm.fingerAxis).normalized;
         Vector3 thumbDir = arm.thumb.Length > 1 ? arm.thumb[arm.thumb.Length - 1].position - arm.thumb[0].position : thumb;
         arm.thumbAxis = Vector3.Cross(arm.hand.InverseTransformDirection(thumbDir).normalized, arm.palmAxis).normalized;
         Vector3 hinge = Vector3.Cross(arm.lower.position - arm.upper.position, arm.hand.position - arm.lower.position);
         if (hinge.sqrMagnitude < 1e-8f)
             hinge = Vector3.Cross(arm.lower.position - arm.upper.position, arm.upper.forward);
         arm.hingeAxis = arm.upper.InverseTransformDirection(hinge).normalized;
-
-        if (arm.glove != null)
-        {
-            arm.glove.EnsureSetup();
-            arm.gloveFromHand = Quaternion.LookRotation(arm.fingerAxis, arm.palmAxis) * Quaternion.Inverse(Quaternion.LookRotation(arm.glove.FingerAxis, arm.glove.PalmAxis));
-        }
 
         arm.grip = new InputAction(usage + " Grip", InputActionType.Value, $"<XRController>{{{usage}}}/{{Grip}}");
         arm.trigger = new InputAction(usage + " Trigger", InputActionType.Value, $"<XRController>{{{usage}}}/{{Trigger}}");
@@ -199,8 +209,10 @@ public class CockpitPilotBody : MonoBehaviour
     // The glove follows the controller even where the arm falls short, so what the fingers touch is where the player reached.
     private static void PlaceGlove(Arm arm)
     {
-        if (arm.glove != null)
-            arm.glove.Place(arm.weight > 0f ? arm.gloveWrist : arm.hand.position, arm.hand.rotation * arm.gloveFromHand);
+        if (arm.glove == null)
+            return;
+        arm.glove.Place(arm.weight > 0f ? arm.gloveWrist : arm.hand.position, arm.hand.rotation * arm.gloveFromHand);
+        arm.glove.PlaceCuff(arm.hand.position, arm.lower.rotation * arm.cuffFromLower);
     }
 
     private void RestorePose()

@@ -18,8 +18,9 @@ public static class PilotBodyInstaller
     private const float NearCastRadius = 0.16f;
     // The sample hand is 15 cm wrist to fingertip; a gloved adult hand is nearer 17.
     private const float GloveScale = 1.12f;
-    // Share of the wrist-to-knuckle length ahead of the wrist where the body's hand is cut off.
-    private const float WristCut = 0.1f;
+    // The sleeve ends this share of the forearm behind the wrist, drawn in to fit inside the glove's cuff.
+    private const float SleeveEnd = 0.17f;
+    private const float SleeveTaper = 0.8f;
 
     private static readonly string[] Scenes =
     {
@@ -114,6 +115,7 @@ public static class PilotBodyInstaller
         animator.GetBoneTransform(HumanBodyBones.Neck).localScale = Vector3.zero;
         AddBodyIK(pilot, animator, origin);
         CutHands(pilot, animator);
+        AddCuffs(pilot);
         Object.DestroyImmediate(animator);
         foreach (SkinnedMeshRenderer skin in pilot.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
@@ -208,112 +210,78 @@ public static class PilotBodyInstaller
         arm.glove = hand;
     }
 
-    // The gloves replace the body's hands. Cuts the hand off the mesh ahead of the wrist and hangs the cuff on the forearm.
+    // The gloves replace the body's hands, so the arms are cut off at the end of the sleeve.
     private static void CutHands(GameObject pilot, Animator animator)
     {
         foreach (SkinnedMeshRenderer skin in pilot.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
             if (skin.GetComponentInParent<CockpitHand>() != null)
                 continue;
-            string path = PilotFolder + skin.sharedMesh.name + "NoHands.asset";
-            Mesh cut = Object.Instantiate(skin.sharedMesh);
-            cut.name = skin.sharedMesh.name + "NoHands";
-            CutHand(cut, skin.bones, animator, HumanBodyBones.LeftHand, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftIndexProximal);
-            CutHand(cut, skin.bones, animator, HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, HumanBodyBones.RightIndexProximal);
-            // Written into the existing asset so the scenes keep their reference.
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing != null)
-            {
-                EditorUtility.CopySerialized(cut, existing);
-                EditorUtility.SetDirty(existing);
-                Object.DestroyImmediate(cut);
-                cut = existing;
-            }
-            else
-                AssetDatabase.CreateAsset(cut, path);
-            skin.sharedMesh = cut;
+            Mesh source = skin.sharedMesh;
+            var body = new SkinnedMeshCutter(source);
+            List<int>[] submeshes = Enumerable.Range(0, source.subMeshCount).Select(i => source.GetTriangles(i).ToList()).ToArray();
+            CutHand(body, submeshes, source.bindposes, skin.bones, animator.GetBoneTransform(HumanBodyBones.LeftHand), animator.GetBoneTransform(HumanBodyBones.LeftLowerArm));
+            CutHand(body, submeshes, source.bindposes, skin.bones, animator.GetBoneTransform(HumanBodyBones.RightHand), animator.GetBoneTransform(HumanBodyBones.RightLowerArm));
+            var cut = new Mesh { name = source.name + "NoHands" };
+            body.Write(cut, source.bindposes, submeshes);
+            skin.sharedMesh = SaveMesh(cut, PilotFolder + cut.name + ".asset");
         }
     }
 
-    private static void CutHand(Mesh mesh, Transform[] bones, Animator animator, HumanBodyBones handBone, HumanBodyBones forearmBone, HumanBodyBones fingerBone)
+    // Written into the existing asset so the scenes keep their reference.
+    public static Mesh SaveMesh(Mesh mesh, string path)
     {
-        Transform hand = animator.GetBoneTransform(handBone);
-        Transform finger = animator.GetBoneTransform(fingerBone);
-        int handIndex = System.Array.IndexOf(bones, hand);
-        int forearmIndex = System.Array.IndexOf(bones, animator.GetBoneTransform(forearmBone));
-        if (handIndex < 0 || forearmIndex < 0 || finger == null)
+        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing == null)
         {
-            Debug.LogWarning($"Cannot cut {handBone} off the pilot mesh");
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+        EditorUtility.CopySerialized(mesh, existing);
+        EditorUtility.SetDirty(existing);
+        Object.DestroyImmediate(mesh);
+        return existing;
+    }
+
+    private static void AddCuffs(GameObject pilot)
+    {
+        var body = pilot.GetComponent<CockpitPilotBody>();
+        SkinnedMeshRenderer skin = pilot.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.GetComponentInParent<CockpitHand>() == null);
+        GloveCuff.Fit(body.left, skin, true, HandFolder);
+        GloveCuff.Fit(body.right, skin, false, HandFolder);
+    }
+
+    private static void CutHand(SkinnedMeshCutter body, List<int>[] submeshes, Matrix4x4[] bindposes, Transform[] bones, Transform hand, Transform forearm)
+    {
+        int handIndex = System.Array.IndexOf(bones, hand);
+        int forearmIndex = System.Array.IndexOf(bones, forearm);
+        if (handIndex < 0 || forearmIndex < 0)
+        {
+            Debug.LogWarning($"Cannot cut {hand.name} off the pilot mesh");
             return;
         }
         var handBones = new HashSet<int>(hand.GetComponentsInChildren<Transform>(true).Select(t => System.Array.IndexOf(bones, t)).Where(i => i >= 0));
+        Vector3 wrist = bindposes[handIndex].inverse.MultiplyPoint3x4(Vector3.zero);
+        Vector3 length = wrist - bindposes[forearmIndex].inverse.MultiplyPoint3x4(Vector3.zero);
+        float Along(int v) => Vector3.Dot(body.vertices[v] - wrist, length) / length.sqrMagnitude;
 
-        Matrix4x4[] bindposes = mesh.bindposes;
-        Matrix4x4 toHand = bindposes[handIndex];
-        int fingerIndex = System.Array.IndexOf(bones, finger);
-        Vector3 fingerInHand = fingerIndex >= 0
-            ? toHand.MultiplyPoint3x4(bindposes[fingerIndex].inverse.MultiplyPoint3x4(Vector3.zero))
-            : finger.localPosition;
-        Vector3 forward = fingerInHand.normalized;
-        float cut = fingerInHand.magnitude * WristCut;
+        var arm = new HashSet<int>();
+        for (int v = 0; v < body.vertices.Count; v++)
+        {
+            var weights = SkinnedMeshCutter.Bones(body.weights[v]).Where(b => b.weight > 0f).ToArray();
+            if (weights.Any(b => b.bone == forearmIndex || handBones.Contains(b.bone)))
+                arm.Add(v);
+            body.weights[v] = SkinnedMeshCutter.Pack(weights.Select(b => (handBones.Contains(b.bone) ? forearmIndex : b.bone, b.weight)));
+        }
 
-        Vector3[] vertices = mesh.vertices;
-        BoneWeight[] weights = mesh.boneWeights;
-        var drop = new bool[vertices.Length];
-        for (int v = 0; v < vertices.Length; v++)
+        int count = body.vertices.Count;
+        for (int i = 0; i < submeshes.Length; i++)
+            submeshes[i] = body.Cut(submeshes[i], v => arm.Contains(v) ? Along(v) + SleeveEnd : -1f);
+        for (int v = count; v < body.vertices.Count; v++)
         {
-            BoneWeight w = weights[v];
-            float onHand = (handBones.Contains(w.boneIndex0) ? w.weight0 : 0f) + (handBones.Contains(w.boneIndex1) ? w.weight1 : 0f)
-                + (handBones.Contains(w.boneIndex2) ? w.weight2 : 0f) + (handBones.Contains(w.boneIndex3) ? w.weight3 : 0f);
-            if (onHand <= 0f)
-                continue;
-            if (onHand >= 0.5f && Vector3.Dot(toHand.MultiplyPoint3x4(vertices[v]), forward) > cut)
-                drop[v] = true;
-            else
-                weights[v] = MoveWeights(w, handBones, forearmIndex);
+            Vector3 axis = wrist + length * Along(v);
+            body.vertices[v] = axis + (body.vertices[v] - axis) * SleeveTaper;
         }
-        mesh.boneWeights = weights;
-
-        for (int sub = 0; sub < mesh.subMeshCount; sub++)
-        {
-            int[] triangles = mesh.GetTriangles(sub);
-            var kept = new List<int>(triangles.Length);
-            for (int t = 0; t < triangles.Length; t += 3)
-                if (!drop[triangles[t]] && !drop[triangles[t + 1]] && !drop[triangles[t + 2]])
-                    kept.AddRange(new[] { triangles[t], triangles[t + 1], triangles[t + 2] });
-            mesh.SetTriangles(kept, sub);
-        }
-    }
-
-    private static BoneWeight MoveWeights(BoneWeight w, HashSet<int> from, int to)
-    {
-        var sum = new Dictionary<int, float>();
-        void Add(int bone, float weight)
-        {
-            if (weight <= 0f)
-                return;
-            if (from.Contains(bone))
-                bone = to;
-            sum.TryGetValue(bone, out float have);
-            sum[bone] = have + weight;
-        }
-        Add(w.boneIndex0, w.weight0);
-        Add(w.boneIndex1, w.weight1);
-        Add(w.boneIndex2, w.weight2);
-        Add(w.boneIndex3, w.weight3);
-        var sorted = sum.OrderByDescending(p => p.Value).ToArray();
-        var result = new BoneWeight();
-        for (int i = 0; i < sorted.Length; i++)
-        {
-            switch (i)
-            {
-                case 0: result.boneIndex0 = sorted[i].Key; result.weight0 = sorted[i].Value; break;
-                case 1: result.boneIndex1 = sorted[i].Key; result.weight1 = sorted[i].Value; break;
-                case 2: result.boneIndex2 = sorted[i].Key; result.weight2 = sorted[i].Value; break;
-                case 3: result.boneIndex3 = sorted[i].Key; result.weight3 = sorted[i].Value; break;
-            }
-        }
-        return result;
     }
 
     private static void AddHints()

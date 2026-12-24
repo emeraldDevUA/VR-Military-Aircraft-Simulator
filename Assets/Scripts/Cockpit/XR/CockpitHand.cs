@@ -40,6 +40,10 @@ public class CockpitHand : MonoBehaviour
     public Finger middle = new Finger();
     public Finger ring = new Finger();
     public Finger little = new Finger();
+    [Tooltip("Rides on the forearm so the glove closes over the sleeve.")]
+    public Transform cuff;
+    [Tooltip("Halfway between the cuff and the wrist.")]
+    public Transform cuffBend;
 
     [Header("Interaction")]
     public XRBaseInputInteractor grabber;
@@ -103,12 +107,7 @@ public class CockpitHand : MonoBehaviour
         rest = Array.ConvertAll(joints, j => j.localRotation);
         Scale = Mathf.Abs(wrist.lossyScale.x);
 
-        Vector3 finger = middle.joints[1].position - wrist.position;
-        Vector3 thumbSide = Vector3.ProjectOnPlane(index.joints[1].position - little.joints[1].position, finger);
-        Vector3 palmNormal = Vector3.Cross(finger, thumbSide).normalized * (isLeft ? -1f : 1f);
-        FingerAxis = wrist.InverseTransformDirection(finger).normalized;
-        PalmAxis = Vector3.ProjectOnPlane(wrist.InverseTransformDirection(palmNormal), FingerAxis).normalized;
-
+        Vector3 palmNormal = MeasureAxes();
         foreach (Finger f in fingers)
         {
             Vector3 along = f.tip.position - f.joints[1].position;
@@ -133,6 +132,16 @@ public class CockpitHand : MonoBehaviour
         for (int i = 0; i < joints.Length; i++)
             joints[i].localRotation = poses[Relaxed][i];
         weights[Relaxed] = 1f;
+    }
+
+    public Vector3 MeasureAxes()
+    {
+        Vector3 finger = middle.joints[1].position - wrist.position;
+        Vector3 thumbSide = Vector3.ProjectOnPlane(index.joints[1].position - little.joints[1].position, finger);
+        Vector3 palmNormal = Vector3.Cross(finger, thumbSide).normalized * (isLeft ? -1f : 1f);
+        FingerAxis = wrist.InverseTransformDirection(finger).normalized;
+        PalmAxis = Vector3.ProjectOnPlane(wrist.InverseTransformDirection(palmNormal), FingerAxis).normalized;
+        return palmNormal;
     }
 
     private void Build(int pose, Vector3 palmNormal)
@@ -255,6 +264,14 @@ public class CockpitHand : MonoBehaviour
             Vector3 along = (index.tip.position - index.joints[index.joints.Length - 1].position).normalized;
             pokePoint.SetPositionAndRotation(index.tip.position - along * (pokeInset * Scale), Quaternion.LookRotation(along, rotation * -PalmAxis));
         }
+    }
+
+    public void PlaceCuff(Vector3 position, Quaternion rotation)
+    {
+        if (cuff == null || cuffBend == null)
+            return;
+        cuff.SetPositionAndRotation(position, rotation);
+        cuffBend.SetPositionAndRotation(Vector3.Lerp(position, wrist.position, 0.5f), Quaternion.Slerp(rotation, wrist.rotation, 0.5f));
     }
 
     // Offset of a wrist-space point from the wrist, in world space, for a wrist rotation.
