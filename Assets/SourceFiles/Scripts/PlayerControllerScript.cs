@@ -83,7 +83,7 @@ public class PlayerControllerScript : MonoBehaviour
 
         gun.HitMask = ~LayerMask.GetMask("Player");   // don't shoot yourself
         gun.OnHit += (bullet, hit) => { /* damage, impact FX */ };
-        GetComponent<BulletVisualizer>().Bind(gun);
+        //GetComponent<BulletVisualizer>().Bind(gun);
 
     }
 
