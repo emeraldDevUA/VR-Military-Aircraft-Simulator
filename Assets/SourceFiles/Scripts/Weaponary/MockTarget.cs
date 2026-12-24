@@ -1,7 +1,5 @@
 using UnityEngine;
-
 using System.Collections.Generic;
-
 
 public static class FP5FlamingoSurfaces
 {
@@ -169,6 +167,7 @@ public class MockTarget : MonoBehaviour
     private Missile missile;
     private float nextLogTime;
 
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -253,4 +252,6 @@ public class MockTarget : MonoBehaviour
     {
         if (enableLogging) Debug.Log($"[MockTarget] {message}", this);
     }
+
+
 }
