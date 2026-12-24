@@ -38,4 +38,10 @@ public class TargetRegistry : MonoBehaviour
                 results.Add(target);
         }
     }
+
+    public List<Target> getAvailableTargets(HomingSystem homingSystem){
+
+        return new List<Target>();
+    }
+
 }
