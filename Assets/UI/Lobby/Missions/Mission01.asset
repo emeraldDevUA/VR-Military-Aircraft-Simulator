@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d539ec3896c83c46b47ba39da48e6dc, type: 3}
+  m_Name: Mission01
+  m_EditorClassIdentifier: Assembly-CSharp::MissionData
+  missionName: Basic Flight Training
+  location: Kingdom of Marorigia
+  durationMinutes: 8
+  difficulty: Easy
+  description: Training sortie over Coslobriga. Take off, follow the waypoints along
+    the river and hold a stable altitude and speed. Complete the route and return
+    to base.
+  sceneName: Flight_Scene

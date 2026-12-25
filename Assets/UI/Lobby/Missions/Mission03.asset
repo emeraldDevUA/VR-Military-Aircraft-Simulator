@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d539ec3896c83c46b47ba39da48e6dc, type: 3}
+  m_Name: Mission03
+  m_EditorClassIdentifier: Assembly-CSharp::MissionData
+  missionName: Intercept
+  location: Kingdom of Langaland
+  durationMinutes: 15
+  difficulty: Hard
+  description: Unknown aircraft detected near Sigireikisfera. Intercept the moving
+    targets before they leave the area. Track them, keep them in range and take them
+    down with missiles.
+  sceneName: Flight_Scene
