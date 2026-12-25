@@ -13,17 +13,23 @@ private SemiActiveHomingSystem radarLocker1;
 private ActiveHomingSystem radarLocker;
 
 void Awake(){
-
+    irLocker = new InfraredHomingSystem();
 }
 
 
 private void Update()
 {
-    Target nearest = m_registry.GetClosest(m_transform.position);
-    if (nearest != null)
+//     Target nearest = m_registry.GetClosest(m_transform.position);
+//     if (nearest != null)
+//     {
+//         Debug.Log($"{m_registry.Count} targets, nearest is {nearest.name}");
+//     }
+    var list = m_registry.getAvailableTargets(irLocker);
+    foreach (Target target in list)
     {
-        Debug.Log($"{m_registry.Count} targets, nearest is {nearest.name}");
+        Debug.Log($"IrLocked target name = {target.name}");
     }
+
 }
 
 }

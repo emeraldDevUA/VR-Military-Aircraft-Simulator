@@ -5,7 +5,7 @@ public class InfraredHomingSystem : HomingSystem
 {
     public override string HomingMode => "Infrared";
 
-    public float HeatThreshold { get; set; } = 9999f;
+    public float HeatThreshold { get; set; } = 0.6f;
 
     public override bool TryLock(Target target)
     {
@@ -13,7 +13,7 @@ public class InfraredHomingSystem : HomingSystem
             return false;
 
         float intensity = target.HeatSignature.GetHeatValue(this);
-
+        //Debug.Log($"Intensity Value = {intensity}");
         if (intensity < HeatThreshold)
             return false;
 

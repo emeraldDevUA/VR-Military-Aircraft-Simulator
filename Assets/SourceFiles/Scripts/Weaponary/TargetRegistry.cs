@@ -40,8 +40,15 @@ public class TargetRegistry : MonoBehaviour
     }
 
     public List<Target> getAvailableTargets(HomingSystem homingSystem){
+        var results = new List<Target>();
+        foreach (Target target in Target.Active)
+        {
+            if(homingSystem.TryLock(target))
+                results.Add(target);
+                homingSystem.ReleaseLock();
+        }
 
-        return new List<Target>();
+        return results;
     }
 
 }

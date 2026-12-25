@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b492610b64ba4324ba73d3cee7fc1657, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeatOrb
-  m_intensity: 50
+  m_intensity: 50000
   m_type: 1
 --- !u!4 &30387446
 Transform:
@@ -1071,7 +1071,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomingHelper
   m_registry: {fileID: 1547702489}
-  transform: {fileID: 1906752844}
+  m_transform: {fileID: 1906752844}
 --- !u!4 &1621262646
 Transform:
   m_ObjectHideFlags: 0
