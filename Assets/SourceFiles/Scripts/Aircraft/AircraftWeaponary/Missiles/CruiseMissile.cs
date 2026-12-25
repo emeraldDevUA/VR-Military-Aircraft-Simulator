@@ -63,6 +63,7 @@ public class CruiseMissile : Missile
                return Mathf.Clamp(input.pitch + input.yaw, -1f, 1f);
 
                case MissileControlSurface.TailFinRight:
+               return Mathf.Clamp(input.pitch - input.roll, -1f, 1f);
                case MissileControlSurface.TailFinLeft:
                return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
 

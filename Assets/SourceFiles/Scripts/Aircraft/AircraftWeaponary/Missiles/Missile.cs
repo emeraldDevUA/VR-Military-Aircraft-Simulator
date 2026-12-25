@@ -48,9 +48,13 @@ public class Missile
     protected PIDController pitchPid =
         new PIDController(0.095f, 0.05f, 0f);
 
+    protected PIDController rollPid =
+            new PIDController(0.095f, 0.05f, 0f);
+
     protected MissileInput internalInput = new MissileInput();
 
     protected float eps = 3f;
+    protected float targetRoll = 45f;
 
     public Missile(
         Rigidbody rigidBody,
@@ -251,7 +255,7 @@ public class Missile
             dt
         );
 
-        internalInput.roll = 0f;
+        internalInput.roll = 0.0f;
     }
 
     protected virtual float ApplyPropulsion()
