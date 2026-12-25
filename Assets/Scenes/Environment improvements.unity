@@ -173,7 +173,7 @@ MonoBehaviour:
   _ionAssetID: 3830182
   _ionAccessToken: 
   _ionServer: {fileID: 11400000, guid: 50067d29812714f6d96d293d160b3e41, type: 2}
-  _assetOptions: 
+  _assetOptions: '{"mapType":"satellite"}'
 --- !u!114 &2026318
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,6 +324,7 @@ GameObject:
   m_Component:
   - component: {fileID: 16580341}
   - component: {fileID: 16580340}
+  - component: {fileID: 16580342}
   m_Layer: 0
   m_Name: Environment Improvements HDRP Volume
   m_TagString: Untagged
@@ -348,6 +349,19 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: c7a1aca0b678b694a824ade3705579ca, type: 2}
+--- !u!114 &16580342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16580339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c7f5a0619a4f86ae81d4df559a9d2d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GeoreferencedCloudPlanetCenter
+  georeference: {fileID: 804855096}
 --- !u!4 &16580341
 Transform:
   m_ObjectHideFlags: 0
