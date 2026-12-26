@@ -64,7 +64,7 @@ public class AntiAirMissile : Missile
 
 
     // Original method signature preserved.
-    public virtual void computeForces()
+    public override void computeForces()
     {
         if (m_rigidBody == null || m_engine == null)
             return;

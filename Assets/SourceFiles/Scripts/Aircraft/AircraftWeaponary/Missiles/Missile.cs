@@ -36,16 +36,16 @@ public class Missile
     protected readonly Dictionary<MissileControlSurface, Wing> wings = new();
 
     public bool rateDamping = true;
-    public float rollDamping = 5e4f;
+    public float rollDamping = 13e1f;
     public float pitchDamping = 3e5f;
     public float yawDamping = 3e5f;
 
     protected PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
     protected PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
 
-    protected PIDController yawPid = new PIDController(0.095f, 0.05f, 0.01f);
-    protected PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.01f);
-    protected PIDController rollPid = new PIDController(0.095f, 0.02f, 0.04f);
+    protected PIDController yawPid = new PIDController(0.095f, 0.01f, 0.01f);
+    protected PIDController pitchPid = new PIDController(0.13f, 0.06f, 0.001f);
+    protected PIDController rollPid = new PIDController(0.095f, 0.04f, 0.03f);
 
     protected MissileInput internalInput = new MissileInput();
 
@@ -432,23 +432,19 @@ public class Missile
         {
             case MissileControlSurface.TailFinTop:
             case MissileControlSurface.CanardTop:
-                return Mathf.Clamp(
-                    input.yaw + input.roll, -1f, 1f);
+                return Mathf.Clamp(input.yaw + input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinBottom:
             case MissileControlSurface.CanardBottom:
-                return Mathf.Clamp(
-                    input.yaw - input.roll, -1f, 1f);
+                return Mathf.Clamp(input.yaw - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinLeft:
             case MissileControlSurface.CanardLeft:
-                return Mathf.Clamp(
-                    input.pitch - input.roll, -1f, 1f);
+                return Mathf.Clamp(input.pitch - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinRight:
             case MissileControlSurface.CanardRight:
-                return Mathf.Clamp(
-                    input.pitch + input.roll, -1f, 1f);
+                return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
 
             default:
                 return 0f;

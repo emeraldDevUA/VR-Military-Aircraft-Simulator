@@ -21,7 +21,7 @@ void Awake(){
 
     irLocker = new InfraredHomingSystem();
 
-    antiAirMissile = new Missile(rigidBody, irLocker, new SolidFuelEngine(15000.0, 60.0));
+    antiAirMissile = new AntiAirMissile(rigidBody, irLocker, new SolidFuelEngine(15000.0, 60.0));
     MissileWings.AddAim120Wings(antiAirMissile, naca2412);
     rigidBody.maxAngularVelocity = 20f;
 
@@ -58,28 +58,31 @@ void FixedUpdate()
 
 private Rigidbody CreateMissileRigidbody(Target target)
 {
-    if(target == null){
-        Debug.Log("LOCK FAILED!");
+    if (target == null)
+    {
+        Debug.LogError("LOCK FAILED!");
+        return null;
     }
+
     Vector3 direction =
         (target.RigidBody.worldCenterOfMass - transform.position).normalized;
 
-    // Create a new Rigidbody
     GameObject missile = new GameObject("Missile");
 
-    // Position and orient toward target
     missile.transform.position = transform.position;
     missile.transform.rotation = Quaternion.LookRotation(direction);
 
-    // Add Rigidbody
+    // Log facing direction
+    Debug.Log($"Missile facing direction: {missile.transform.forward}");
+    Debug.Log($"Target direction: {direction}");
+    Debug.Log($"Missile rotation: {missile.transform.rotation.eulerAngles}");
+
     Rigidbody rb = missile.AddComponent<Rigidbody>();
 
     rb.useGravity = true;
     rb.isKinematic = false;
 
-    // Initial velocity toward target
-    float initialSpeed = 80f;
-
+    float initialSpeed = 350f;
     rb.linearVelocity = direction * initialSpeed;
 
     return rb;
