@@ -43,25 +43,135 @@ public class AntiAirMissile : Missile
         // For example: m_warhead.Detonate();
     }
 
-        protected override void UpdateGuidance(
-            Vector3 rotationErrorLocal,
-            float dt)
+    protected override void UpdateGuidance(
+        Vector3 rotationErrorLocal,
+        float dt)
+    {
+        internalInput.yaw = yawPid.Calculate(
+            0f,
+            rotationErrorLocal.y,
+            dt
+        );
+
+        internalInput.pitch = pitchPid.Calculate(
+            0f,
+            rotationErrorLocal.z,
+            dt
+        );
+
+        internalInput.roll = CalculateRollInput(dt);
+    }
+
+
+    // Original method signature preserved.
+    public virtual void computeForces()
+    {
+        if (m_rigidBody == null || m_engine == null)
+            return;
+
+        float dt = Time.fixedDeltaTime;
+
+        if (dt <= 0f)
+            return;
+
+        Quaternion rot = m_rigidBody.rotation;
+        Quaternion inverseOrientation = Quaternion.Inverse(rot);
+
+        Vector3 localVel =
+            inverseOrientation * m_rigidBody.linearVelocity;
+
+        float aoaDeg = localVel.x > 0.1f
+            ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
+            : 0f;
+
+        // 1. PROPULSION
+        float propulsionForce = ApplyPropulsion();
+        Vector3 forward = rot * Vector3.right;
+        Vector3 force = forward * propulsionForce;
+
+        // 2. DESIRED DIRECTION
+        Vector3 desiredDir = GetDesiredDirection();
+
+        if (desiredDir.sqrMagnitude < 0.00001f)
         {
-            internalInput.yaw = yawPid.Calculate(
-                0f,
-                rotationErrorLocal.y,
-                dt
-            );
-
-            internalInput.pitch = pitchPid.Calculate(
-                0f,
-                rotationErrorLocal.z,
-                dt
-            );
-
-            internalInput.roll = 0f;
+            desiredDir = forward.normalized;
+        }
+        else
+        {
+            desiredDir.Normalize();
         }
 
+        // 3. CURRENT FLIGHT DIRECTION
+        Vector3 velocity = m_rigidBody.linearVelocity;
+        Vector3 currentDir;
 
+        const float minimumSpeed = 1f;
+        if (velocity.sqrMagnitude > minimumSpeed * minimumSpeed)
+        {
+            currentDir = velocity.normalized;
+        }
+        else
+        {
+            currentDir = forward.normalized;
+        }
 
+        // 4. ANGULAR ERROR
+        float dot = Mathf.Clamp(
+            Vector3.Dot(currentDir, desiredDir),
+            -1f,
+            1f
+        );
+
+        Vector3 cross = Vector3.Cross(currentDir, desiredDir);
+
+        float sinAngle = cross.magnitude;
+        float angle = Mathf.Atan2(sinAngle, dot);
+        Vector3 rotationErrorWorld = Vector3.zero;
+
+        if (sinAngle > 0.00001f)
+        {
+            rotationErrorWorld = cross * (angle / sinAngle);
+        }
+        else if (dot < 0f)
+        {
+            Vector3 fallbackAxis = Vector3.ProjectOnPlane(
+                rot * Vector3.up,
+                currentDir
+            );
+
+            if (fallbackAxis.sqrMagnitude < 0.00001f)
+            {
+                fallbackAxis = Vector3.ProjectOnPlane(
+                    rot * Vector3.forward,
+                    currentDir
+                );
+            }
+
+            rotationErrorWorld =
+                fallbackAxis.normalized * Mathf.PI;
+        }
+
+        // 5. GUIDANCE
+        Vector3 rotationErrorLocal =
+            inverseOrientation * rotationErrorWorld;
+
+        UpdateGuidance(rotationErrorLocal, dt);
+        Debug.Log($"Pitch = {internalInput.pitch} Yaw = {internalInput.yaw} Roll ={internalInput.roll}");
+
+        // 6. CONTROL SURFACES
+        ApplyControlSurfaces(
+            inverseOrientation
+        );
+
+        // 7. RATE DAMPING
+        ApplyRateDamping(rot, inverseOrientation);
+
+        // 8. DEBUG
+        DrawDebug(
+            force,
+            desiredDir,
+            currentDir,
+            forward
+        );
+    }
 }

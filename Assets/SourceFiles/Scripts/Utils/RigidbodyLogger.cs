@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -9,7 +10,8 @@ using UnityEngine;
 /// from FixedUpdate. Nothing is accumulated in RAM: each sample is formatted into one reused
 /// StringBuilder and written straight to a buffered StreamWriter.
 ///
-/// Optionally logs collision enter/exit events to a second file and rotates files by size.
+/// Files are named after the GameObject and overwritten each time logging starts.
+/// Optionally logs collision enter/exit events to a second file and splits files by size.
 ///
 /// Units: SI (meters, seconds, kg, radians). Angles named *_euler are degrees.
 /// Files go to Application.persistentDataPath/RigidbodyLogs unless you override the directory.
@@ -26,7 +28,6 @@ public class RigidbodyLogger : MonoBehaviour
     public LogFormat format = LogFormat.Csv;
     [Tooltip("Leave empty to use Application.persistentDataPath/RigidbodyLogs")]
     public string directoryOverride = "";
-    public string filePrefix = "rb";
     [Min(1)] public int sampleEveryNFixedUpdates = 1;
     [Min(0.1f)] public float flushIntervalSeconds = 1f;
     [Tooltip("Start a new file part after this many MB. 0 = never rotate.")]
@@ -38,8 +39,9 @@ public class RigidbodyLogger : MonoBehaviour
     public bool IsLogging => sampleWriter != null;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    static int instanceCounter;     // makes file names unique when many loggers start at the same moment
-    int instanceId;
+
+    // Names in use right now, so two objects called "Cube" don't write to the same file.
+    static readonly HashSet<string> namesInUse = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     Rigidbody rb;
     readonly StringBuilder sb = new StringBuilder(2048);
@@ -48,7 +50,7 @@ public class RigidbodyLogger : MonoBehaviour
 
     // file state
     StreamWriter sampleWriter, eventWriter;
-    string logDirectory, sessionStamp;
+    string logDirectory, baseName;
     int part;
     long bytesInSampleFile;
     float lastFlush;
@@ -144,8 +146,9 @@ public class RigidbodyLogger : MonoBehaviour
                 ? Path.Combine(Application.persistentDataPath, "RigidbodyLogs")
                 : directoryOverride;
             Directory.CreateDirectory(logDirectory);
-            instanceId = ++instanceCounter;
-            sessionStamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", Inv) + "_" + instanceId.ToString("000", Inv);
+            ClaimName();
+            DeleteOldFiles();
+            CurrentEventFilePath = null;
             part = 0;
             stepCounter = 0;
             OpenSampleFile();
@@ -163,16 +166,41 @@ public class RigidbodyLogger : MonoBehaviour
     {
         CloseWriter(ref sampleWriter);
         CloseWriter(ref eventWriter);
+        if (baseName != null)
+        {
+            namesInUse.Remove(Path.Combine(logDirectory, baseName));
+            baseName = null;
+        }
     }
 
     // ---------------------------------------------------------------- file handling
 
     string Ext => format == LogFormat.Csv ? "csv" : "jsonl";
 
+    void ClaimName()
+    {
+        string objectName = SanitizeName(gameObject.name);
+        string candidate = objectName;
+        for (int i = 2; !namesInUse.Add(Path.Combine(logDirectory, candidate)); i++)
+            candidate = $"{objectName}_{i}";
+        baseName = candidate;
+    }
+
+    string SamplePath(int p) =>
+        Path.Combine(logDirectory, p == 0 ? $"{baseName}.{Ext}" : $"{baseName}_part{p:000}.{Ext}");
+
+    string EventPath => Path.Combine(logDirectory, $"{baseName}_collisions.{Ext}");
+
+    // Removes leftovers that this run might not overwrite.
+    void DeleteOldFiles()
+    {
+        File.Delete(EventPath);   // no error if it doesn't exist
+        for (int p = 1; File.Exists(SamplePath(p)); p++) File.Delete(SamplePath(p));
+    }
+
     void OpenSampleFile()
     {
-        string name = $"{filePrefix}_{SanitizeName(gameObject.name)}_{sessionStamp}_part{part:000}.{Ext}";
-        CurrentSampleFilePath = Path.Combine(logDirectory, name);
+        CurrentSampleFilePath = SamplePath(part);
         sampleWriter = CreateWriter(CurrentSampleFilePath);
         bytesInSampleFile = 0;
 
@@ -188,8 +216,7 @@ public class RigidbodyLogger : MonoBehaviour
 
     void OpenEventFile()
     {
-        string name = $"{filePrefix}_{SanitizeName(gameObject.name)}_{sessionStamp}_collisions.{Ext}";
-        CurrentEventFilePath = Path.Combine(logDirectory, name);
+        CurrentEventFilePath = EventPath;
         eventWriter = CreateWriter(CurrentEventFilePath);
 
         if (format == LogFormat.Csv)
@@ -203,6 +230,7 @@ public class RigidbodyLogger : MonoBehaviour
 
     static StreamWriter CreateWriter(string path)
     {
+        // FileMode.Create overwrites an existing file.
         var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read, 64 * 1024);
         return new StreamWriter(fs, new UTF8Encoding(false), 64 * 1024);
     }

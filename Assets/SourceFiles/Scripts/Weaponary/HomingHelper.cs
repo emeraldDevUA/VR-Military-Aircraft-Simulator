@@ -21,7 +21,7 @@ void Awake(){
 
     irLocker = new InfraredHomingSystem();
 
-    antiAirMissile = new Missile(rigidBody, irLocker, new SolidFuelEngine(38000.0, 60.0));
+    antiAirMissile = new Missile(rigidBody, irLocker, new SolidFuelEngine(15000.0, 60.0));
     MissileWings.AddAim120Wings(antiAirMissile, naca2412);
     rigidBody.maxAngularVelocity = 20f;
 
@@ -58,6 +58,9 @@ void FixedUpdate()
 
 private Rigidbody CreateMissileRigidbody(Target target)
 {
+    if(target == null){
+        Debug.Log("LOCK FAILED!");
+    }
     Vector3 direction =
         (target.RigidBody.worldCenterOfMass - transform.position).normalized;
 
@@ -75,7 +78,7 @@ private Rigidbody CreateMissileRigidbody(Target target)
     rb.isKinematic = false;
 
     // Initial velocity toward target
-    float initialSpeed = 150f;
+    float initialSpeed = 80f;
 
     rb.linearVelocity = direction * initialSpeed;
 

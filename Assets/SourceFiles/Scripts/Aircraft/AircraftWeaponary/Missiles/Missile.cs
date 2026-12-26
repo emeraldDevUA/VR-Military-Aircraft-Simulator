@@ -239,6 +239,7 @@ public class Missile
         );
 
         internalInput.roll = CalculateRollInput(dt);
+
     }
 
 
@@ -437,17 +438,17 @@ public class Missile
             case MissileControlSurface.TailFinBottom:
             case MissileControlSurface.CanardBottom:
                 return Mathf.Clamp(
-                    -input.yaw + input.roll, -1f, 1f);
+                    input.yaw - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinLeft:
             case MissileControlSurface.CanardLeft:
                 return Mathf.Clamp(
-                    input.pitch + input.roll, -1f, 1f);
+                    input.pitch - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinRight:
             case MissileControlSurface.CanardRight:
                 return Mathf.Clamp(
-                    -input.pitch + input.roll, -1f, 1f);
+                    input.pitch + input.roll, -1f, 1f);
 
             default:
                 return 0f;
