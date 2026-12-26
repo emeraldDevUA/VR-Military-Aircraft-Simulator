@@ -90,6 +90,10 @@ public class Airplane
 
     public bool AirbrakeEnabled { get; private set; }
 
+    // Effective drag area (Cd × deployed airbrake area), in m².
+    // Tune this for the aircraft's airbrake size and drag characteristics.
+    public float AirbrakeDragArea { get; set; } = 1.5f;
+
     // Constructor
     public Airplane(LiquidFuelEngine engine, Gun gun, Rigidbody rigidbody)
     {
@@ -306,12 +310,35 @@ public class Airplane
         float propulsionForce = (float)engine.ComputePropulsionForce();
         rigidbody.AddForce(rot * Vector3.right * propulsionForce);
 
-        wings[WingRole.LeftWing].ControlInput = aileron;
-        wings[WingRole.RightWing].ControlInput = -aileron;
+        // Flaps are symmetric across both main wings; aileron remains differential.
+        // Wing.ControlInput is normalized and the Wing model turns positive input
+        // into additional lift (and the corresponding induced drag).
+        float flapInput = Flaps switch
+        {
+            FlapState.Takeoff => 0.35f,
+            FlapState.Landing => 0.7f,
+            _ => 0f
+        };
+
+        wings[WingRole.LeftWing].ControlInput = aileron + flapInput;
+        wings[WingRole.RightWing].ControlInput = -aileron + flapInput;
         wings[WingRole.ElevatorWing].ControlInput = elevator;
         wings[WingRole.RudderWing].ControlInput = input.rudder;
 
         AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
+
+        if (AirbrakeEnabled && AirbrakeDragArea > 0f)
+        {
+            Vector3 airVelocity = rigidbody.linearVelocity;
+            float speedSquared = airVelocity.sqrMagnitude;
+            if (speedSquared > 0.0001f)
+            {
+                // Fd = 1/2 ρ v² (Cd A), opposite the aircraft's motion.
+                Vector3 airbrakeDrag = -0.5f * airDensity * AirbrakeDragArea
+                    * speedSquared * airVelocity.normalized;
+                rigidbody.AddForce(airbrakeDrag);
+            }
+        }
 
         foreach (Wing wing in wings.Values)
         {
