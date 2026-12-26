@@ -21,8 +21,8 @@ void Awake(){
 
     irLocker = new InfraredHomingSystem();
 
-    antiAirMissile = new Missile(rigidBody, irLocker, new SolidFuelEngine(38000.0, 25.0));
-     MissileWings.AddAim120Wings(antiAirMissile, naca2412);
+    antiAirMissile = new Missile(rigidBody, irLocker, new SolidFuelEngine(38000.0, 60.0));
+    MissileWings.AddAim120Wings(antiAirMissile, naca2412);
     rigidBody.maxAngularVelocity = 20f;
 
 }
@@ -71,7 +71,7 @@ private Rigidbody CreateMissileRigidbody(Target target)
     // Add Rigidbody
     Rigidbody rb = missile.AddComponent<Rigidbody>();
 
-    rb.useGravity = false;
+    rb.useGravity = true;
     rb.isKinematic = false;
 
     // Initial velocity toward target
