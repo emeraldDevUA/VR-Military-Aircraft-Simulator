@@ -43,18 +43,18 @@ public class Missile
         new PIDController(0.06f, 0.05f, 0.005f);
 
     protected PIDController yawPid =
-        new PIDController(0.095f, 0.05f, 0f);
+        new PIDController(0.095f, 0.05f, 0.01f);
 
     protected PIDController pitchPid =
-        new PIDController(0.095f, 0.05f, 0f);
+        new PIDController(0.095f, 0.05f, 0.01f);
 
     protected PIDController rollPid =
-            new PIDController(0.095f, 0.05f, 0f);
+            new PIDController(0.095f, 0.02f, 0.04f);
 
     protected MissileInput internalInput = new MissileInput();
 
     protected float eps = 3f;
-    protected float targetRoll = 45f;
+    protected float targetRoll = 0f;
 
     public Missile(
         Rigidbody rigidBody,
@@ -76,6 +76,7 @@ public class Missile
         aoaLowerLimiter.Reset();
         yawPid.Reset();
         pitchPid.Reset();
+        rollPid.Reset();
     }
 
     // Original method signature preserved.
@@ -122,9 +123,7 @@ public class Missile
         // 1. PROPULSION
 
         float propulsionForce = ApplyPropulsion();
-
         Vector3 forward = rot * Vector3.right;
-
         Vector3 force = forward * propulsionForce;
 
         // 2. DESIRED DIRECTION
@@ -141,13 +140,10 @@ public class Missile
         }
 
         // 3. CURRENT FLIGHT DIRECTION
-
         Vector3 velocity = m_rigidBody.linearVelocity;
-
-        const float minimumSpeed = 1f;
-
         Vector3 currentDir;
 
+        const float minimumSpeed = 1f;
         if (velocity.sqrMagnitude > minimumSpeed * minimumSpeed)
         {
             currentDir = velocity.normalized;
@@ -158,7 +154,6 @@ public class Missile
         }
 
         // 4. ANGULAR ERROR
-
         float dot = Mathf.Clamp(
             Vector3.Dot(currentDir, desiredDir),
             -1f,
@@ -168,9 +163,7 @@ public class Missile
         Vector3 cross = Vector3.Cross(currentDir, desiredDir);
 
         float sinAngle = cross.magnitude;
-
         float angle = Mathf.Atan2(sinAngle, dot);
-
         Vector3 rotationErrorWorld = Vector3.zero;
 
         if (sinAngle > 0.00001f)
@@ -197,24 +190,20 @@ public class Missile
         }
 
         // 5. GUIDANCE
-
         Vector3 rotationErrorLocal =
             inverseOrientation * rotationErrorWorld;
 
         UpdateGuidance(rotationErrorLocal, dt);
 
         // 6. CONTROL SURFACES
-
         ApplyControlSurfaces(
             inverseOrientation
         );
 
         // 7. RATE DAMPING
-
         ApplyRateDamping(rot, inverseOrientation);
 
         // 8. DEBUG
-
         DrawDebug(
             force,
             desiredDir,
@@ -255,7 +244,43 @@ public class Missile
             dt
         );
 
-        internalInput.roll = 0.0f;
+        internalInput.roll = CalculateRollInput(dt);
+    }
+
+
+    protected virtual float GetCurrentRoll()
+    {
+        Vector3 forward = m_rigidBody.rotation * Vector3.right;
+
+        Vector3 referenceUp = Vector3.up;
+
+        Vector3 referenceRight =
+            Vector3.Cross(referenceUp, forward).normalized;
+
+        Vector3 currentUp =
+            Vector3.ProjectOnPlane(
+                m_rigidBody.rotation * Vector3.up,
+                forward
+            ).normalized;
+
+        float roll = Vector3.SignedAngle(
+            referenceUp,
+            currentUp,
+            forward
+        );
+
+        return roll;
+    }
+
+    protected virtual float CalculateRollInput(float dt)
+    {
+        float currentRoll = GetCurrentRoll();
+        float rollError = Mathf.DeltaAngle(currentRoll, targetRoll);
+
+        float output = rollPid.Calculate(0f, rollError, dt);
+
+
+        return Mathf.Clamp(output, 1f, -1f);
     }
 
     protected virtual float ApplyPropulsion()
