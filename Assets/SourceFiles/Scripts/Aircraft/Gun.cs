@@ -130,6 +130,17 @@ public class Gun
         }
     }
 
+    // Keeps bullets in flight in place when FloatingOrigin moves the world
+    public void MoveWorld(Vector3 by)
+    {
+        for (int i = 0; i < m_bullets.Count; i++)
+        {
+            Bullet b = m_bullets[i];
+            b.position -= by;
+            m_bullets[i] = b;
+        }
+    }
+
     // O(1) removal; order doesn't matter for bullets
     void RemoveAtSwap(int i)
     {

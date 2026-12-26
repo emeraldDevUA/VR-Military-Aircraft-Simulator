@@ -17,8 +17,8 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
     public NavigationDataSnapshot CurrentNavigationSnapshot => rb == null || !sampled
         ? new NavigationDataSnapshot(0f, 0f, waypoints)
         : new NavigationDataSnapshot(
-            (rb.position.z - origin.z) * MetersToNm,
-            (rb.position.x - origin.x) * MetersToNm,
+            (FloatingOrigin.InScene(rb.position).z - origin.z) * MetersToNm,
+            (FloatingOrigin.InScene(rb.position).x - origin.x) * MetersToNm,
             waypoints);
 
     private Vector3 origin;
@@ -49,7 +49,7 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
         Vector3 velocity = rb.linearVelocity;
         if (!sampled)
         {
-            origin = rb.position;
+            origin = FloatingOrigin.InScene(rb.position);
             lastVelocity = velocity;
             sampled = true;
         }
@@ -57,7 +57,7 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
         lastVelocity = velocity;
         float rawG = (Quaternion.Inverse(rb.rotation) * (accel - Physics.gravity)).y / 9.81f;
         gLoad = Mathf.Lerp(gLoad, rawG, 0.1f);
-        CurrentSnapshot = Snapshot(rb.rotation, velocity, rb.position.y + altitudeOffsetM, gLoad, Throttle01);
+        CurrentSnapshot = Snapshot(rb.rotation, velocity, FloatingOrigin.Height(rb.position.y) + altitudeOffsetM, gLoad, Throttle01);
     }
 
     private float Throttle01 => router != null ? router.Output.throttle

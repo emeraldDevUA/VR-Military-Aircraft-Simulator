@@ -233,7 +233,7 @@ public void ComputeForces(FlightInput input)
     wings[WingRole.ElevatorWing].ControlInput =  elevator;
     wings[WingRole.RudderWing].ControlInput   =  input.rudder;
 
-    AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
+    AtmosphereUtils.sampleAtmosphereCached(FloatingOrigin.Height(rigidbody.position.y), out _, out float airDensity);
     Quaternion inverseOrientation = Quaternion.Inverse(rot);
 
     foreach (Wing wing in wings.Values)
@@ -336,7 +336,7 @@ public void ComputeForces(FlightInput input)
 
     public State GetState()
     {
-        float alt = rigidbody.position.y;
+        float alt = FloatingOrigin.Height(rigidbody.position.y);
         AtmosphereUtils.sampleAtmosphereCached(alt, out float a, out float rho);
 
         // Orientation. Local +X forward, +Y up, +Z left (same as your HUD)

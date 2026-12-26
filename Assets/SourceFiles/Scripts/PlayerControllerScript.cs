@@ -88,10 +88,14 @@ public class PlayerControllerScript : MonoBehaviour
 
         gun.HitMask = ~LayerMask.GetMask("Player");   // don't shoot yourself
         gun.OnHit += (bullet, hit) => { /* damage, impact FX */ };
+        FloatingOrigin.Moved += gun.MoveWorld;
+        if (!TryGetComponent(out FloatingOrigin _)) gameObject.AddComponent<FloatingOrigin>();
         if (bulletVisualizer == null) bulletVisualizer = GetComponent<BulletVisualizer>();
         if (bulletVisualizer != null) bulletVisualizer.Bind(gun);
 
     }
+
+    void OnDestroy() => FloatingOrigin.Moved -= gun.MoveWorld;
 
     void Start()
     {
@@ -309,7 +313,7 @@ void OnGUI()
 
     string text =
         $"Speed:      {hudSpeed,7:F1} m/s  ({hudSpeed * 3.6f:F0} km/h)\n" +
-        $"Altitude:   {rb.position.y,7:F1} m\n" +
+        $"Altitude:   {FloatingOrigin.Height(rb.position.y),7:F1} m\n" +
         $"Vel world:  {Fmt(hudWorldVel)}\n" +
         $"Vel local:  {Fmt(hudLocalVel)}\n" +
         $"AngVel local (deg/s)\n" +
