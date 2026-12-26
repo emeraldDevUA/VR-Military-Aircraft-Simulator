@@ -14,6 +14,7 @@ private ActiveHomingSystem radarLocker;
 
 [SerializeField]private Rigidbody rigidBody;
 private Missile antiAirMissile;
+private bool missileLaunched;
 
 
 void Awake(){
@@ -38,11 +39,18 @@ private void Update()
 
         if (Input.GetMouseButtonDown(0) && !irLocker.ValidateLock())
         {
+            Vector3 direction = GetTargetDirection(target);
+            if (direction.sqrMagnitude < 0.00001f)
+                continue;
+
             antiAirMissile.TryLock(target);
+            antiAirMissile.Attack();
 
-            Rigidbody missileRb = CreateMissileRigidbody(target);
-
-            antiAirMissile.Release(missileRb);
+            Rigidbody platformRb = rigidBody.transform.parent != null
+                ? rigidBody.transform.parent.GetComponentInParent<Rigidbody>()
+                : null;
+            antiAirMissile.Release(platformRb, direction, 350f);
+            missileLaunched = true;
 
             Debug.Log("Missile has been fired!");
 
@@ -53,39 +61,19 @@ private void Update()
 
 void FixedUpdate()
 {
-    antiAirMissile.computeForces();
+    if (missileLaunched)
+        antiAirMissile.computeForces();
 }
 
-private Rigidbody CreateMissileRigidbody(Target target)
+private Vector3 GetTargetDirection(Target target)
 {
     if (target == null)
     {
         Debug.LogError("LOCK FAILED!");
-        return null;
+        return Vector3.zero;
     }
 
-    Vector3 direction =
-        (target.RigidBody.worldCenterOfMass - transform.position).normalized;
-
-    GameObject missile = new GameObject("Missile");
-
-    missile.transform.position = transform.position;
-    missile.transform.rotation = Quaternion.LookRotation(direction);
-
-    // Log facing direction
-    Debug.Log($"Missile facing direction: {missile.transform.forward}");
-    Debug.Log($"Target direction: {direction}");
-    Debug.Log($"Missile rotation: {missile.transform.rotation.eulerAngles}");
-
-    Rigidbody rb = missile.AddComponent<Rigidbody>();
-
-    rb.useGravity = true;
-    rb.isKinematic = false;
-
-    float initialSpeed = 350f;
-    rb.linearVelocity = direction * initialSpeed;
-
-    return rb;
+    return (target.RigidBody.worldCenterOfMass - rigidBody.position).normalized;
 }
 
 }

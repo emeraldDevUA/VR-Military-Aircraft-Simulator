@@ -52,24 +52,4 @@ public class CruiseMissile : Missile
         // For example: m_warhead.Detonate();
     }
 
-        protected override float GetDeflection(
-            MissileInput input,
-            MissileControlSurface surface)
-        {
-            switch (surface)
-            {
-               case MissileControlSurface.TailFinTop:
-               case MissileControlSurface.TailFinBottom:
-               return Mathf.Clamp(input.pitch + input.yaw, -1f, 1f);
-
-               case MissileControlSurface.TailFinRight:
-               return Mathf.Clamp(input.pitch - input.roll, -1f, 1f);
-               case MissileControlSurface.TailFinLeft:
-               return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
-
-                default:
-                    return 0f;
-            }
-        }
-
 }

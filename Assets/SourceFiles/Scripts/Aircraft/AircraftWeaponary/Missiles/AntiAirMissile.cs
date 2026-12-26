@@ -3,6 +3,17 @@ using UnityEngine;
 
 public class AntiAirMissile : Missile
 {
+    private enum GuidanceAxis
+    {
+        None,
+        Yaw,
+        Pitch,
+        Roll
+    }
+
+    private GuidanceAxis activeGuidanceAxis;
+    private float rollCommand;
+
     public AntiAirMissile(
         Rigidbody rigidBody,
         HomingSystem homingSystem,
@@ -33,6 +44,8 @@ public class AntiAirMissile : Missile
     protected override void OnAttack()
     {
         ResetControllers();
+        activeGuidanceAxis = GuidanceAxis.None;
+        rollCommand = 0f;
 
         // Anti-air-specific launch initialization can go here.
     }
@@ -47,19 +60,107 @@ public class AntiAirMissile : Missile
         Vector3 rotationErrorLocal,
         float dt)
     {
-        internalInput.yaw = yawPid.Calculate(
-            0f,
-            rotationErrorLocal.y,
-            dt
+        const float axisDeadbandDegrees = 1f;
+        const float rollPriorityDegrees = 5f;
+        const float rollSettleRateDegrees = 10f;
+        const float switchHysteresisDegrees = 2f;
+
+        float yawErrorDegrees = Mathf.Abs(rotationErrorLocal.y) * Mathf.Rad2Deg;
+        float pitchErrorDegrees = Mathf.Abs(rotationErrorLocal.z) * Mathf.Rad2Deg;
+        float rollErrorDegrees = Mathf.Abs(
+            Mathf.DeltaAngle(GetCurrentRoll(), targetRoll));
+        float localRollRateDegrees =
+            (Quaternion.Inverse(m_rigidBody.rotation) * m_rigidBody.angularVelocity).x
+            * Mathf.Rad2Deg;
+
+        // Correct substantial bank first. Otherwise, settle the current pitch or
+        // yaw axis before switching to whichever remaining error is larger.
+        if (rollErrorDegrees > rollPriorityDegrees)
+        {
+            activeGuidanceAxis = GuidanceAxis.Roll;
+        }
+        else if (activeGuidanceAxis == GuidanceAxis.Roll &&
+                 rollErrorDegrees <= axisDeadbandDegrees &&
+                 Mathf.Abs(localRollRateDegrees) <= rollSettleRateDegrees)
+        {
+            activeGuidanceAxis = GuidanceAxis.None;
+        }
+
+        if (activeGuidanceAxis == GuidanceAxis.Yaw &&
+            (yawErrorDegrees <= axisDeadbandDegrees ||
+             pitchErrorDegrees > yawErrorDegrees + switchHysteresisDegrees))
+        {
+            activeGuidanceAxis = GuidanceAxis.None;
+        }
+        else if (activeGuidanceAxis == GuidanceAxis.Pitch &&
+                 (pitchErrorDegrees <= axisDeadbandDegrees ||
+                  yawErrorDegrees > pitchErrorDegrees + switchHysteresisDegrees))
+        {
+            activeGuidanceAxis = GuidanceAxis.None;
+        }
+
+        if (activeGuidanceAxis == GuidanceAxis.None)
+        {
+            if (Mathf.Max(yawErrorDegrees, pitchErrorDegrees) > axisDeadbandDegrees)
+            {
+                activeGuidanceAxis = yawErrorDegrees >= pitchErrorDegrees
+                    ? GuidanceAxis.Yaw
+                    : GuidanceAxis.Pitch;
+            }
+        }
+
+        internalInput.yaw = 0f;
+        internalInput.pitch = 0f;
+        internalInput.roll = 0f;
+
+        switch (activeGuidanceAxis)
+        {
+            case GuidanceAxis.Yaw:
+                pitchPid.Reset();
+                rollPid.Reset();
+                internalInput.yaw = yawPid.Calculate(0f, rotationErrorLocal.y, dt);
+                break;
+
+            case GuidanceAxis.Pitch:
+                yawPid.Reset();
+                rollPid.Reset();
+                internalInput.pitch = pitchPid.Calculate(0f, rotationErrorLocal.z, dt);
+                break;
+
+            case GuidanceAxis.Roll:
+                yawPid.Reset();
+                pitchPid.Reset();
+                internalInput.roll = CalculateRollInput(dt);
+                break;
+
+            default:
+                yawPid.Reset();
+                pitchPid.Reset();
+                rollPid.Reset();
+                break;
+        }
+    }
+
+    protected override float CalculateRollInput(float dt)
+    {
+        if (m_rigidBody == null || dt <= 0f)
+            return 0f;
+
+        float rollError = Mathf.DeltaAngle(GetCurrentRoll(), targetRoll);
+        float localRollRate =
+            (Quaternion.Inverse(m_rigidBody.rotation) * m_rigidBody.angularVelocity).x
+            * Mathf.Rad2Deg;
+
+        // Use a bounded angle/rate controller here. The base roll PID differentiates
+        // a degree-valued angle error, which can saturate and reverse every physics step.
+        float requestedCommand = Mathf.Clamp(
+            rollError * 0.012f - localRollRate * 0.002f,
+            -0.45f,
+            0.45f
         );
 
-        internalInput.pitch = pitchPid.Calculate(
-            0f,
-            rotationErrorLocal.z,
-            dt
-        );
-
-        internalInput.roll = CalculateRollInput(dt);
+        rollCommand = Mathf.MoveTowards(rollCommand, requestedCommand, 2f * dt);
+        return rollCommand;
     }
 
 

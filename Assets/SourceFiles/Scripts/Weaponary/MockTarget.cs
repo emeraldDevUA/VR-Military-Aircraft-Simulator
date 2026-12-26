@@ -91,7 +91,7 @@ public static class FP5FlamingoSurfaces
             FinSpan,
             FinFlapRatio,
             Vector3.up,
-            new Vector3(-FinX, 0f, finOffset),
+            new Vector3(FinX, 0f, finOffset),
             finAirfoil
         );
 
@@ -106,7 +106,7 @@ public static class FP5FlamingoSurfaces
             FinSpan,
             FinFlapRatio,
             Vector3.up,
-            new Vector3(-FinX, 0f, -finOffset),
+            new Vector3(FinX, 0f, -finOffset),
             finAirfoil
         );
 
@@ -121,7 +121,7 @@ public static class FP5FlamingoSurfaces
             FinSpan,
             FinFlapRatio,
             Vector3.forward,
-            new Vector3(-FinX, finOffset, 0f),
+            new Vector3(FinX, finOffset, 0f),
             finAirfoil
         );
 
@@ -136,7 +136,7 @@ public static class FP5FlamingoSurfaces
             FinSpan,
             FinFlapRatio,
             Vector3.forward,
-            new Vector3(-FinX, -finOffset, 0f),
+            new Vector3(FinX, -finOffset, 0f),
             finAirfoil
         );
 

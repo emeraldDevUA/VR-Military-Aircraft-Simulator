@@ -275,7 +275,7 @@ public class Missile
         float output = rollPid.Calculate(0f, rollError, dt);
 
 
-        return Mathf.Clamp(output, 1f, -1f);
+        return Mathf.Clamp(output, -1f, 1f);
     }
 
     protected virtual float ApplyPropulsion()
@@ -431,18 +431,26 @@ public class Missile
         switch (surface)
         {
             case MissileControlSurface.TailFinTop:
-            case MissileControlSurface.CanardTop:
                 return Mathf.Clamp(input.yaw + input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinBottom:
-            case MissileControlSurface.CanardBottom:
                 return Mathf.Clamp(input.yaw - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinLeft:
+                return Mathf.Clamp(-input.pitch + input.roll, -1f, 1f);
+
+            case MissileControlSurface.TailFinRight:
+                return Mathf.Clamp(-input.pitch - input.roll, -1f, 1f);
+
+            case MissileControlSurface.CanardTop:
+                return Mathf.Clamp(-input.yaw + input.roll, -1f, 1f);
+
+            case MissileControlSurface.CanardBottom:
+                return Mathf.Clamp(-input.yaw - input.roll, -1f, 1f);
+
             case MissileControlSurface.CanardLeft:
                 return Mathf.Clamp(input.pitch - input.roll, -1f, 1f);
 
-            case MissileControlSurface.TailFinRight:
             case MissileControlSurface.CanardRight:
                 return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
 
@@ -478,6 +486,32 @@ public class Missile
             {
                 Physics.IgnoreCollision(c, planeCol);
             }
+        }
+    }
+
+    /// <summary>Launch this missile with its local +X axis aligned to the launch direction.</summary>
+    public virtual void Release(Rigidbody planeRb, Vector3 launchDirection, float launchSpeed)
+    {
+        if (m_rigidBody == null || launchDirection.sqrMagnitude < 0.00001f)
+            return;
+
+        Vector3 direction = launchDirection.normalized;
+        m_rigidBody.transform.SetParent(null, true);
+        m_rigidBody.rotation = Quaternion.FromToRotation(Vector3.right, direction);
+        m_rigidBody.isKinematic = false;
+        m_rigidBody.useGravity = true;
+        m_rigidBody.linearVelocity = (planeRb != null ? planeRb.linearVelocity : Vector3.zero)
+            + direction * Mathf.Max(0f, launchSpeed);
+        m_rigidBody.angularVelocity = planeRb != null ? planeRb.angularVelocity : Vector3.zero;
+
+        if (planeRb == null)
+            return;
+
+        foreach (Collider missileCollider in m_rigidBody.GetComponentsInChildren<Collider>())
+        {
+            missileCollider.enabled = true;
+            foreach (Collider planeCollider in planeRb.GetComponentsInChildren<Collider>())
+                Physics.IgnoreCollision(missileCollider, planeCollider);
         }
     }
 }
