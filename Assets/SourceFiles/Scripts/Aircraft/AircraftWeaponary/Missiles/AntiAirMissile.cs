@@ -13,6 +13,9 @@ public class AntiAirMissile : Missile
 
     private GuidanceAxis activeGuidanceAxis;
     private float rollCommand;
+    private const float PnLookAheadTime = 0.5f;
+
+    public PNStatus LastPNStatus { get; private set; } = PNStatus.NotClosing;
 
     public AntiAirMissile(
         Rigidbody rigidBody,
@@ -20,6 +23,7 @@ public class AntiAirMissile : Missile
         Engine engine)
         : base(rigidBody, homingSystem, engine)
     {
+        guidanceBlock.m_proportionalNavigation = new ProportionalNavigation();
     }
 
     protected override Vector3 GetDesiredDirection()
@@ -30,14 +34,35 @@ public class AntiAirMissile : Missile
         if (!guidanceBlock.m_homingSystem.ValidateLock())
             return Vector3.zero;
 
-        // Update the homing system's current position.
+        Target target = guidanceBlock.m_homingSystem.LockedTarget;
+        if (target == null || target.RigidBody == null ||
+            guidanceBlock.m_proportionalNavigation == null)
+            return Vector3.zero;
+
         guidanceBlock.m_homingSystem.Position = m_rigidBody.position;
+        Vector3 toTarget = target.RigidBody.worldCenterOfMass - m_rigidBody.position;
+        PNCommand command = guidanceBlock.m_proportionalNavigation.Compute(
+            m_rigidBody.position,
+            m_rigidBody.linearVelocity,
+            target.RigidBody.worldCenterOfMass,
+            target.RigidBody.linearVelocity
+        );
+        LastPNStatus = command.Status;
 
-        Vector3 direction =
-            guidanceBlock.m_homingSystem.GetUpdatedDirection();
+        if (command.Status == PNStatus.Guiding)
+        {
+            // PN gives lateral acceleration. Aim along the velocity predicted
+            // after a short look-ahead so the attitude controller can realize it.
+            Vector3 predictedVelocity =
+                m_rigidBody.linearVelocity + command.Acceleration * PnLookAheadTime;
+            if (predictedVelocity.sqrMagnitude > 0.00001f)
+                return predictedVelocity.normalized;
+        }
 
-        return direction.sqrMagnitude > 0.00001f
-            ? direction.normalized
+        // PN has no acceleration command when not closing. Point at the target
+        // until a closing course is established, then PN takes over.
+        return toTarget.sqrMagnitude > 0.00001f
+            ? toTarget.normalized
             : Vector3.zero;
     }
 
