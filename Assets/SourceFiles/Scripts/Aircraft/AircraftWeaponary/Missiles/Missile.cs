@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,11 +22,16 @@ public enum MissileControlSurface
     RolleronRight
 }
 
+public struct GuidanceBlock{
+     public HomingSystem m_homingSystem;
+     public ProportionalNavigation m_proportionalNavigation;
+}
+
 public class Missile
 {
     protected Rigidbody m_rigidBody;
     protected Engine m_engine;
-    protected HomingSystem m_homingSystem;
+    protected GuidanceBlock guidanceBlock;
 
     protected readonly Dictionary<MissileControlSurface, Wing> wings = new();
 
@@ -36,20 +40,12 @@ public class Missile
     public float pitchDamping = 3e5f;
     public float yawDamping = 3e5f;
 
-    protected PIDController aoaLimiter =
-        new PIDController(0.095f, 0.05f, 0.005f);
+    protected PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
+    protected PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
 
-    protected PIDController aoaLowerLimiter =
-        new PIDController(0.06f, 0.05f, 0.005f);
-
-    protected PIDController yawPid =
-        new PIDController(0.095f, 0.05f, 0.01f);
-
-    protected PIDController pitchPid =
-        new PIDController(0.095f, 0.05f, 0.01f);
-
-    protected PIDController rollPid =
-            new PIDController(0.095f, 0.02f, 0.04f);
+    protected PIDController yawPid = new PIDController(0.095f, 0.05f, 0.01f);
+    protected PIDController pitchPid = new PIDController(0.095f, 0.05f, 0.01f);
+    protected PIDController rollPid = new PIDController(0.095f, 0.02f, 0.04f);
 
     protected MissileInput internalInput = new MissileInput();
 
@@ -62,7 +58,7 @@ public class Missile
         Engine engine)
     {
         m_rigidBody = rigidBody;
-        m_homingSystem = homingSystem;
+        guidanceBlock.m_homingSystem = homingSystem;
         m_engine = engine;
     }
 
@@ -121,13 +117,11 @@ public class Missile
             : 0f;
 
         // 1. PROPULSION
-
         float propulsionForce = ApplyPropulsion();
         Vector3 forward = rot * Vector3.right;
         Vector3 force = forward * propulsionForce;
 
         // 2. DESIRED DIRECTION
-
         Vector3 desiredDir = GetDesiredDirection();
 
         if (desiredDir.sqrMagnitude < 0.00001f)
@@ -378,7 +372,7 @@ public class Missile
 
     public virtual void TryLock(Target target)
     {
-        m_homingSystem?.TryLock(target);
+        guidanceBlock.m_homingSystem?.TryLock(target);
     }
 
     public virtual void Attack()
@@ -393,17 +387,17 @@ public class Missile
 
     public virtual void Detonate()
     {
-        if (m_homingSystem?.LockedTarget == null)
+        if (guidanceBlock.m_homingSystem?.LockedTarget == null)
             return;
 
         Rigidbody lockedBody =
-            m_homingSystem.LockedTarget.RigidBody;
+            guidanceBlock.m_homingSystem.LockedTarget.RigidBody;
 
         if (lockedBody == null)
             return;
 
         if (Vector3.Distance(
-            m_homingSystem.Position,
+            guidanceBlock.m_homingSystem.Position,
             lockedBody.position) <= eps)
         {
             OnDetonation();

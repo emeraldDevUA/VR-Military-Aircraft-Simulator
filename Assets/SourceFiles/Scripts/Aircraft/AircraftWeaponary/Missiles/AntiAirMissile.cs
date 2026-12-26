@@ -13,17 +13,17 @@ public class AntiAirMissile : Missile
 
     protected override Vector3 GetDesiredDirection()
     {
-        if (m_homingSystem == null || m_rigidBody == null)
+        if (guidanceBlock.m_homingSystem == null || m_rigidBody == null)
             return Vector3.zero;
 
-        if (!m_homingSystem.ValidateLock())
+        if (!guidanceBlock.m_homingSystem.ValidateLock())
             return Vector3.zero;
 
         // Update the homing system's current position.
-        m_homingSystem.Position = m_rigidBody.position;
+        guidanceBlock.m_homingSystem.Position = m_rigidBody.position;
 
         Vector3 direction =
-            m_homingSystem.GetUpdatedDirection();
+            guidanceBlock.m_homingSystem.GetUpdatedDirection();
 
         return direction.sqrMagnitude > 0.00001f
             ? direction.normalized
@@ -42,4 +42,26 @@ public class AntiAirMissile : Missile
         // Trigger anti-air warhead here.
         // For example: m_warhead.Detonate();
     }
+
+        protected override void UpdateGuidance(
+            Vector3 rotationErrorLocal,
+            float dt)
+        {
+            internalInput.yaw = yawPid.Calculate(
+                0f,
+                rotationErrorLocal.y,
+                dt
+            );
+
+            internalInput.pitch = pitchPid.Calculate(
+                0f,
+                rotationErrorLocal.z,
+                dt
+            );
+
+            internalInput.roll = 0f;
+        }
+
+
+
 }
