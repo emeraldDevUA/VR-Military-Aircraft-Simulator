@@ -149,6 +149,10 @@ public class Airplane
         AirbrakeEnabled = enabled;
     }
 
+    public void ToggleAirbrake(){
+        AirbrakeEnabled = !AirbrakeEnabled;
+    }
+
     public Missile ReleaseLoad(PylonType type)
     {
         foreach (var pair in missiles)

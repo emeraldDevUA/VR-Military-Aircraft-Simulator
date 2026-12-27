@@ -375,6 +375,11 @@ public class PlayerControllerScript : MonoBehaviour
         }
 
         if(source.buttonPressed[6]){
+            plane.ToggleAirbrake();
+        }
+
+
+        if(source.buttonPressed[4]){
             if((int)selectedPylon < 13)
                 selectedPylon += 1;
         }
@@ -505,7 +510,8 @@ public class PlayerControllerScript : MonoBehaviour
             $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
             $"Thrust:     {lastThrust,8:F0} N\n" +
             $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}" +
-            $"Selected Pylon {selectedPylon}";
+            $"Selected Pylon {selectedPylon}\n" +
+            $"Airbrake {plane.AirbrakeEnabled}";
 
         GUI.Box(new Rect(10, 10, 400, 235), GUIContent.none);
         GUI.Label(new Rect(18, 14, 385, 230), text);
