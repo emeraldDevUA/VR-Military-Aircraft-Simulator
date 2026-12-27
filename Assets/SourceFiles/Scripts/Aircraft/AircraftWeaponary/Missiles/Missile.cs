@@ -36,7 +36,7 @@ public class Missile
     protected readonly Dictionary<MissileControlSurface, Wing> wings = new();
 
     public bool rateDamping = true;
-    public float rollDamping = 13e1f;
+    public float rollDamping = 35e1f;
     public float pitchDamping = 3e5f;
     public float yawDamping = 3e5f;
 
@@ -44,7 +44,7 @@ public class Missile
     protected PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
 
     protected PIDController yawPid = new PIDController(0.095f, 0.01f, 0.01f);
-    protected PIDController pitchPid = new PIDController(0.13f, 0.06f, 0.001f);
+    protected PIDController pitchPid = new PIDController(0.13f, 0.04f, 0.01f);
     protected PIDController rollPid = new PIDController(0.095f, 0.04f, 0.03f);
 
     protected MissileInput internalInput = new MissileInput();

@@ -85,10 +85,10 @@ public class AntiAirMissile : Missile
         Vector3 rotationErrorLocal,
         float dt)
     {
-        const float axisDeadbandDegrees = 1f;
-        const float rollPriorityDegrees = 5f;
-        const float rollSettleRateDegrees = 10f;
-        const float switchHysteresisDegrees = 2f;
+        const float rollPriorityDegrees = 25f;
+        const float axisDeadbandDegrees = 3f;
+        const float rollSettleRateDegrees = 5f;
+        const float switchHysteresisDegrees = 4f;
 
         float yawErrorDegrees = Mathf.Abs(rotationErrorLocal.y) * Mathf.Rad2Deg;
         float pitchErrorDegrees = Mathf.Abs(rotationErrorLocal.z) * Mathf.Rad2Deg;

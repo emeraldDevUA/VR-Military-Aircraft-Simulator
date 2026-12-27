@@ -18,7 +18,7 @@ private bool missileLaunched;
 
 
 void Awake(){
-    Airfoil naca2412 = new Airfoil(CSV_Utils.Read("Airfoils/NACA2412"));
+    Airfoil naca2412 = new Airfoil(CSV_Utils.Read("Airfoils/NASA_AMES_63A108_MOD_Re1e6"));
 
     irLocker = new InfraredHomingSystem();
 
