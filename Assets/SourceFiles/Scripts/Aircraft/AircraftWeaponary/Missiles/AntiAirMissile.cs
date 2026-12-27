@@ -13,7 +13,7 @@ public class AntiAirMissile : Missile
     private GuidanceAxis activeGuidanceAxis;
     private float rollCommand;
     private const float PnLookAheadTime = 0.5f;
-    public PNStatus LastPNStatus { get; private set; } = PNStatus.NotClosing;
+     public PNStatus LastPNStatus { get; protected set; } = PNStatus.NotClosing;
 
     public AntiAirMissile(
         Rigidbody rigidBody,

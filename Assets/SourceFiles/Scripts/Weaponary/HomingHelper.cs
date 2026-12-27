@@ -22,9 +22,9 @@ void Awake(){
 
     irLocker = new InfraredHomingSystem();
 
-    antiAirMissile = new AntiAirMissile(rigidBody, irLocker, new SolidFuelEngine(15000.0, 60.0));
+    antiAirMissile = new LQRAntiAirMissile(rigidBody, irLocker, new SolidFuelEngine(15000.0, 60.0));
     MissileWings.AddAim120Wings(antiAirMissile, naca2412);
-    rigidBody.maxAngularVelocity = 20f;
+    rigidBody.maxAngularVelocity = 100f;
 
 }
 
@@ -49,7 +49,7 @@ private void Update()
             Rigidbody platformRb = rigidBody.transform.parent != null
                 ? rigidBody.transform.parent.GetComponentInParent<Rigidbody>()
                 : null;
-            antiAirMissile.Release(platformRb, direction, 350f);
+            antiAirMissile.Release(platformRb, Vector3.up, 350f);
             missileLaunched = true;
 
             Debug.Log("Missile has been fired!");

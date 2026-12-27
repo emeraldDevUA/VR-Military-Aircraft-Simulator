@@ -14,7 +14,7 @@ using UnityEngine;
 /// Optionally logs collision enter/exit events to a second file and splits files by size.
 ///
 /// Units: SI (meters, seconds, kg, radians). Angles named *_euler are degrees.
-/// Files go to Application.persistentDataPath/RigidbodyLogs unless you override the directory.
+/// Files go to projectRoot/Logs (Application.dataPath/../Logs) unless you override the directory.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
@@ -26,7 +26,7 @@ public class RigidbodyLogger : MonoBehaviour
     [Header("File streaming")]
     public bool logToFile = true;
     public LogFormat format = LogFormat.Csv;
-    [Tooltip("Leave empty to use Application.persistentDataPath/RigidbodyLogs")]
+    [Tooltip("Leave empty to use projectRoot/Logs")]
     public string directoryOverride = "";
     [Min(1)] public int sampleEveryNFixedUpdates = 1;
     [Min(0.1f)] public float flushIntervalSeconds = 1f;
@@ -143,7 +143,7 @@ public class RigidbodyLogger : MonoBehaviour
         try
         {
             logDirectory = string.IsNullOrWhiteSpace(directoryOverride)
-                ? Path.Combine(Application.persistentDataPath, "RigidbodyLogs")
+                ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"))
                 : directoryOverride;
             Directory.CreateDirectory(logDirectory);
             ClaimName();
