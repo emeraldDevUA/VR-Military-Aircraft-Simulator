@@ -496,8 +496,13 @@ public class Missile
             return;
 
         Vector3 direction = launchDirection.normalized;
+        Quaternion launchRotation = Quaternion.FromToRotation(Vector3.right, direction);
         m_rigidBody.transform.SetParent(null, true);
-        m_rigidBody.rotation = Quaternion.FromToRotation(Vector3.right, direction);
+        // Set both Transform and Rigidbody rotation before leaving kinematic mode
+        // so PhysX does not snap back to the prefab's old orientation on the next step.
+        m_rigidBody.transform.rotation = launchRotation;
+        m_rigidBody.rotation = launchRotation;
+        Physics.SyncTransforms();
         m_rigidBody.isKinematic = false;
         m_rigidBody.useGravity = true;
         m_rigidBody.linearVelocity = (planeRb != null ? planeRb.linearVelocity : Vector3.zero)

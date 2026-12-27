@@ -20,10 +20,17 @@ public static class MissileWings
         missile.AddWing(right, new Wing(area, 0f, span, flapRatio, Vector3.up, new Vector3(xOffset, 0f, -r), airfoil));
     }
 
-    // AIM-120 AMRAAM: 3.66 m long, 0.178 m diameter, no canards, 4 all-moving tail fins
+    // AIM-120 AMRAAM: 3.66 m long, 0.178 m diameter, 4 fixed mid-body lifting wings, 4 all-moving tail fins
     public static void AddAim120Wings(Missile missile, Airfoil airfoil)
     {
         const float radius = 0.089f;
+
+        // Mid-body fixed lifting wings/strakes (span total ≈ 0.54 m, matches real AMRAAM)
+        AddCruciform(missile,
+            MissileControlSurface.WingTop, MissileControlSurface.WingBottom,
+            MissileControlSurface.WingLeft, MissileControlSurface.WingRight,
+            area: 0.08f, span: 0.18f, flapRatio: 0.0f,
+            xOffset: 0.0f, bodyRadius: radius, airfoil: airfoil);
 
         AddCruciform(missile,
             MissileControlSurface.TailFinTop, MissileControlSurface.TailFinBottom,

@@ -14,12 +14,14 @@ public class LQRAntiAirMissile : AntiAirMissile
 
     // Guidance tuning
     public float PnN { get; set; } = 4f;
-    public float PnMaxAcceleration { get; set; } = 100f;
+    public float PnMaxAcceleration { get; set; } = 300f;
     public float PnHitRadius { get; set; } = 3f;
     public float PnPursuitAngle { get; set; } = 45f;
     public float PnLookAheadTime { get; set; } = DefaultPnLookAheadTime;
-    public float MaxAoADegrees { get; set; } = 28f;
+    public float MaxAoADegrees { get; set; } = 15f;
     public bool UseGravityCompensation { get; set; } = true;
+    public float MidBodyWingArea { get; set; } = 0.08f;
+    public float MidBodyClAlphaPerRad { get; set; } = 5.0f;
 
     // LQR tuning (Bryson's rule: q = 1 / max²)
     public float PitchYawEMax { get; set; } = 0.08f;
@@ -159,16 +161,24 @@ public class LQRAntiAirMissile : AntiAirMissile
                 aCmd -= gPerp;
             }
 
-            if (lastThrustAcceleration > 1f)
+            float dynamicPressure = 0.5f * currentAirDensity * speed * speed;
+            float mass = Mathf.Max(m_rigidBody.mass, 0.001f);
+            float aeroAccelPerRad = MidBodyWingArea > 0f
+                ? (2f * dynamicPressure * MidBodyWingArea * MidBodyClAlphaPerRad) / mass
+                : 0f;
+            float totalAccelPerRad = lastThrustAcceleration + aeroAccelPerRad;
+
+            if (totalAccelPerRad > 1f)
             {
-                // On a tail-fin missile without main wings, lateral acceleration comes primarily
-                // from tilting thrust: a_lat ≈ (T / m) * sin(α).
                 float aMag = aCmd.magnitude;
                 if (aMag < 0.001f)
                     return velDir;
 
-                float maxSinAoA = Mathf.Sin(Mathf.Clamp(MaxAoADegrees, 1f, 89f) * Mathf.Deg2Rad);
-                float alphaDes = Mathf.Asin(Mathf.Clamp(aMag / lastThrustAcceleration, 0f, maxSinAoA));
+                float maxAoARad = Mathf.Clamp(MaxAoADegrees, 1f, 89f) * Mathf.Deg2Rad;
+                float alphaDes = MidBodyWingArea > 0f
+                    ? Mathf.Clamp(aMag / totalAccelPerRad, 0f, maxAoARad)
+                    : Mathf.Asin(Mathf.Clamp(aMag / lastThrustAcceleration, 0f, Mathf.Sin(maxAoARad)));
+
                 Vector3 desired = velDir * Mathf.Cos(alphaDes) + (aCmd / aMag) * Mathf.Sin(alphaDes);
                 if (desired.sqrMagnitude > 0.00001f)
                     return desired.normalized;
