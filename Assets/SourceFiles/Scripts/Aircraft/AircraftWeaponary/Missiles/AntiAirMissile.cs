@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class AntiAirMissile : Missile
@@ -14,7 +13,6 @@ public class AntiAirMissile : Missile
     private GuidanceAxis activeGuidanceAxis;
     private float rollCommand;
     private const float PnLookAheadTime = 0.5f;
-
     public PNStatus LastPNStatus { get; private set; } = PNStatus.NotClosing;
 
     public AntiAirMissile(
@@ -24,6 +22,8 @@ public class AntiAirMissile : Missile
         : base(rigidBody, homingSystem, engine)
     {
         guidanceBlock.m_proportionalNavigation = new ProportionalNavigation();
+        rollDamping = 35e1f;
+
     }
 
     protected override Vector3 GetDesiredDirection()
@@ -282,8 +282,16 @@ public class AntiAirMissile : Missile
             inverseOrientation * rotationErrorWorld;
 
         UpdateGuidance(rotationErrorLocal, dt);
-        Debug.Log($"Pitch = {internalInput.pitch} Yaw = {internalInput.yaw} Roll ={internalInput.roll}");
+//         Debug.Log($"Pitch = {internalInput.pitch} Yaw = {internalInput.yaw} Roll ={internalInput.roll}");
 
+        float localPitchRateDegrees =
+            (Quaternion.Inverse(m_rigidBody.rotation) *
+             m_rigidBody.angularVelocity).x * Mathf.Rad2Deg;
+        Debug.Log(
+            $"Pitch Input: {internalInput.pitch:F2} | " +
+            $"Pitch Error: {rotationErrorLocal.z * Mathf.Rad2Deg:F2} | " +
+            $"Pitch Rate: {localPitchRateDegrees:F2} | " +
+            $"Angular Velocity: {m_rigidBody.angularVelocity}");
         // 6. CONTROL SURFACES
         ApplyControlSurfaces(
             inverseOrientation
@@ -300,4 +308,39 @@ public class AntiAirMissile : Missile
             forward
         );
     }
+
+        protected override float GetDeflection(
+            MissileInput input,
+            MissileControlSurface surface)
+        {
+            switch (surface)
+            {
+                case MissileControlSurface.TailFinTop:
+                    return Mathf.Clamp(input.yaw + input.roll, -1f, 1f);
+
+                case MissileControlSurface.TailFinBottom:
+                    return Mathf.Clamp(input.yaw - input.roll, -1f, 1f);
+    
+                case MissileControlSurface.TailFinLeft:
+                    return Mathf.Clamp(-input.pitch + input.roll, -1f, 1f);
+
+                case MissileControlSurface.TailFinRight:
+                    return Mathf.Clamp(-input.pitch - input.roll, -1f, 1f);
+
+                case MissileControlSurface.CanardTop:
+                    return Mathf.Clamp(-input.yaw + input.roll, -1f, 1f);
+
+                case MissileControlSurface.CanardBottom:
+                    return Mathf.Clamp(-input.yaw - input.roll, -1f, 1f);
+
+                case MissileControlSurface.CanardLeft:
+                    return Mathf.Clamp(input.pitch - input.roll, -1f, 1f);
+
+                case MissileControlSurface.CanardRight:
+                    return Mathf.Clamp(input.pitch + input.roll, -1f, 1f);
+
+                default:
+                    return 0f;
+            }
+        }
 }
