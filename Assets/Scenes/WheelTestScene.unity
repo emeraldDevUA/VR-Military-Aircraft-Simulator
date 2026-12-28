@@ -119,6 +119,95 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &241154987 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5587485024035210656, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+  m_PrefabInstance: {fileID: 913121513}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &241154989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241154987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2479653cc92aa8348802fb51e76fdc93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerControllerScript
+  cameraPoint: {fileID: 514760373}
+  playerCamera: {fileID: 514760372}
+  rb: {fileID: 1199915159}
+  mass: 9507
+  centerOfMass: {x: -3.85, y: 0, z: 0}
+  inertiaTensor: {x: 20000, y: 100000, z: 80000}
+  engineThrust: 75000
+  elevatorIncidenceDeg: 0
+  initialTrim: 0
+  initialThrottle: 0
+  startAltitude: -1.042
+  startAoADeg: 0
+  startSpeed: 0
+  logState: 1
+  applyAero: 1
+  drawDebugRays: 1
+  debugRayScale: 0.0002
+  mouseSensitivity: 3
+  orbitDistance: 15
+  minOrbitDistance: 3
+  maxOrbitDistance: 60
+  zoomSensitivity: 5
+  cameraSmoothTime: 10
+  invertOrbitY: 0
+  showHud: 1
+  hudToggleKey: 284
+  bulletVisualizer: {fileID: 0}
+  followSmoothTime: 0.25
+--- !u!114 &241154990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241154987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc351ffe2f92dc81499dbe4bfbf581e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputSource
+  input:
+    aileron: 0
+    elevator: 0
+    rudder: 0
+    throttle: 0
+    trim: 0
+    numAxes: 0
+    numHats: 0
+    numButtons: 0
+  mode: 0
+  aileronAxis: Aileron
+  elevatorAxis: Elevator
+  rudderAxis: Rudder
+  throttleAxis: Throttle
+  deadzone: 0.08
+  invertElevator: 1
+  invertThrottle: 0
+  throttleIsBipolar: 1
+  joystickNumber: 0
+  logButtons: 0
+  buttonHeld: 000000000000000000000000
+  buttonPressed: 000000000000000000000000
+  buttonReleased: 000000000000000000000000
+  throttleRate: 0.5
+  trimRate: 0.2
+  throttleUp: 304
+  throttleDown: 306
+  rudderLeft: 113
+  rudderRight: 101
+  trimUp: 114
+  trimDown: 102
+  showOnScreen: 1
 --- !u!1 &514760370
 GameObject:
   m_ObjectHideFlags: 0
@@ -205,13 +294,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 514760370}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.3, y: 1, z: -6}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 4.44, y: 1, z: 3.21}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &514760374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -224,6 +313,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23c1ce4fb46143f46bc5cb5224c934f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData
+  m_Version: 9
+  m_ObsoleteRenderingPath: 0
+  m_ObsoleteFrameSettings:
+    overrides: 0
+    enableShadow: 0
+    enableContactShadows: 0
+    enableShadowMask: 0
+    enableSSR: 0
+    enableSSAO: 0
+    enableSubsurfaceScattering: 0
+    enableTransmission: 0
+    enableAtmosphericScattering: 0
+    enableVolumetrics: 0
+    enableReprojectionForVolumetrics: 0
+    enableLightLayers: 0
+    enableExposureControl: 1
+    diffuseGlobalDimmer: 0
+    specularGlobalDimmer: 0
+    shaderLitMode: 0
+    enableDepthPrepassWithDeferredRendering: 0
+    enableTransparentPrepass: 0
+    enableMotionVectors: 0
+    enableObjectMotionVectors: 0
+    enableDecals: 0
+    enableRoughRefraction: 0
+    enableTransparentPostpass: 0
+    enableDistortion: 0
+    enablePostprocess: 0
+    enableOpaqueObjects: 0
+    enableTransparentObjects: 0
+    enableRealtimePlanarReflection: 0
+    enableMSAA: 0
+    enableAsyncCompute: 0
+    runLightListAsync: 0
+    runSSRAsync: 0
+    runSSAOAsync: 0
+    runContactShadowsAsync: 0
+    runVolumeVoxelizationAsync: 0
+    lightLoopSettings:
+      overrides: 0
+      enableDeferredTileAndCluster: 0
+      enableComputeLightEvaluation: 0
+      enableComputeLightVariants: 0
+      enableComputeMaterialVariants: 0
+      enableFptlForForwardOpaque: 0
+      enableBigTilePrepass: 0
+      isFptlEnabled: 0
   clearColorMode: 0
   backgroundColorHDR: {r: 0.025, g: 0.07, b: 0.19, a: 0}
   clearDepth: 1
@@ -304,53 +440,6 @@ MonoBehaviour:
       data1: 0
       data2: 0
   defaultFrameSettings: 0
-  m_Version: 9
-  m_ObsoleteRenderingPath: 0
-  m_ObsoleteFrameSettings:
-    overrides: 0
-    enableShadow: 0
-    enableContactShadows: 0
-    enableShadowMask: 0
-    enableSSR: 0
-    enableSSAO: 0
-    enableSubsurfaceScattering: 0
-    enableTransmission: 0
-    enableAtmosphericScattering: 0
-    enableVolumetrics: 0
-    enableReprojectionForVolumetrics: 0
-    enableLightLayers: 0
-    enableExposureControl: 1
-    diffuseGlobalDimmer: 0
-    specularGlobalDimmer: 0
-    shaderLitMode: 0
-    enableDepthPrepassWithDeferredRendering: 0
-    enableTransparentPrepass: 0
-    enableMotionVectors: 0
-    enableObjectMotionVectors: 0
-    enableDecals: 0
-    enableRoughRefraction: 0
-    enableTransparentPostpass: 0
-    enableDistortion: 0
-    enablePostprocess: 0
-    enableOpaqueObjects: 0
-    enableTransparentObjects: 0
-    enableRealtimePlanarReflection: 0
-    enableMSAA: 0
-    enableAsyncCompute: 0
-    runLightListAsync: 0
-    runSSRAsync: 0
-    runSSAOAsync: 0
-    runContactShadowsAsync: 0
-    runVolumeVoxelizationAsync: 0
-    lightLoopSettings:
-      overrides: 0
-      enableDeferredTileAndCluster: 0
-      enableComputeLightEvaluation: 0
-      enableComputeLightVariants: 0
-      enableComputeMaterialVariants: 0
-      enableFptlForForwardOpaque: 0
-      enableBigTilePrepass: 0
-      isFptlEnabled: 0
 --- !u!1001 &647125586
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -381,7 +470,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8615654632173104402, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.0508056
+      value: -2.98
       objectReference: {fileID: 0}
     - target: {fileID: 8615654632173104402, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
       propertyPath: m_LocalPosition.z
@@ -418,10 +507,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6285095354926176417, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1832116776}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
 --- !u!1 &887109340 stripped
 GameObject:
@@ -464,7 +550,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2124693683674393571, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_SuspensionSpring.damper
-      value: 2500
+      value: 25000
       objectReference: {fileID: 0}
     - target: {fileID: 2124693683674393571, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_SuspensionSpring.spring
@@ -516,7 +602,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6849287548971058626, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.7376201
+      value: -1.042
       objectReference: {fileID: 0}
     - target: {fileID: 6849287548971058626, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -588,11 +674,22 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 546423368276365336, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1990972241}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5587485024035210656, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 241154990}
+    - targetCorrespondingSourceObject: {fileID: 5587485024035210656, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 241154989}
   m_SourcePrefab: {fileID: 100100000, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
 --- !u!4 &1091268094 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 546423368276365336, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
+  m_PrefabInstance: {fileID: 913121513}
+  m_PrefabAsset: {fileID: 0}
+--- !u!54 &1199915159 stripped
+Rigidbody:
+  m_CorrespondingSourceObject: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
   m_PrefabInstance: {fileID: 913121513}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1421830061
@@ -655,32 +752,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 887109344}
   m_SourcePrefab: {fileID: 100100000, guid: 21a5c5b590e04b145a8c2decd2647f22, type: 3}
---- !u!1 &1832116775 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6285095354926176417, guid: e42ada2c1e0e74736940be821b5ebe21, type: 3}
-  m_PrefabInstance: {fileID: 647125586}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &1832116776
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1832116775}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1957453709
 GameObject:
   m_ObjectHideFlags: 0
@@ -802,6 +873,11 @@ MonoBehaviour:
   m_ShapeWidth: -1
   m_ShapeHeight: -1
   m_AspectRatio: -1
+  m_Version: 14
+  m_ObsoleteShadowResolutionTier: 1
+  m_ObsoleteUseShadowQualitySettings: 0
+  m_ObsoleteCustomShadowResolution: 512
+  m_ObsoleteContactShadows: 0
   m_SpotIESCutoffPercent: 100
   m_LightDimmer: 1
   m_VolumetricDimmer: 1
@@ -916,11 +992,6 @@ MonoBehaviour:
   m_AreaLightEmissiveMeshShadowCastingMode: 0
   m_AreaLightEmissiveMeshMotionVectorGenerationMode: 0
   m_AreaLightEmissiveMeshLayer: -1
-  m_Version: 14
-  m_ObsoleteShadowResolutionTier: 1
-  m_ObsoleteUseShadowQualitySettings: 0
-  m_ObsoleteCustomShadowResolution: 512
-  m_ObsoleteContactShadows: 0
 --- !u!4 &1990972241 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 21a5c5b590e04b145a8c2decd2647f22, type: 3}

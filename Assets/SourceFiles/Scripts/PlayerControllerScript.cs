@@ -118,7 +118,7 @@ public class PlayerControllerScript : MonoBehaviour
             Debug.Log("Hit");
         };
 
-        GetComponent<BulletVisualizer>().Bind(gun);
+        //GetComponent<BulletVisualizer>().Bind(gun);
 
         foreach (PylonType p in System.Enum.GetValues(typeof(PylonType)))
         {
@@ -209,7 +209,8 @@ public class PlayerControllerScript : MonoBehaviour
         {
             plane.AddControlSurface(surface, transform);
         }
-        plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
+        if (ControlSurfaceTransforms.TryGetValue(ControlSurface.Rudder, out Transform rudderPivot))
+            plane.rudderHingeBottom = rudderPivot;
         plane.rudderHingeTop = topHinge;
 
 
