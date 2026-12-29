@@ -286,7 +286,8 @@ public class PlayerControllerScript : MonoBehaviour
             // Detach camera so aircraft rotation cannot affect it.
             playerCamera.transform.SetParent(null, true);
 
-            Vector3 aircraftOrigin = transform.TransformPoint(Vector3.zero);
+            Transform target = rb != null ? rb.transform : transform;
+            Vector3 aircraftOrigin = target.position;
             Vector3 offset = playerCamera.transform.position - aircraftOrigin;
 
             if (offset.sqrMagnitude < 0.001f)
@@ -302,8 +303,8 @@ public class PlayerControllerScript : MonoBehaviour
 
             Vector3 direction = offset.normalized;
 
-            cameraYaw = Mathf.Atan2(direction.x, -direction.z) * Mathf.Rad2Deg;
-            cameraPitch = Mathf.Asin(direction.y) * Mathf.Rad2Deg;
+            cameraYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            cameraPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-direction.y, -1f, 1f)) * Mathf.Rad2Deg, -85f, 85f);
         }
 
         hudLastVel = rb.linearVelocity;
@@ -395,7 +396,8 @@ public class PlayerControllerScript : MonoBehaviour
     {
         if (playerCamera == null) return;
 
-        Vector3 aircraftOrigin = transform.position;
+        Transform target = rb != null ? rb.transform : transform;
+        Vector3 aircraftOrigin = target.position;
 
         Quaternion orbitRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
         Vector3 orbitDirection = orbitRotation * Vector3.forward;
@@ -405,11 +407,11 @@ public class PlayerControllerScript : MonoBehaviour
         {
             // Snap on the first frame after enabling.
             if (!wasFollowing)
-                smoothedRotation = transform.rotation;
+                smoothedRotation = target.rotation;
 
             // Frame-rate independent exponential smoothing of the aircraft's rotation.
             float t = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(followSmoothTime, 0.0001f));
-            smoothedRotation = Quaternion.Slerp(smoothedRotation, transform.rotation, t);
+            smoothedRotation = Quaternion.Slerp(smoothedRotation, target.rotation, t);
 
             // Orbit offset is expressed relative to the lagged aircraft rotation.
             orbitDirection = smoothedRotation * orbitDirection;
@@ -418,7 +420,10 @@ public class PlayerControllerScript : MonoBehaviour
 
         wasFollowing = cameraFollow;
 
-        // Position is never smoothed, so the distance is always exactly orbitDistance.
+        float zoomT = cameraSmoothTime > 0f ? 1f - Mathf.Exp(-cameraSmoothTime * Time.deltaTime) : 1f;
+        orbitDistance = Mathf.Lerp(orbitDistance, targetOrbitDistance, zoomT);
+
+        // Smoothly zoomed orbit distance around the aircraft origin.
         playerCamera.transform.position = aircraftOrigin + orbitDirection * orbitDistance;
 
         playerCamera.transform.rotation = Quaternion.LookRotation(
@@ -440,8 +445,8 @@ public class PlayerControllerScript : MonoBehaviour
         if (applyAero)
         {
             plane.ComputeForces(inp);
-            lastThrust = engine != null ? (float)engine.ComputePropulsionForce() : 0f;
-            lastThrustVector = rb.rotation * Vector3.right * lastThrust;
+            lastThrust = plane.LastThrust;
+            lastThrustVector = plane.LastThrustVector;
         }
         else
         {

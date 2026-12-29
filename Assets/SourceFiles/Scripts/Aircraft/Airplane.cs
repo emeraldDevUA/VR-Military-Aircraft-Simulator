@@ -80,6 +80,9 @@ public class Airplane
     // Physics
     private Rigidbody rigidbody;
 
+    public float LastThrust { get; private set; }
+    public Vector3 LastThrustVector { get; private set; }
+
     // Aircraft systems
     public FlapState Flaps { get; private set; }
         = FlapState.Retracted;
@@ -302,8 +305,11 @@ public class Airplane
         Debug.Log($"aileron={input.aileron:F2} wl.x={wl.x * Mathf.Rad2Deg:F0}");
         // ---------- Apply ----------
         SetThrottle(input.throttle);
-        float propulsionForce = -(float)engine.ComputePropulsionForce();
-        rigidbody.AddForce(rot * Vector3.right * propulsionForce);
+        float propulsionForce = (float)engine.ComputePropulsionForce();
+        Vector3 thrustVector = rot * Vector3.right * propulsionForce;
+        LastThrust = propulsionForce;
+        LastThrustVector = thrustVector;
+        rigidbody.AddForce(thrustVector);
 
         wings[WingRole.LeftWing].ControlInput = aileron;
         wings[WingRole.RightWing].ControlInput = -aileron;
