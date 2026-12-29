@@ -703,15 +703,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_InertiaTensor.x
-      value: 20000
+      value: 26769
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_InertiaTensor.y
-      value: 100000
+      value: 108735
       objectReference: {fileID: 0}
     - target: {fileID: 6982358565947549870, guid: a305b1498951a9348a4b333bcd10258a, type: 3}
       propertyPath: m_InertiaTensor.z
-      value: 80000
+      value: 86340
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
