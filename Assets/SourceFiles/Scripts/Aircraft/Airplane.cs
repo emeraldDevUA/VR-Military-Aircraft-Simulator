@@ -40,12 +40,26 @@ public enum WingRole
     ElevatorWing
 }
 
+public struct HingeAxis
+{
+    public Transform pivot;
+    public Transform end;
+
+    public HingeAxis(Transform pivot, Transform end)
+    {
+        this.pivot = pivot;
+        this.end = end;
+    }
+}
+
 public enum ControlSurface
 {
     LeftAileron,
     RightAileron,
     Rudder,
-    Elevator
+    Elevator,
+	RightFlap,
+    LeftFlap
 }
 
 public enum FlapState
@@ -71,6 +85,7 @@ public class Airplane
     // Aircraft components
     private readonly Dictionary<WingRole, Wing> wings = new();
     private readonly Dictionary<ControlSurface, Transform> controlSurfaces = new();
+    private readonly Dictionary<ControlSurface, HingeAxis> hinges = new();
     private readonly Dictionary<Pylon, Missile> missiles = new();
 
     public bool rateDamping = true;      // untick to compare with the bare airframe
@@ -114,6 +129,16 @@ public class Airplane
     {
         controlSurfaces[surface] = transform;
         restRotations[surface] = transform.localRotation;   // this line is the missing piece
+    }
+
+    public void AddHingeAxis(ControlSurface surface, HingeAxis hinge)
+    {
+        hinges[surface] = hinge;
+    }
+
+    public void AddHingeAxis(ControlSurface surface, Transform pivot, Transform end)
+    {
+        hinges[surface] = new HingeAxis(pivot, end);
     }
 
     public void AttachMissile(Pylon pylon, Missile missile)
@@ -389,9 +414,6 @@ public class Airplane
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
 
-    public Transform rudderHingeBottom { get; set; }
-    public Transform rudderHingeTop { get; set; }
-
     private readonly Dictionary<ControlSurface, Vector3> restPositions = new();
     private readonly Dictionary<ControlSurface, Vector3> hingePivots = new();  // in parent space
     private readonly Dictionary<ControlSurface, Vector3> hingeAxes = new();    // in parent space
@@ -413,21 +435,21 @@ public class Airplane
             restPositions[surface] = t.localPosition;
             currentAngles[surface] = 0f;
 
-            if (surface == ControlSurface.Rudder)
+            if (hinges.TryGetValue(surface, out HingeAxis hinge))
             {
-                if (rudderHingeBottom == null || rudderHingeTop == null)
+                if (hinge.pivot == null || hinge.end == null)
                 {
-                    Debug.LogError("Rudder hinge empties are not assigned");
+                    Debug.LogError($"Hinge transforms for '{surface}' are not assigned");
                     continue;
                 }
 
-                Vector3 p0 = ToParentSpace(parent, rudderHingeBottom.position);
-                Vector3 p1 = ToParentSpace(parent, rudderHingeTop.position);
+                Vector3 p0 = ToParentSpace(parent, hinge.pivot.position);
+                Vector3 p1 = ToParentSpace(parent, hinge.end.position);
                 Vector3 axis = p1 - p0;
 
                 if (axis.sqrMagnitude < 1e-8f)
                 {
-                    Debug.LogError("Rudder hinge empties are at the same position");
+                    Debug.LogError($"Hinge transforms for '{surface}' are at the same position");
                     continue;
                 }
 

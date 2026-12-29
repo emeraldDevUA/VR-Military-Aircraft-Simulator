@@ -36,6 +36,7 @@ public class PlayerControllerScript : MonoBehaviour
     private LiquidFuelEngine engine;
     private List<Missile> Missiles = new List<Missile> { };
     private readonly Dictionary<ControlSurface, Transform> ControlSurfaceTransforms = new();
+    private readonly Dictionary<ControlSurface, HingeAxis> surfaceHinges = new();
 
     private InputSource source;
 
@@ -100,9 +101,16 @@ public class PlayerControllerScript : MonoBehaviour
         (ControlSurface.Rudder,       "RudderPivotBottom"),
         (ControlSurface.RightAileron, "AileronRightPivot"),
         (ControlSurface.LeftAileron,  "AileronLeftPivot"),
+        (ControlSurface.RightFlap,    "FlapRightPivot"),
+        (ControlSurface.LeftFlap,     "FlapLeftPivot"),
     };
 
-    private Transform topHinge;
+    private static readonly (ControlSurface type, string pivotName, string endName)[] hingeSurfaceMap =
+    {
+        (ControlSurface.Rudder,    "RudderPivotBottom", "RudderPivotTop"),
+        (ControlSurface.RightFlap, "FlapRightPivot",    "FlapRightPivot1"),
+        (ControlSurface.LeftFlap,  "FlapLeftPivot",     "FlapLeftPivot1"),
+    };
 
     void Awake()
     {
@@ -137,7 +145,18 @@ public class PlayerControllerScript : MonoBehaviour
                 Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
         }
 
-        topHinge = FindDeep(transform, "RudderPivotTop");
+        foreach (var (type, pivotName, endName) in hingeSurfaceMap)
+        {
+            Transform pivot = ControlSurfaceTransforms.TryGetValue(type, out Transform existing)
+                ? existing
+                : FindDeep(transform, pivotName);
+            Transform end = FindDeep(transform, endName);
+
+            if (pivot != null && end != null)
+                surfaceHinges[type] = new HingeAxis(pivot, end);
+            else
+                Debug.LogWarning($"Hinge transforms '{pivotName}'/'{endName}' not found for {type} on {name}");
+        }
     }
 
     void Start()
@@ -208,8 +227,10 @@ public class PlayerControllerScript : MonoBehaviour
             plane.AddControlSurface(surface, transform);
         }
 
-        plane.rudderHingeBottom = ControlSurfaceTransforms[ControlSurface.Rudder];
-        plane.rudderHingeTop = topHinge;
+        foreach (var (surface, hinge) in surfaceHinges)
+        {
+            plane.AddHingeAxis(surface, hinge);
+        }
 
         plane.CacheHinges();
 
