@@ -230,6 +230,8 @@ public class PlayerControllerScript : MonoBehaviour
         foreach (var (surface, hinge) in surfaceHinges)
         {
             plane.AddHingeAxis(surface, hinge);
+            Debug.Log($"Hinge Added {surface}");
+            Debug.Log($"Hinge Axis: {hinge.end.position.x};{hinge.end.position.y};{hinge.end.position.z}");
         }
 
         plane.CacheHinges();
@@ -408,6 +410,19 @@ public class PlayerControllerScript : MonoBehaviour
         if(source.buttonPressed[5]){
             if((int)selectedPylon > 0)
                 selectedPylon -= 1;
+        }
+
+        if(source.buttonPressed[7]){
+            if(plane.Flaps == FlapState.Retracted){
+                plane.SetFlaps(FlapState.Takeoff);
+            } else
+            if(plane.Flaps == FlapState.Takeoff){
+                plane.SetFlaps(FlapState.Landing);
+            } else
+            if(plane.Flaps == FlapState.Landing){
+                plane.SetFlaps(FlapState.Retracted);
+            }
+
         }
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");

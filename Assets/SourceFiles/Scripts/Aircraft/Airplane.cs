@@ -392,6 +392,9 @@ public class Airplane
         AnimateControlSurface(ControlSurface.Elevator, input);
         AnimateControlSurface(ControlSurface.LeftAileron, input);
         AnimateControlSurface(ControlSurface.RightAileron, input);
+        AnimateControlSurface(ControlSurface.RightFlap, input);
+        AnimateControlSurface(ControlSurface.LeftFlap, input);
+
     }
 
     private readonly Dictionary<ControlSurface, float> maxDeflection = new()
@@ -400,6 +403,9 @@ public class Airplane
         { ControlSurface.RightAileron, 20f },
         { ControlSurface.Rudder,       25f },
         { ControlSurface.Elevator,     25f },
+        { ControlSurface.LeftFlap,     25f },
+        { ControlSurface.RightFlap,     25f },
+
     };
 
     public void SetMaxDeflection(ControlSurface surface, float degrees)
@@ -476,12 +482,25 @@ public class Airplane
         float max = GetMaxDeflection(surface);
         float target;
 
+        float flapInput = Flaps switch
+        {
+            FlapState.Takeoff => 0.35f,
+            FlapState.Landing => 0.7f,
+            _ => 0f
+        };
+
         switch (surface)
         {
             case ControlSurface.LeftAileron: target = controlInput.aileron * max; break;
             case ControlSurface.RightAileron: target = -controlInput.aileron * max; break;
             case ControlSurface.Rudder: target = controlInput.rudder * max; break;
             case ControlSurface.Elevator: target = controlInput.elevator * max; break;
+
+            case ControlSurface.LeftFlap:
+            case ControlSurface.RightFlap:
+                target = flapInput * max;
+            break;
+
             default: return;
         }
 
@@ -496,7 +515,7 @@ public class Airplane
         t.localRotation = q * restRotations[surface];
         t.localPosition = pivot + q * (restPositions[surface] - pivot);
 
-        if (surface == ControlSurface.Rudder)
+        if (surface == ControlSurface.RightFlap)
         {
             Debug.Log($"[Rudder] target={target} angle={angle} max={max} " +
                       $"axis={hingeAxes[surface]} pivot={pivot} " +
