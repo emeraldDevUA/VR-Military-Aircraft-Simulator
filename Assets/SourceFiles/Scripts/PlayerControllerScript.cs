@@ -55,6 +55,7 @@ public class PlayerControllerScript : MonoBehaviour
 
     private int step;
     private float lastThrust;
+    private Vector3 lastThrustVector;
 
     private Gun gun = new Gun(new Vector3(4.58f, 0.2f, 0.691f), new Vector3(0, 0, 1), 125);
     private Airplane plane;
@@ -128,14 +129,14 @@ public class PlayerControllerScript : MonoBehaviour
         }
 
 
-        foreach (var (type, pivotName) in surfaceMap)
-        {
-            Transform t = FindDeep(transform, pivotName);
-            if (t != null)
-                ControlSurfaceTransforms.Add(type, t);
-            else
-                Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
-        }
+//         foreach (var (type, pivotName) in surfaceMap)
+//         {
+//             Transform t = FindDeep(transform, pivotName);
+//             if (t != null)
+//                 ControlSurfaceTransforms.Add(type, t);
+//             else
+//                 Debug.LogWarning($"Control surface pivot '{pivotName}' not found on {name}");
+//         }
 
         topHinge = FindDeep(transform, "RudderPivotTop");
 
@@ -223,62 +224,62 @@ public class PlayerControllerScript : MonoBehaviour
             return;
         }
 
-        InfraredHomingSystem infraredHomingSystem = new InfraredHomingSystem();
-
-        GameObject instance = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_right);
-        if (instance != null)
-        {
-            var missile = new Missile(instance.GetComponent<Rigidbody>(),
-                                      infraredHomingSystem,
-                                      new SolidFuelEngine(38000.0, 12.0));
-            Debug.Log($"MASS: {instance.GetComponent<Rigidbody>().mass}");
-            MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
-            instance.GetComponent<Rigidbody>().maxAngularVelocity = 20f;
-            plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform), missile);
-        }
-
-        InfraredHomingSystem infraredHomingSystem2 = new InfraredHomingSystem();
-
-        GameObject instance2 = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_left);
-        if (instance2 != null)
-        {
-            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
-
-            plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
-            new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new SolidFuelEngine(38000.0, 12.0)));
-
-        }
-
-        GameObject prefab2 = Resources.Load<GameObject>("AIM-9"); // path without extension
-        if (prefab2 == null)
-        {
-            Debug.LogError("Missile prefab not found");
-            return;
-        }
-
-        InfraredHomingSystem infraredHomingSystem3 = new InfraredHomingSystem();
-
-        GameObject instance3 = SpawnMissileOnPylon(prefab2, PylonType.Pylon11);
-        if (instance2 != null)
-        {
-            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
-
-            plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
-            new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new SolidFuelEngine(5200, 5.0)));
-
-        }
-
-        InfraredHomingSystem infraredHomingSystem4 = new InfraredHomingSystem();
-
-        GameObject instance4 = SpawnMissileOnPylon(prefab2, PylonType.Pylon);
-        if (instance4 != null)
-        {
-            // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
-
-            plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
-            new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new SolidFuelEngine(5200, 5.0)));
-
-        }
+//         InfraredHomingSystem infraredHomingSystem = new InfraredHomingSystem();
+//
+//         GameObject instance = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_right);
+//         if (instance != null)
+//         {
+//             var missile = new Missile(instance.GetComponent<Rigidbody>(),
+//                                       infraredHomingSystem,
+//                                       new SolidFuelEngine(38000.0, 12.0));
+//             Debug.Log($"MASS: {instance.GetComponent<Rigidbody>().mass}");
+//             MissileWings.AddAim9Wings(missile, naca2412);   // or AddAim120Wings
+//             instance.GetComponent<Rigidbody>().maxAngularVelocity = 20f;
+//             plane.AttachMissile(new Pylon(PylonType.Pylon_far_right, instance.transform), missile);
+//         }
+//
+//         InfraredHomingSystem infraredHomingSystem2 = new InfraredHomingSystem();
+//
+//         GameObject instance2 = SpawnMissileOnPylon(prefab, PylonType.Pylon_far_left);
+//         if (instance2 != null)
+//         {
+//             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+//
+//             plane.AttachMissile(new Pylon(PylonType.Pylon_far_left, instance2.transform),
+//             new Missile(instance2.GetComponent<Rigidbody>(), infraredHomingSystem2, new SolidFuelEngine(38000.0, 12.0)));
+//
+//         }
+//
+//         GameObject prefab2 = Resources.Load<GameObject>("AIM-9"); // path without extension
+//         if (prefab2 == null)
+//         {
+//             Debug.LogError("Missile prefab not found");
+//             return;
+//         }
+//
+//         InfraredHomingSystem infraredHomingSystem3 = new InfraredHomingSystem();
+//
+//         GameObject instance3 = SpawnMissileOnPylon(prefab2, PylonType.Pylon11);
+//         if (instance3 != null)
+//         {
+//             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+//
+//             plane.AttachMissile(new Pylon(PylonType.Pylon11, instance3.transform),
+//             new Missile(instance3.GetComponent<Rigidbody>(), infraredHomingSystem3, new SolidFuelEngine(5200, 5.0)));
+//
+//         }
+//
+//         InfraredHomingSystem infraredHomingSystem4 = new InfraredHomingSystem();
+//
+//         GameObject instance4 = SpawnMissileOnPylon(prefab2, PylonType.Pylon);
+//         if (instance4 != null)
+//         {
+//             // build the Missile / attach it here, using instance.GetComponent<Rigidbody>()
+//
+//             plane.AttachMissile(new Pylon(PylonType.Pylon, instance4.transform),
+//             new Missile(instance4.GetComponent<Rigidbody>(), infraredHomingSystem4, new SolidFuelEngine(5200, 5.0)));
+//
+//         }
 
         if (playerCamera != null)
         {
@@ -438,10 +439,14 @@ public class PlayerControllerScript : MonoBehaviour
         FlightInput inp = source.input;
         if (applyAero)
         {
-            float thrust = Mathf.Abs((float)engine.ComputePropulsionForce()) * Mathf.Clamp01(source.input.throttle);   // forward only, scaled by throttle
-            lastThrust = thrust;
             plane.ComputeForces(inp);
-
+            lastThrust = engine != null ? (float)engine.ComputePropulsionForce() : 0f;
+            lastThrustVector = rb.rotation * Vector3.right * lastThrust;
+        }
+        else
+        {
+            lastThrust = 0f;
+            lastThrustVector = Vector3.zero;
         }
         UpdateHudData();
         gun.Tick(Time.fixedDeltaTime, Input.GetMouseButton(2), rb.linearVelocity);
@@ -487,6 +492,10 @@ public class PlayerControllerScript : MonoBehaviour
     {
         if (!showHud || rb == null) return;
 
+        bool abOn = engine != null && engine.AfterburnerEnabled;
+        float maxThrust = engine != null ? (float)engine.MaxThrust * (abOn ? 2f : 1f) : 0f;
+        float thrustFrac = maxThrust > 0f ? Mathf.Clamp01(lastThrust / maxThrust) : 0f;
+
         string text =
             $"Speed:      {hudSpeed,7:F1} m/s  ({hudSpeed * 3.6f:F0} km/h)\n" +
             $"Altitude:   {rb.position.y,7:F1} m\n" +
@@ -498,11 +507,20 @@ public class PlayerControllerScript : MonoBehaviour
             $"G-load:     {hudGSmooth,7:F2} g\n" +
             $"AoA / Slip: {hudAoA,6:F1}° / {hudSideslip,6:F1}°\n" +
             $"Throttle:   {source.input.throttle,5:F2}   Trim: {source.input.trim,5:F2}\n" +
-            $"Thrust:     {lastThrust,8:F0} N\n" +
+            $"Thrust:     {lastThrust,8:F0} / {maxThrust:F0} N  (AB {(abOn ? "ON" : "OFF")})\n" +
+            $"Thrust vec: {Fmt(lastThrustVector)} N\n" +
             $"Mass {rb.mass:F0} kg  LinDamp {rb.linearDamping:F2}  AngDamp {rb.angularDamping:F2}";
 
-        GUI.Box(new Rect(10, 10, 400, 235), GUIContent.none);
-        GUI.Label(new Rect(18, 14, 385, 230), text);
+        GUI.Box(new Rect(10, 10, 420, 268), GUIContent.none);
+        GUI.Label(new Rect(18, 14, 405, 240), text);
+
+        // Thrust bar
+        Rect barBg = new Rect(18, 250, 400, 16);
+        GUI.Box(barBg, GUIContent.none);
+        Color prevColor = GUI.color;
+        GUI.color = abOn ? new Color(1f, 0.55f, 0.1f) : new Color(0.2f, 0.85f, 1f);
+        GUI.DrawTexture(new Rect(barBg.x + 2, barBg.y + 2, (barBg.width - 4) * thrustFrac, barBg.height - 4), Texture2D.whiteTexture);
+        GUI.color = prevColor;
     }
 
     void OnDrawGizmos()
@@ -516,6 +534,14 @@ public class PlayerControllerScript : MonoBehaviour
 
         Gizmos.color = Color.red;                         // angular velocity axis
         Gizmos.DrawRay(com, rb.angularVelocity * 3f);
+
+        if (lastThrustVector.sqrMagnitude > 1e-4f)        // engine thrust vector
+        {
+            Vector3 thrustRay = lastThrustVector * debugRayScale;
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawRay(com, thrustRay);
+            Gizmos.DrawSphere(com + thrustRay, 0.15f);
+        }
 
         Gizmos.color = Color.yellow;                      // center of mass
         Gizmos.DrawSphere(com, 0.1f);

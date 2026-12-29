@@ -302,7 +302,7 @@ public class Airplane
         Debug.Log($"aileron={input.aileron:F2} wl.x={wl.x * Mathf.Rad2Deg:F0}");
         // ---------- Apply ----------
         SetThrottle(input.throttle);
-        float propulsionForce = (float)engine.ComputePropulsionForce();
+        float propulsionForce = -(float)engine.ComputePropulsionForce();
         rigidbody.AddForce(rot * Vector3.right * propulsionForce);
 
         wings[WingRole.LeftWing].ControlInput = aileron;
