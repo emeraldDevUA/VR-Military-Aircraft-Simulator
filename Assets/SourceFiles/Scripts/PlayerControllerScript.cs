@@ -433,7 +433,7 @@ public class PlayerControllerScript : MonoBehaviour
             maxOrbitDistance
         );
         Debug.Log($"InputSource mode = {source.mode}");
-        plane.UpdateAnimations(source.input);
+        plane.UpdateAnimations();
     }
 
     void LateUpdate()

@@ -231,6 +231,7 @@ public class Airplane
         holdActive = false;
     }
 
+	private FlightInput updatedInput = new FlightInput();
     public void ComputeForces(FlightInput input)
     {
         if (rigidbody == null) return;
@@ -348,6 +349,9 @@ public class Airplane
             FlapState.Landing => 0.7f,
             _ => 0f
         };
+		updatedInput.aileron = aileron;
+		updatedInput.elevator = elevator;
+		updatedInput.rudder = input.rudder;
 
         wings[WingRole.LeftWing].ControlInput = aileron + flapInput;
         wings[WingRole.RightWing].ControlInput = -aileron + flapInput;
@@ -386,14 +390,14 @@ public class Airplane
         // Additional forces from aircraft systems
     }
     // Visual updates
-    public void UpdateAnimations(FlightInput input)
+    public void UpdateAnimations()
     {
-        AnimateControlSurface(ControlSurface.Rudder, input);
-        AnimateControlSurface(ControlSurface.Elevator, input);
-        AnimateControlSurface(ControlSurface.LeftAileron, input);
-        AnimateControlSurface(ControlSurface.RightAileron, input);
-        AnimateControlSurface(ControlSurface.RightFlap, input);
-        AnimateControlSurface(ControlSurface.LeftFlap, input);
+        AnimateControlSurface(ControlSurface.Rudder, updatedInput);
+        AnimateControlSurface(ControlSurface.Elevator, updatedInput);
+        AnimateControlSurface(ControlSurface.LeftAileron, updatedInput);
+        AnimateControlSurface(ControlSurface.RightAileron, updatedInput);
+        AnimateControlSurface(ControlSurface.RightFlap, updatedInput);
+        AnimateControlSurface(ControlSurface.LeftFlap, updatedInput);
 
     }
 
