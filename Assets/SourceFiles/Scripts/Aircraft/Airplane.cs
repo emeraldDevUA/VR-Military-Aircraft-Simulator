@@ -40,12 +40,26 @@ public enum WingRole
     ElevatorWing
 }
 
+public struct HingeAxis
+{
+    public Transform pivot;
+    public Transform end;
+
+    public HingeAxis(Transform pivot, Transform end)
+    {
+        this.pivot = pivot;
+        this.end = end;
+    }
+}
+
 public enum ControlSurface
 {
     LeftAileron,
     RightAileron,
     Rudder,
-    Elevator
+    Elevator,
+	RightFlap,
+    LeftFlap
 }
 
 public enum FlapState
@@ -71,6 +85,7 @@ public class Airplane
     // Aircraft components
     private readonly Dictionary<WingRole, Wing> wings = new();
     private readonly Dictionary<ControlSurface, Transform> controlSurfaces = new();
+    private readonly Dictionary<ControlSurface, HingeAxis> hinges = new();
     private readonly Dictionary<Pylon, Missile> missiles = new();
 
     public bool rateDamping = true;      // untick to compare with the bare airframe
@@ -89,6 +104,10 @@ public class Airplane
         = LandingGearState.Down;
 
     public bool AirbrakeEnabled { get; private set; }
+
+    // Effective drag area (Cd × deployed airbrake area), in m².
+    // Tune this for the aircraft's airbrake size and drag characteristics.
+    public float AirbrakeDragArea { get; set; } = 1.5f;
 
     // Constructor
     public Airplane(LiquidFuelEngine engine, Gun gun, Rigidbody rigidbody)
@@ -110,6 +129,16 @@ public class Airplane
     {
         controlSurfaces[surface] = transform;
         restRotations[surface] = transform.localRotation;   // this line is the missing piece
+    }
+
+    public void AddHingeAxis(ControlSurface surface, HingeAxis hinge)
+    {
+        hinges[surface] = hinge;
+    }
+
+    public void AddHingeAxis(ControlSurface surface, Transform pivot, Transform end)
+    {
+        hinges[surface] = new HingeAxis(pivot, end);
     }
 
     public void AttachMissile(Pylon pylon, Missile missile)
@@ -143,6 +172,10 @@ public class Airplane
     public void SetAirbrake(bool enabled)
     {
         AirbrakeEnabled = enabled;
+    }
+
+    public void ToggleAirbrake(){
+        AirbrakeEnabled = !AirbrakeEnabled;
     }
 
     public Missile ReleaseLoad(PylonType type)
@@ -198,6 +231,7 @@ public class Airplane
         holdActive = false;
     }
 
+	private FlightInput updatedInput = new FlightInput();
     public void ComputeForces(FlightInput input)
     {
         if (rigidbody == null) return;
@@ -306,12 +340,38 @@ public class Airplane
         float propulsionForce = (float)engine.ComputePropulsionForce();
         rigidbody.AddForce(rot * Vector3.right * propulsionForce);
 
-        wings[WingRole.LeftWing].ControlInput = aileron;
-        wings[WingRole.RightWing].ControlInput = -aileron;
+        // Flaps are symmetric across both main wings; aileron remains differential.
+        // Wing.ControlInput is normalized and the Wing model turns positive input
+        // into additional lift (and the corresponding induced drag).
+        float flapInput = Flaps switch
+        {
+            FlapState.Takeoff => 0.35f,
+            FlapState.Landing => 0.7f,
+            _ => 0f
+        };
+		updatedInput.aileron = aileron;
+		updatedInput.elevator = elevator;
+		updatedInput.rudder = input.rudder;
+
+        wings[WingRole.LeftWing].ControlInput = aileron + flapInput;
+        wings[WingRole.RightWing].ControlInput = -aileron + flapInput;
         wings[WingRole.ElevatorWing].ControlInput = elevator;
         wings[WingRole.RudderWing].ControlInput = input.rudder;
 
         AtmosphereUtils.sampleAtmosphereCached(rigidbody.position.y, out _, out float airDensity);
+
+        if (AirbrakeEnabled && AirbrakeDragArea > 0f)
+        {
+            Vector3 airVelocity = rigidbody.linearVelocity;
+            float speedSquared = airVelocity.sqrMagnitude;
+            if (speedSquared > 0.0001f)
+            {
+                // Fd = 1/2 ρ v² (Cd A), opposite the aircraft's motion.
+                Vector3 airbrakeDrag = -0.5f * airDensity * AirbrakeDragArea
+                    * speedSquared * airVelocity.normalized;
+                rigidbody.AddForce(airbrakeDrag);
+            }
+        }
 
         foreach (Wing wing in wings.Values)
         {
@@ -330,12 +390,15 @@ public class Airplane
         // Additional forces from aircraft systems
     }
     // Visual updates
-    public void UpdateAnimations(FlightInput input)
+    public void UpdateAnimations()
     {
-        AnimateControlSurface(ControlSurface.Rudder, input);
-        AnimateControlSurface(ControlSurface.Elevator, input);
-        AnimateControlSurface(ControlSurface.LeftAileron, input);
-        AnimateControlSurface(ControlSurface.RightAileron, input);
+        AnimateControlSurface(ControlSurface.Rudder, updatedInput);
+        AnimateControlSurface(ControlSurface.Elevator, updatedInput);
+        AnimateControlSurface(ControlSurface.LeftAileron, updatedInput);
+        AnimateControlSurface(ControlSurface.RightAileron, updatedInput);
+        AnimateControlSurface(ControlSurface.RightFlap, updatedInput);
+        AnimateControlSurface(ControlSurface.LeftFlap, updatedInput);
+
     }
 
     private readonly Dictionary<ControlSurface, float> maxDeflection = new()
@@ -344,6 +407,9 @@ public class Airplane
         { ControlSurface.RightAileron, 20f },
         { ControlSurface.Rudder,       25f },
         { ControlSurface.Elevator,     25f },
+        { ControlSurface.LeftFlap,     25f },
+        { ControlSurface.RightFlap,     25f },
+
     };
 
     public void SetMaxDeflection(ControlSurface surface, float degrees)
@@ -357,9 +423,6 @@ public class Airplane
     }
 
     private readonly Dictionary<ControlSurface, Quaternion> restRotations = new();
-
-    public Transform rudderHingeBottom { get; set; }
-    public Transform rudderHingeTop { get; set; }
 
     private readonly Dictionary<ControlSurface, Vector3> restPositions = new();
     private readonly Dictionary<ControlSurface, Vector3> hingePivots = new();  // in parent space
@@ -382,21 +445,21 @@ public class Airplane
             restPositions[surface] = t.localPosition;
             currentAngles[surface] = 0f;
 
-            if (surface == ControlSurface.Rudder)
+            if (hinges.TryGetValue(surface, out HingeAxis hinge))
             {
-                if (rudderHingeBottom == null || rudderHingeTop == null)
+                if (hinge.pivot == null || hinge.end == null)
                 {
-                    Debug.LogError("Rudder hinge empties are not assigned");
+                    Debug.LogError($"Hinge transforms for '{surface}' are not assigned");
                     continue;
                 }
 
-                Vector3 p0 = ToParentSpace(parent, rudderHingeBottom.position);
-                Vector3 p1 = ToParentSpace(parent, rudderHingeTop.position);
+                Vector3 p0 = ToParentSpace(parent, hinge.pivot.position);
+                Vector3 p1 = ToParentSpace(parent, hinge.end.position);
                 Vector3 axis = p1 - p0;
 
                 if (axis.sqrMagnitude < 1e-8f)
                 {
-                    Debug.LogError("Rudder hinge empties are at the same position");
+                    Debug.LogError($"Hinge transforms for '{surface}' are at the same position");
                     continue;
                 }
 
@@ -423,12 +486,25 @@ public class Airplane
         float max = GetMaxDeflection(surface);
         float target;
 
+        float flapInput = Flaps switch
+        {
+            FlapState.Takeoff => 0.35f,
+            FlapState.Landing => 0.7f,
+            _ => 0f
+        };
+
         switch (surface)
         {
             case ControlSurface.LeftAileron: target = controlInput.aileron * max; break;
             case ControlSurface.RightAileron: target = -controlInput.aileron * max; break;
             case ControlSurface.Rudder: target = controlInput.rudder * max; break;
             case ControlSurface.Elevator: target = controlInput.elevator * max; break;
+
+            case ControlSurface.LeftFlap:
+            case ControlSurface.RightFlap:
+                target = flapInput * max;
+            break;
+
             default: return;
         }
 
@@ -443,7 +519,7 @@ public class Airplane
         t.localRotation = q * restRotations[surface];
         t.localPosition = pivot + q * (restPositions[surface] - pivot);
 
-        if (surface == ControlSurface.Rudder)
+        if (surface == ControlSurface.RightFlap)
         {
             Debug.Log($"[Rudder] target={target} angle={angle} max={max} " +
                       $"axis={hingeAxes[surface]} pivot={pivot} " +
