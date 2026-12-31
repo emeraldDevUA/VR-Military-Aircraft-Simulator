@@ -17,6 +17,23 @@ public class PlayerControllerScript : MonoBehaviour
     public Vector3 centerOfMass = new Vector3(-0.7f, 0f, 0f);       // local; X = forward
     public Vector3 inertiaTensor = new Vector3(51068.2f, 142238f, 105310f); // X = roll, Y = yaw, Z = pitch
 
+    [Header("Landing Gear")]
+    [Tooltip("Time in seconds for the landing gear to fully retract or extend.")]
+    public float landingGearTransitionDuration = 3f;
+    [Tooltip("Local offset (in the gear parent's space) applied to landing gear visuals when fully retracted.")]
+    public Vector3 landingGearRetractOffset = new Vector3(0f, 1.2f, 0f);
+    [Tooltip("Normalized gear progress (0 = Up, 1 = Down) at or below which gear visuals are hidden.")]
+    [Range(0f, 1f)]
+    public float landingGearHideProgress = 0.3f;
+    [Tooltip("Clip away any part of the retracting landing gear that rises above landingGearClipHeight in the gear root's local space.")]
+    public bool clipLandingGearToFuselage = true;
+    [Tooltip("Local Y height (in the gear root's space) above which retracting gear meshes are clipped off.")]
+    public float landingGearClipHeight = -0.25f;
+    [Tooltip("Optional explicit list of landing gear visual transforms to move. Auto-populated from F-2-landing* children if empty.")]
+    public Transform[] landingGearParts;
+    [Tooltip("Optional explicit list of landing gear colliders. Auto-populated from child WheelColliders if empty.")]
+    public WheelCollider[] landingGearColliders;
+
     public float engineThrust = 75000f;
     public float elevatorIncidenceDeg = 0f;   // stabilizer mounting angle; negative = leading edge down
     public float initialTrim = 0f;       // elevator trim at start; negative = nose up (the -7 deg stabilizer incidence already trims level flight)
@@ -216,6 +233,7 @@ public class PlayerControllerScript : MonoBehaviour
 
 
         plane.CacheHinges();
+        RegisterLandingGear();
 
         GameObject prefab = Resources.Load<GameObject>("AIM-120");
         if (prefab == null)
@@ -308,6 +326,41 @@ public class PlayerControllerScript : MonoBehaviour
         }
 
         hudLastVel = rb.linearVelocity;
+    }
+
+    private void RegisterLandingGear()
+    {
+        plane.LandingGearTransitionDuration = landingGearTransitionDuration;
+        plane.LandingGearRetractOffset = landingGearRetractOffset;
+        plane.LandingGearHideProgress = landingGearHideProgress;
+        plane.ClipLandingGearToFuselage = clipLandingGearToFuselage;
+        plane.LandingGearClipHeight = landingGearClipHeight;
+
+        Transform gearRoot = rb != null ? rb.transform : transform;
+
+        if (landingGearParts != null && landingGearParts.Length > 0)
+        {
+            foreach (Transform part in landingGearParts)
+                plane.AddLandingGearPart(part, gearRoot);
+        }
+        else
+        {
+            foreach (Transform child in gearRoot)
+            {
+                if (child.name.StartsWith("F-2-landing", System.StringComparison.OrdinalIgnoreCase)
+                    && child.GetComponentInChildren<WheelCollider>(true) == null)
+                {
+                    plane.AddLandingGearPart(child, gearRoot);
+                }
+            }
+        }
+
+        WheelCollider[] colliders = (landingGearColliders != null && landingGearColliders.Length > 0)
+            ? landingGearColliders
+            : gearRoot.GetComponentsInChildren<WheelCollider>(true);
+
+        foreach (WheelCollider wheel in colliders)
+            plane.AddLandingGearCollider(wheel);
     }
 
     /// <summary>
@@ -560,6 +613,11 @@ public class PlayerControllerScript : MonoBehaviour
 
         Gizmos.color = Color.yellow;                      // center of mass
         Gizmos.DrawSphere(com, 0.1f);
+    }
+
+    void OnDestroy()
+    {
+        plane?.DisposeLandingGearResources();
     }
 
     public bool TryGetPylon(PylonType type, out Pylon pylon)

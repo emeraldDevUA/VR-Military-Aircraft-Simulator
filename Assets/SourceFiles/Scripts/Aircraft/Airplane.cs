@@ -90,6 +90,25 @@ public class Airplane
     public LandingGearState LandingGear { get; private set; }
         = LandingGearState.Down;
 
+    public float LandingGearTransitionDuration { get; set; } = 3f;
+    public Vector3 LandingGearRetractOffset { get; set; } = new Vector3(0f, 1.5f, 0f);
+    public float LandingGearHideProgress { get; set; } = 0.3f; // Hide visuals at or below this progress (0 = Up, 1 = Down)
+    public bool ClipLandingGearToFuselage { get; set; } = true;
+    public float LandingGearClipHeight { get; set; } = -0.25f; // Local Y in gear root space above which retracting gear meshes disappear
+    public float LandingGearProgress { get; private set; } = 1f; // 0 = Up, 1 = Down
+    public bool IsLandingGearTransitioning { get; private set; }
+    public GearPosition GearState => gearPosition;
+
+    private static readonly Vector3 GearDownCenterOfMass = new Vector3(1.6f, 0.0f, 0.0f);
+    private static readonly Vector3 GearUpCenterOfMass = new Vector3(-0.001f, 0.036f, 0.0f);
+
+    private readonly List<Transform> landingGearTransforms = new();
+    private readonly List<Vector3> landingGearDownLocalPositions = new();
+    private readonly List<Renderer> landingGearRenderers = new();
+    private readonly List<LandingGearMeshClipper> landingGearClippers = new();
+    private readonly List<Collider> landingGearColliders = new();
+    private bool landingGearVisible = true;
+
     public bool AirbrakeEnabled { get; private set; }
 
     // Constructor
@@ -137,16 +156,146 @@ public class Airplane
         Flaps = state;
     }
 
-    public void SetLandingGear(LandingGearState state)
+    public void AddLandingGearPart(Transform part, Transform gearRoot = null)
     {
-        LandingGear = state;
+        if (part == null || landingGearTransforms.Contains(part))
+            return;
 
-        if(state == LandingGearState.Down){
-              rigidbody.centerOfMass = new Vector3(1.6f, 0.0f, 0.0f);
-        } else if(state == LandingGearState.Up){
-              rigidbody.centerOfMass = new Vector3(-0.001f, 0.036f, 0.0f);
+        landingGearTransforms.Add(part);
+        landingGearDownLocalPositions.Add(part.localPosition);
+
+        foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer != null && !landingGearRenderers.Contains(renderer))
+            {
+                renderer.enabled = landingGearVisible;
+                landingGearRenderers.Add(renderer);
+            }
         }
 
+        Transform root = gearRoot != null ? gearRoot : (part.parent != null ? part.parent : part);
+        foreach (MeshFilter mf in part.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf != null && mf.sharedMesh != null)
+            {
+                landingGearClippers.Add(new LandingGearMeshClipper(part, root, mf));
+            }
+        }
+    }
+
+    public void AddLandingGearCollider(Collider collider)
+    {
+        if (collider == null || landingGearColliders.Contains(collider))
+            return;
+
+        landingGearColliders.Add(collider);
+    }
+
+    public void SetLandingGear(LandingGearState state)
+    {
+        float targetProgress = state == LandingGearState.Down ? 1f : 0f;
+        LandingGear = state;
+
+        if (Mathf.Approximately(LandingGearProgress, targetProgress) || LandingGearTransitionDuration <= 0f)
+        {
+            CompleteLandingGearTransition(targetProgress);
+            return;
+        }
+
+        IsLandingGearTransitioning = true;
+        gearPosition = GearPosition.Transit;
+        SetLandingGearCollidersEnabled(false);
+    }
+
+    private void UpdateLandingGear(float deltaTime)
+    {
+        if (!IsLandingGearTransitioning)
+            return;
+
+        float targetProgress = LandingGear == LandingGearState.Down ? 1f : 0f;
+        if (LandingGearTransitionDuration <= 0f)
+        {
+            CompleteLandingGearTransition(targetProgress);
+            return;
+        }
+
+        float step = deltaTime / LandingGearTransitionDuration;
+        LandingGearProgress = Mathf.MoveTowards(LandingGearProgress, targetProgress, step);
+        ApplyLandingGearState(LandingGearProgress);
+
+        if (Mathf.Approximately(LandingGearProgress, targetProgress))
+        {
+            CompleteLandingGearTransition(targetProgress);
+        }
+    }
+
+    private void CompleteLandingGearTransition(float targetProgress)
+    {
+        LandingGearProgress = targetProgress;
+        ApplyLandingGearState(targetProgress);
+        IsLandingGearTransitioning = false;
+        bool isDown = LandingGear == LandingGearState.Down;
+        gearPosition = isDown ? GearPosition.DownAndLocked : GearPosition.Up;
+        SetLandingGearCollidersEnabled(isDown);
+    }
+
+    private void ApplyLandingGearState(float progress)
+    {
+        if (rigidbody != null)
+        {
+            rigidbody.centerOfMass = Vector3.Lerp(GearUpCenterOfMass, GearDownCenterOfMass, progress);
+        }
+
+        Vector3 offset = LandingGearRetractOffset * (1f - progress);
+        for (int i = 0; i < landingGearTransforms.Count; i++)
+        {
+            Transform t = landingGearTransforms[i];
+            if (t != null)
+                t.localPosition = landingGearDownLocalPositions[i] + offset;
+        }
+
+        bool visible = progress > LandingGearHideProgress;
+        landingGearVisible = visible;
+
+        if (!ClipLandingGearToFuselage || Mathf.Approximately(progress, 1f))
+        {
+            for (int i = 0; i < landingGearClippers.Count; i++)
+                landingGearClippers[i].RestoreOriginal(visible);
+            SetLandingGearVisualsVisible(visible);
+        }
+        else
+        {
+            for (int i = 0; i < landingGearClippers.Count; i++)
+                landingGearClippers[i].UpdateClip(LandingGearClipHeight, visible);
+        }
+    }
+
+    public void DisposeLandingGearResources()
+    {
+        for (int i = 0; i < landingGearClippers.Count; i++)
+            landingGearClippers[i].Dispose();
+        landingGearClippers.Clear();
+    }
+
+    private void SetLandingGearVisualsVisible(bool visible)
+    {
+        landingGearVisible = visible;
+        for (int i = 0; i < landingGearRenderers.Count; i++)
+        {
+            Renderer renderer = landingGearRenderers[i];
+            if (renderer != null)
+                renderer.enabled = visible;
+        }
+    }
+
+    private void SetLandingGearCollidersEnabled(bool enabled)
+    {
+        for (int i = 0; i < landingGearColliders.Count; i++)
+        {
+            Collider col = landingGearColliders[i];
+            if (col != null)
+                col.enabled = enabled;
+        }
     }
 
     public void SetAirbrake(bool enabled)
@@ -349,6 +498,7 @@ public class Airplane
         AnimateControlSurface(ControlSurface.Elevator, input);
         AnimateControlSurface(ControlSurface.LeftAileron, input);
         AnimateControlSurface(ControlSurface.RightAileron, input);
+        UpdateLandingGear(Time.deltaTime);
     }
 
     private readonly Dictionary<ControlSurface, float> maxDeflection = new()
@@ -476,7 +626,7 @@ public class Airplane
     [SerializeField] LayerMask groundMask = ~0;          // exclude the aircraft's own layer
     [SerializeField] float internalFuelKg = 3200f;       // ~7000 lb, F-16 internal fuel
     [SerializeField] float bingoFuelKg = 400f;
-    [SerializeField] GearPosition gearPosition = GearPosition.Up;
+    [SerializeField] GearPosition gearPosition = GearPosition.DownAndLocked;
 
     float fuelKg;
     float hudGLat;

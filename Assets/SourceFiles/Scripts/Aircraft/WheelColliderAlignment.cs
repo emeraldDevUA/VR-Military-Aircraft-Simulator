@@ -28,6 +28,8 @@ public class WheelColliderAlignment : MonoBehaviour
     public KeyCode brakeKey = KeyCode.B;
     public bool braking;
 
+    private bool[] wasWheelEnabled;
+
     void Awake()
     {
         if (flipVisuals180Y)
@@ -37,6 +39,9 @@ public class WheelColliderAlignment : MonoBehaviour
             wheels = GetComponentsInChildren<WheelCollider>(true);
 
         ApplyAlignment();
+        wasWheelEnabled = new bool[wheels.Length];
+        for (int i = 0; i < wheels.Length; i++)
+            wasWheelEnabled[i] = wheels[i] != null && wheels[i].enabled;
     }
 
     void FlipVisualChildren180Y()
@@ -61,11 +66,27 @@ public class WheelColliderAlignment : MonoBehaviour
     void FixedUpdate()
     {
         if (wheels == null) return;
+        if (wasWheelEnabled == null || wasWheelEnabled.Length != wheels.Length)
+            wasWheelEnabled = new bool[wheels.Length];
 
         float torque = braking ? 0f : wakeMotorTorque;
-        foreach (WheelCollider wheel in wheels)
+        for (int i = 0; i < wheels.Length; i++)
         {
+            WheelCollider wheel = wheels[i];
             if (wheel == null) continue;
+
+            if (!wheel.enabled)
+            {
+                wasWheelEnabled[i] = false;
+                continue;
+            }
+
+            if (!wasWheelEnabled[i])
+            {
+                wheel.steerAngle = forwardSteerAngle;
+                wasWheelEnabled[i] = true;
+            }
+
             wheel.motorTorque = torque;
             wheel.brakeTorque = 0f;
         }
@@ -74,7 +95,7 @@ public class WheelColliderAlignment : MonoBehaviour
         {
             foreach (WheelCollider wheel in mainWheels)
             {
-                if (wheel != null)
+                if (wheel != null && wheel.enabled)
                     wheel.brakeTorque = mainBrakeTorque;
             }
         }
@@ -83,12 +104,12 @@ public class WheelColliderAlignment : MonoBehaviour
             // Fallback when mainWheels isn't explicitly assigned: brake every wheel except noseWheel.
             foreach (WheelCollider wheel in wheels)
             {
-                if (wheel != null && wheel != noseWheel)
+                if (wheel != null && wheel.enabled && wheel != noseWheel)
                     wheel.brakeTorque = mainBrakeTorque;
             }
         }
 
-        if (noseWheel != null)
+        if (noseWheel != null && noseWheel.enabled)
             noseWheel.brakeTorque = 0f;
     }
 
