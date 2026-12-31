@@ -8,6 +8,12 @@ public class RadarOrb : MonoBehaviour
     public float Area => m_area;
     public Vector3 Position => transform.position;
 
+     private static readonly System.Collections.Generic.List<RadarOrb> s_active = new();
+     public static System.Collections.Generic.IReadOnlyList<RadarOrb> Active => s_active;
+
+     private void OnEnable() => s_active.Add(this);
+     private void OnDisable() => s_active.Remove(this);
+
     // Call once per radar sweep, not every frame
     public Vector3 GetNoisyData(Vector3 radarPosition, RadarSettings s)
     {

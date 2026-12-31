@@ -4,7 +4,6 @@ using UnityEngine;
 public class Radar : MonoBehaviour
 {
     [SerializeField] private RadarSettings m_settings;
-    [SerializeField] private List<RadarOrb> m_targets = new List<RadarOrb>();
     [SerializeField, Min(0.05f)] private float m_scanInterval = 1f; // seconds
 
     private readonly Dictionary<RadarOrb, Vector3> m_readings = new Dictionary<RadarOrb, Vector3>();
@@ -27,11 +26,12 @@ public class Radar : MonoBehaviour
         if (m_settings == null) return;
 
         m_readings.Clear();
-        foreach (RadarOrb target in m_targets)
+        foreach (RadarOrb target in RadarOrb.Active)
         {
-            if (target == null || !target.isActiveAndEnabled) continue;
             m_readings[target] = target.GetNoisyData(transform.position, m_settings);
+            Debug.Log("Item processed");
         }
+
     }
 
     // Red spheres show where the radar thinks the targets are
