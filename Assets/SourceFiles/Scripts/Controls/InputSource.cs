@@ -23,6 +23,34 @@ public class InputSource : MonoBehaviour
     public string rudderAxis = "Rudder";
     public string throttleAxis = "Throttle";
 
+    public string hatXAxis = "HatX";
+    public string hatYAxis = "HatY";
+
+    private int m_hatDirection = -1;
+    private float m_hatTime;
+
+    void ReadTargetSelector()
+    {
+        Vector2 hat = new Vector2(SafeAxis(hatXAxis), SafeAxis(hatYAxis));
+
+        // Released hat: keep the last selected slot
+        if (hat.magnitude < 0.5f) { m_hatDirection = -1; return; }
+
+        // 0 = up, then clockwise in 45 degree steps up to 7 = up-left
+        float angle = Mathf.Atan2(hat.x, hat.y) * Mathf.Rad2Deg;
+        int direction = (Mathf.RoundToInt(angle / 45f) + 8) % 8;
+
+        if (direction != m_hatDirection)
+        {
+            m_hatDirection = direction;
+            m_hatTime = 0f;
+        }
+
+        // A short hold stops diagonals from flickering to a neighbor on release
+        m_hatTime += Time.deltaTime;
+        if (m_hatTime >= 0.1f) TargetSlot = direction;
+    }
+
     [Header("Joystick tuning")]
     [Range(0f, 0.5f)] public float deadzone = 0.08f;
     public bool invertElevator = true;   // stick back = pull up (nose up) on most setups
@@ -108,6 +136,14 @@ public class InputSource : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- Joystick
+    [Header("Target selector")]
+    [Tooltip("Raw axis value of each selector position, in order")]
+    public float[] targetPositions = { -1f, -0.714f, -0.429f, -0.143f, 0.143f, 0.429f, 0.714f, 1f };
+
+    public const int TargetSlotCount = 8;
+
+    /// <summary>Selected slot 0..7, or -1 if the selector hasn't reported a position.</summary>
+    public int TargetSlot { get; private set; } = -1;
 
     void ReadJoystick()
     {
@@ -124,6 +160,8 @@ public class InputSource : MonoBehaviour
         // Trim still via keyboard so you can tune out any residual drift
         if (Input.GetKey(trimUp)) input.trim += trimRate * Time.deltaTime;
         if (Input.GetKey(trimDown)) input.trim -= trimRate * Time.deltaTime;
+
+        ReadTargetSelector();
     }
 
     /// <summary>Reads joystick buttons 0..11 into held / pressed / released arrays.</summary>

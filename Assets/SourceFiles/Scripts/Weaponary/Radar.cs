@@ -9,6 +9,7 @@ public class Radar : MonoBehaviour
     private readonly Dictionary<RadarOrb, Vector3> m_readings = new Dictionary<RadarOrb, Vector3>();
     private float m_timer;
 
+
     // Latest noisy position of each target
     public IReadOnlyDictionary<RadarOrb, Vector3> Readings => m_readings;
 
@@ -29,7 +30,6 @@ public class Radar : MonoBehaviour
         foreach (RadarOrb target in RadarOrb.Active)
         {
             m_readings[target] = target.GetNoisyData(transform.position, m_settings);
-            Debug.Log("Item processed");
         }
 
     }

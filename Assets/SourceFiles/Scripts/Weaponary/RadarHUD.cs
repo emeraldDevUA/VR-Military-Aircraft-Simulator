@@ -7,8 +7,16 @@ public class RadarHud : MonoBehaviour
     [SerializeField] private Color m_color = Color.red;
     [SerializeField, Min(8f)] private float m_diameter = 40f; // pixels
 
+    [SerializeField] private Color m_selectedColor = Color.yellow;
+
+    [SerializeField] private InputSource m_input;
+
+    // Null when nothing is selected
+    public RadarOrb Selected { get; private set; }
+
     private Radar m_radar;
     private Texture2D m_ring;
+    private int m_lastSlot = -1;
 
     private void Awake()
     {
@@ -18,24 +26,61 @@ public class RadarHud : MonoBehaviour
 
     private void OnDestroy() => Destroy(m_ring);
 
+    private void Update()
+    {
+        if (Selected == null || !Selected.isActiveAndEnabled) Selected = null;
+        if (m_input == null || m_input.TargetSlot < 0) return;
+
+        // Reselect only when the selector moves or the selection is lost,
+        // so a lock doesn't jump when other orbs appear or disappear
+        int slot = m_input.TargetSlot;
+        if (slot == m_lastSlot && Selected != null) return;
+
+        m_lastSlot = slot;
+        Selected = OrbInSlot(slot);
+    }
+
+    // Slots follow the order in which the detected orbs registered
+    private RadarOrb OrbInSlot(int slot)
+    {
+        int index = 0;
+        foreach (RadarOrb orb in RadarOrb.Active)
+        {
+            if (!m_radar.Readings.ContainsKey(orb)) continue;
+            if (index == slot) return orb;
+            index++;
+        }
+        return null;
+    }
+
     private void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint) return;
-
         Camera cam = m_camera != null ? m_camera : Camera.main;
         if (cam == null) return;
 
-        Color previous = GUI.color;
-        GUI.color = m_color;
+        if (Event.current.type != EventType.Repaint) return;
 
+        Color previous = GUI.color;
         foreach (var reading in m_radar.Readings)
         {
+            bool selected = reading.Key == Selected;
+            float size = selected ? m_diameter * 1.5f : m_diameter;
             Vector2 p = ToGuiPoint(cam, reading.Value);
-            GUI.DrawTexture(new Rect(p.x - m_diameter / 2f, p.y - m_diameter / 2f,
-                                     m_diameter, m_diameter), m_ring);
+
+            GUI.color = selected ? m_selectedColor : m_color;
+            GUI.DrawTexture(new Rect(p.x - size / 2f, p.y - size / 2f, size, size), m_ring);
+            GUI.Label(new Rect(p.x + size / 2f, p.y - 10f, 30f, 20f), SlotLabel(reading.Key));
         }
 
         GUI.color = previous;
+    }
+
+    // Selector position (1-8) for an orb, or empty if it is beyond the eighth
+    private string SlotLabel(RadarOrb orb)
+    {
+        for (int slot = 0; slot < InputSource.TargetSlotCount; slot++)
+            if (OrbInSlot(slot) == orb) return (slot + 1).ToString();
+        return "";
     }
 
     private Vector2 ToGuiPoint(Camera cam, Vector3 world)
