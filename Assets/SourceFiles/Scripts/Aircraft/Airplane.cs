@@ -140,6 +140,13 @@ public class Airplane
     public void SetLandingGear(LandingGearState state)
     {
         LandingGear = state;
+
+        if(state == LandingGearState.Down){
+              rigidbody.centerOfMass = new Vector3(1.6f, 0.0f, 0.0f);
+        } else if(state == LandingGearState.Up){
+              rigidbody.centerOfMass = new Vector3(-0.001f, 0.036f, 0.0f);
+        }
+
     }
 
     public void SetAirbrake(bool enabled)

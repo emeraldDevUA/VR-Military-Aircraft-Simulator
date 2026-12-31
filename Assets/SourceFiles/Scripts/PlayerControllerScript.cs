@@ -379,6 +379,16 @@ public class PlayerControllerScript : MonoBehaviour
             }
         }
 
+        if (source.buttonPressed[8])
+        {
+            if(plane.LandingGear == LandingGearState.Down){
+                plane.SetLandingGear(LandingGearState.Up);
+            }else{
+                plane.SetLandingGear(LandingGearState.Down);
+            }
+        }
+
+
         float scroll = Input.GetAxis("Mouse ScrollWheel");
 
         targetOrbitDistance = Mathf.Clamp(
