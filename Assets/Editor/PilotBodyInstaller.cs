@@ -356,7 +356,7 @@ public static class PilotBodyInstaller
         Vector3[] Body()
         {
             skin.BakeMesh(baked, true);
-            return baked.vertices.Select(p => rig.InverseTransformPoint(skin.transform.TransformPoint(p))).Where(p => Mathf.Abs(p.x) < 0.12f).ToArray();
+            return baked.vertices.Select(p => rig.InverseTransformPoint(skin.transform.TransformPoint(p))).Where(p => Mathf.Abs(p.x) < 0.1f).ToArray();
         }
         for (int i = 0; i < 8; i++)
         {

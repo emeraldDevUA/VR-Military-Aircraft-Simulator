@@ -154,7 +154,7 @@ public class CockpitControlsPlayTests
         Assert.IsNotNull(c.centreToggle, "centre toggle");
         Assert.IsNotNull(c.guardCover, "guard cover");
         Assert.IsNotNull(c.guardedSwitch, "guarded switch");
-        Assert.AreEqual(12, c.knobs.Count, "knobs");
+        Assert.AreEqual(20, c.knobs.Count, "knobs");
         Assert.AreEqual(84, c.buttons.Count, "buttons");
 
         log = new List<string>();

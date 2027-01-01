@@ -1,0 +1,3864 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2623057384050329611
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5179943263643936742}
+  - component: {fileID: 4152216362951867552}
+  m_Layer: 0
+  m_Name: F2A_Cockpit_Feedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5179943263643936742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2623057384050329611}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4152216362951867552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2623057384050329611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63c1b4df92b214d38b23dc0e3dba9bcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: F2A.Feedback::F2ControlFeedback
+  showGlow: 1
+  colour: {r: 0.25, g: 0.9, b: 0.82, a: 1}
+  pressedColour: {r: 1, g: 1, b: 1, a: 1}
+  glowStrength: 1
+  showNames: 1
+  nameDelay: 0.5
+  nameSize: 0.65
+  nameSeconds: 4
+  glowMaterial: {fileID: 2100000, guid: 4901991d6b49c484e9475ac35115ec85, type: 2}
+  haloMaterial: {fileID: 2100000, guid: af91cc6705f3d42bd8a6238b79c8c7a9, type: 2}
+  labelMaterial: {fileID: 2100000, guid: 9ed15b1d53fc54b7a80783d3d124b466, type: 2}
+  parts:
+  - part: Control_Stick
+    title: EJECTION HANDLE
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.045
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.020384, y: 0.257403, z: 0}
+    restRotation: {x: -0.7071069, y: 0, z: 0, w: 0.7071067}
+  - part: Ejection_Safety_Lever
+    title: EJECTION SAFETY
+    words:
+    - LOCKED
+    - ARMED
+    positions:
+    - 0
+    - -125
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.965, y: 0.318, z: -0.2115}
+    restRotation: {x: -0.00000003774895, y: 0, z: -0, w: 1}
+  - part: Landing_Gear_Handle
+    title: LANDING GEAR
+    words:
+    - UP
+    - DN
+    positions:
+    - 0
+    - -40
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1015, y: 0.3434, z: -0.251}
+    restRotation: {x: -0.00000003774895, y: 0, z: -0, w: 1}
+  - part: Side_Stick
+    title: SIDE STICK
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.89244, y: 0.28474, z: 0.25491}
+    restRotation: {x: -0.00000003774895, y: 0, z: -0, w: 1}
+  - part: Side_Stick_Paddle
+    title: PADDLE SWITCH
+    words:
+    - RELEASED
+    - PRESSED
+    positions:
+    - 0
+    - -10
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -0.030350208, y: 0.069850005, z: -0.00020998716}
+    restRotation: {x: 0, y: -0, z: -0, w: 1}
+  - part: Side_Stick_Trigger
+    title: TRIGGER
+    words:
+    - RELEASED
+    - PULLED
+    positions:
+    - 0
+    - 10
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -0.05504036, y: 0.15302001, z: -0.00022000074}
+    restRotation: {x: 0, y: -0, z: -0, w: 1}
+  - part: Throttle
+    title: THROTTLE
+    words:
+    - IDLE
+    - MIL
+    - MAX
+    positions:
+    - 8
+    - -18
+    - -28
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.72, y: 0.31, z: -0.42}
+    restRotation: {x: -0.7071069, y: 0, z: 0, w: 0.7071067}
+  - part: VR_Armrest_Right_Handle
+    title: ARMREST
+    words:
+    - STOWED
+    - DEPLOYED
+    positions:
+    - 0
+    - 62
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8000855, y: 0.31391272, z: 0.4044927}
+    restRotation: {x: 0.0065988256, y: 0.9692549, z: -0.24457626, w: 0.026150811}
+  - part: VR_Canopy_JETTISON_Handle
+    title: CANOPY JETTISON
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.06
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.8688183, y: 0.32396364, z: -0.39727017}
+    restRotation: {x: -0.2916751, y: 0.11678808, z: 0.03590685, w: 0.94868165}
+  - part: VR_Canopy_Manual_Handle
+    title: MANUAL CANOPY CONTROL
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.946, y: 0.42000002, z: -0.3224}
+    restRotation: {x: -0.09533419, y: 0.06070711, z: 0.0036860788, w: 0.9935857}
+  - part: VR_Canopy_Switch
+    title: CANOPY
+    words:
+    - OPEN
+    - HOLD
+    - CLOSE
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.74794, y: 0.43136698, z: -0.31973213}
+    restRotation: {x: -0.17363453, y: 0.0123513965, z: -0.0021778832, w: 0.9847303}
+  - part: VR_Canopy_Utility_Light_L
+    title: LEFT UTILITY LIGHT
+    words:
+    - STOWED
+    - IN USE
+    positions:
+    - 0
+    - 73.1
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.0357485, y: 0.90099776, z: -0.13023281}
+    restRotation: {x: -0.19640207, y: 0.9635239, z: -0.175818, w: -0.04621571}
+  - part: VR_Canopy_Utility_Light_R
+    title: RIGHT UTILITY LIGHT
+    words:
+    - STOWED
+    - IN USE
+    positions:
+    - 0
+    - 73.1
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.0357485, y: 0.90099776, z: 0.13023281}
+    restRotation: {x: 0.17581804, y: -0.046215784, z: 0.19640207, w: 0.9635239}
+  - part: VR_Central_Button_COM1
+    title: COM 1
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.005900002
+    restPosition: {x: -6.057322, y: 0.6873676, z: -0.0255998}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Central_Button_COM2
+    title: COM 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0059000016
+    restPosition: {x: -6.058145, y: 0.6717385, z: -0.0255998}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Central_Button_STPT
+    title: STPT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0059000016
+    restPosition: {x: -6.0590506, y: 0.6545464, z: -0.0255998}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Central_Key_AA
+    title: A/A MODE
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0557117, y: 0.71794, z: -0.045999803}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Central_Key_AG
+    title: A/G MODE
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0566688, y: 0.6997652, z: -0.045999803}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Central_Key_R1_C1.001
+    title: ICP 1 IFF
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.058621, y: 0.68743604, z: -0.009430509}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R1_C2.001
+    title: ICP 2 TCN-V
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.058621, y: 0.68743604, z: 0.009428989}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R1_C3.001
+    title: ICP 3 DLS
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.058621, y: 0.68743604, z: 0.028288495}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R1_C4.001
+    title: ICP RCL
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.058621, y: 0.68743604, z: 0.04871962}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R2_C1.001
+    title: ICP 4 FLCS
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.059444, y: 0.6718069, z: -0.009430505}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R2_C2.001
+    title: ICP 5 CRUS
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.059444, y: 0.6718069, z: 0.009429}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R2_C3.001
+    title: ICP 6 MARK
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.059444, y: 0.6718069, z: 0.028288506}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R2_C4.001
+    title: ICP ENTR
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.059444, y: 0.6718069, z: 0.04871963}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R3_C1.001
+    title: ICP 7 UPDT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0603495, y: 0.6546148, z: -0.009430505}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R3_C2.001
+    title: ICP 8
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0603495, y: 0.6546148, z: 0.009429}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R3_C3.001
+    title: ICP 9 LIST
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0603495, y: 0.6546148, z: 0.028288506}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Key_R3_C4.001
+    title: ICP 0 M-SEL
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.0603495, y: 0.6546148, z: 0.048719637}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_01.001
+    title: HUD BRT
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0054
+    restPosition: {x: -6.0625005, y: 0.6327866, z: -0.045577876}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_02.001
+    title: HUD CON
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0054
+    restPosition: {x: -6.0625005, y: 0.6327866, z: -0.022003502}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_03.001
+    title: HUD SYM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0054000006
+    restPosition: {x: -6.0625005, y: 0.6327866, z: -0.001572378}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_04.001
+    title: HUD LVL
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0054
+    restPosition: {x: -6.0625005, y: 0.6327866, z: 0.020430379}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_05.001
+    title: HUD DPR
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0054
+    restPosition: {x: -6.0625005, y: 0.6327866, z: 0.042433135}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Round_06.001
+    title: ICP DEC/INC
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.004576585
+    restPosition: {x: -6.061348, y: 0.65466744, z: -0.045577884}
+    restRotation: {x: 0.018602252, y: 0.70686203, z: -0.01860225, w: 0.7068621}
+  - part: VR_Central_Toggle_DCS
+    title: ICP DCS
+    words:
+    - UP
+    - CENTER
+    - DOWN
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.055332, y: 0.6766629, z: -0.043999802}
+    restRotation: {x: 0.018602254, y: 0.706862, z: -0.018602246, w: 0.7068622}
+  - part: VR_Eyebrow_L_RESET_Button
+    title: MASTER CAUTION RESET
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.125548, y: 0.73415685, z: -0.148}
+    restRotation: {x: -0.09229172, y: 0.7010579, z: 0.09229171, w: 0.701058}
+  - part: VR_Gauge_R_Standby_CAGE_Knob
+    title: STBY ADI CAGE
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.006
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0053500007
+    restPosition: {x: -6.2435946, y: 0.48517036, z: 0.14656737}
+    restRotation: {x: -0.09229636, y: 0.7010573, z: 0.092296354, w: 0.7010574}
+  - part: VR_LeftAux_ALT_GEAR_Handle
+    title: ALT GEAR
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.03
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.953843, y: 0.2702435, z: -0.42696536}
+    restRotation: {x: -0.10015365, y: 0.6488806, z: 0.45155433, w: 0.60417044}
+  - part: VR_LeftAux_ALT_GEAR_RESET_Button
+    title: ALT GEAR RESET
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0043000006
+    restPosition: {x: -0, y: 0, z: 0.00000047683716}
+    restRotation: {x: -0.000000014901161, y: -0.00000001490116, z: -0.000000033527613, w: 1}
+  - part: VR_LeftAux_BRAKE_CHAN_Switch
+    title: BRAKE CHANNEL
+    words:
+    - CHAN 1
+    - CHAN 2
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.0841727, y: 0.3592977, z: -0.31390432}
+    restRotation: {x: -0.35416168, y: 0.55556977, z: 0.3782524, w: 0.6502591}
+  - part: VR_LeftAux_CMDS_CH_Switch
+    title: CMDS CHAFF
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.017114, y: 0.2897126, z: -0.29681495}
+    restRotation: {x: -0.35416168, y: 0.55556977, z: 0.3782524, w: 0.6502591}
+  - part: VR_LeftAux_CMDS_FL_Switch
+    title: CMDS FLARE
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.01891, y: 0.28788233, z: -0.2783925}
+    restRotation: {x: -0.35416168, y: 0.55556977, z: 0.3782524, w: 0.6502591}
+  - part: VR_LeftAux_CMDS_JETT_Switch
+    title: CMDS JETT
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.989996, y: 0.27051836, z: -0.33242577}
+    restRotation: {x: -0.14856923, y: 0.6418844, z: 0.1992918, w: 0.7253926}
+  - part: VR_LeftAux_CMDS_MODE_Knob
+    title: CMDS MODE
+    words:
+    - OFF
+    - STBY
+    - MAN
+    - SEMI
+    - AUTO
+    - BYP
+    positions:
+    - -90
+    - -60
+    - -30
+    - 0
+    - 30
+    - 60
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.9965305, y: 0.26100186, z: -0.27141052}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_CMDS_O1_Switch
+    title: CMDS O1
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.013523, y: 0.2933731, z: -0.33365983}
+    restRotation: {x: -0.35416168, y: 0.55556977, z: 0.3782524, w: 0.6502591}
+  - part: VR_LeftAux_CMDS_O2_Switch
+    title: CMDS O2
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.015319, y: 0.29154286, z: -0.31523737}
+    restRotation: {x: -0.35416168, y: 0.55556977, z: 0.3782524, w: 0.6502591}
+  - part: VR_LeftAux_CMDS_PRGM_Knob
+    title: CMDS PRGM
+    words:
+    - BIT
+    - 1
+    - 2
+    - 3
+    - 4
+    positions:
+    - -99
+    - -66
+    - -34
+    - 0
+    - 32
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.993993, y: 0.2647306, z: -0.30330312}
+    restRotation: {x: -0.16188507, y: 0.63629395, z: 0.39156824, w: 0.6446686}
+  - part: VR_LeftAux_DN_LOCK_REL_Button
+    title: DN LOCK REL
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0070000007
+    restPosition: {x: -6.06881, y: 0.33254758, z: -0.27467903}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_EJECTION_SAFETY_Latch
+    title: EJECTION SAFETY LATCH
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - 25
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.014663219, y: 0.06805314, z: 0}
+    restRotation: {x: -0.095069595, y: 0.70068645, z: 0.09506954, w: 0.7006868}
+  - part: VR_LeftAux_EMER_STORES_JETT_Button
+    title: EMER STORES JETTISON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.005200001
+    restPosition: {x: -6.1171203, y: 0.3891142, z: -0.32172558}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_GND_JETT_Switch
+    title: GND JETT
+    words:
+    - ENABLE
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.0776706, y: 0.35992837, z: -0.34985778}
+    restRotation: {x: -0.14856923, y: 0.6418844, z: 0.1992918, w: 0.7253926}
+  - part: VR_LeftAux_HOOK_Lever
+    title: HOOK
+    words:
+    - UP
+    - DN
+    positions:
+    - 0
+    - -58
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.129343, y: 0.40407178, z: -0.2992188}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_IEWS_THREAT_Key
+    title: IEWS THREAT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.9703627, y: 0.2588311, z: -0.39194873}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_JETTISON_Button
+    title: JETTISON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0048
+    restPosition: {x: -5.9665236, y: 0.23789795, z: -0.3038974}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_JETTISON_ENABLE_Switch
+    title: JETTISON ENABLE
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.9665747, y: 0.23498963, z: -0.2680463}
+    restRotation: {x: -0.14856923, y: 0.6418844, z: 0.1992918, w: 0.7253926}
+  - part: VR_LeftAux_LIGHT_Switch
+    title: LANDING/TAXI LIGHT
+    words:
+    - LANDING
+    - OFF
+    - TAXI
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.057637, y: 0.33094177, z: -0.30525035}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_PARKING_BRAKE_Switch
+    title: PARK BRAKE/ANTI SKID
+    words:
+    - PARKING BRAKE
+    - ANTI SKID
+    - OFF
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.055238, y: 0.33510154, z: -0.33539715}
+    restRotation: {x: -0.25415713, y: 0.60537666, z: 0.2919794, w: 0.6954648}
+  - part: VR_LeftAux_RF_Switch
+    title: RF SWITCH
+    words:
+    - NORM
+    - QUIET
+    - SILENT
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.961379, y: 0.24599749, z: -0.35065013}
+    restRotation: {x: -0.14856923, y: 0.6418844, z: 0.1992918, w: 0.7253926}
+  - part: VR_LeftAux_STORES_CONFIG_Knob
+    title: STORES CONFIG
+    words:
+    - I
+    - II
+    - III
+    positions:
+    - 0
+    - 46
+    - 92
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.054839, y: 0.33693564, z: -0.36748454}
+    restRotation: {x: -0.47049236, y: 0.45794508, z: -0.0029715847, w: 0.7542642}
+  - part: VR_LeftConsole_ANTI_G_TEST_Button
+    title: ANTI-G TEST
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0073999995
+    restPosition: {x: -5.3586745, y: 0.19362675, z: -0.25186312}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AUDIO1_COMM_1_Knob
+    title: COMM 1 VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.009750002
+    restPosition: {x: -5.7616396, y: 0.21934251, z: -0.3129582}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_AUDIO1_COMM_1_MODE_Knob
+    title: COMM 1 MODE
+    words:
+    - OFF
+    - SQL
+    - GD
+    positions:
+    - -40
+    - 0
+    - 40
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.727871, y: 0.2178806, z: -0.3129582}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AUDIO1_COMM_2_Knob
+    title: COMM 2 VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.009750002
+    restPosition: {x: -5.761824, y: 0.21507679, z: -0.28285953}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_AUDIO1_COMM_2_MODE_Knob
+    title: COMM 2 MODE
+    words:
+    - OFF
+    - SQL
+    - GD
+    positions:
+    - -40
+    - 0
+    - 40
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.728056, y: 0.21361488, z: -0.28285953}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AUDIO1_MSL_Knob
+    title: MSL VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.008250001
+    restPosition: {x: -5.7322307, y: 0.20966248, z: -0.25375098}
+    restRotation: {x: -0.65416026, y: -0.042996854, z: -0.082070865, w: 0.7506597}
+  - part: VR_LeftConsole_AUDIO1_SECURE_VOICE_Knob
+    title: SECURE VOICE VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.00975
+    restPosition: {x: -5.7620087, y: 0.21081106, z: -0.2527609}
+    restRotation: {x: -0.6367559, y: -0.15593728, z: -0.2111747, w: 0.725004}
+  - part: VR_LeftConsole_AUDIO2_HF_Knob
+    title: HF VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0070006624
+    restPosition: {x: -5.691726, y: 0.21350418, z: -0.29315645}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_AUDIO2_HF_MODE_Knob
+    title: HF MODE
+    words:
+    - LSB
+    - USB
+    - AM
+    positions:
+    - -48
+    - 0
+    - 48
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6629534, y: 0.21225853, z: -0.29315645}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AUDIO2_HOT_MIC_Switch
+    title: HOT MIC/CIPHER
+    words:
+    - HOT MIC
+    - OFF
+    - CIPHER
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.6637177, y: 0.21772508, z: -0.31561667}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AUDIO2_ILS_Knob
+    title: ILS VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0070006633
+    restPosition: {x: -5.691989, y: 0.20744236, z: -0.25038466}
+    restRotation: {x: -0.64299864, y: 0.12777737, z: 0.115010686, w: 0.74632317}
+  - part: VR_LeftConsole_AUDIO2_INTERCOM_Knob
+    title: INTERCOM VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.008750001
+    restPosition: {x: -5.6909947, y: 0.2165372, z: -0.31474036}
+    restRotation: {x: -0.57469934, y: -0.31542838, z: -0.39162406, w: 0.645644}
+  - part: VR_LeftConsole_AUDIO2_TACAN_Knob
+    title: TACAN VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0070006633
+    restPosition: {x: -5.691858, y: 0.21047327, z: -0.27177057}
+    restRotation: {x: -0.6367559, y: -0.15593728, z: -0.2111747, w: 0.725004}
+  - part: VR_LeftConsole_AUDIO2_THREAT_Knob
+    title: THREAT VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0070006624
+    restPosition: {x: -5.6630845, y: 0.20922762, z: -0.27177057}
+    restRotation: {x: -0.6479235, y: -0.099847026, z: -0.14718285, w: 0.7406503}
+  - part: VR_LeftConsole_AUDIO2_VMS_Knob
+    title: VMS VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.007000663
+    restPosition: {x: -5.6632156, y: 0.20619671, z: -0.25038466}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_AVTR_C_MFD_Key
+    title: AVTR SOURCE C MFD
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6254616, y: 0.21934806, z: -0.35451716}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AVTR_DIM_Knob
+    title: AVTR DIM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0055000014
+    restPosition: {x: -5.60568, y: 0.21849167, z: -0.35451716}
+    restRotation: {x: -0.3154284, y: 0.5746993, z: 0.6456441, w: 0.39162397}
+  - part: VR_LeftConsole_AVTR_EVENT_Button
+    title: AVTR EVENT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.004750001
+    restPosition: {x: -5.6099753, y: 0.22331686, z: -0.38719004}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AVTR_HUD_Key
+    title: AVTR SOURCE HUD
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.665624, y: 0.22108679, z: -0.35451716}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AVTR_L_MFD_Key
+    title: AVTR SOURCE L MFD
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6522365, y: 0.2205072, z: -0.35451716}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AVTR_R_MFD_Key
+    title: AVTR SOURCE R MFD
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6388493, y: 0.21992764, z: -0.35451716}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_AVTR_Switch
+    title: AVTR
+    words:
+    - ON
+    - AUTO
+    - OFF
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.65882, y: 0.22795856, z: -0.38683188}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_ECM_1_Key
+    title: ECM KEY 1
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6267376, y: 0.21414901, z: -0.3175126}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_2_Key
+    title: ECM KEY 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6268206, y: 0.21224065, z: -0.3040474}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_3_Key
+    title: ECM KEY 3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.626903, y: 0.2103323, z: -0.29058224}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_4_Key
+    title: ECM KEY 4
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6269855, y: 0.20842396, z: -0.27711704}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_5_Key
+    title: ECM KEY 5
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.605757, y: 0.21324073, z: -0.3175126}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_6_Key
+    title: ECM KEY 6
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.60584, y: 0.21133237, z: -0.3040474}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_BIT_Button
+    title: ECM BIT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0035000006
+    restPosition: {x: -5.608894, y: 0.20553197, z: -0.2622657}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_DIM_Knob
+    title: ECM DIM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.005250001
+    restPosition: {x: -5.629963, y: 0.20439158, z: -0.24781044}
+    restRotation: {x: -0.3643164, y: 0.54502106, z: 0.6090549, w: 0.44640535}
+  - part: VR_LeftConsole_ECM_FRM_Key
+    title: ECM FRM
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.6059227, y: 0.20942402, z: -0.29058224}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_SPL_Key
+    title: ECM SPL
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.606005, y: 0.20751567, z: -0.27711704}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ECM_Switch
+    title: ECM
+    words:
+    - OPR
+    - STBY
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.6088877, y: 0.20567602, z: -0.2479031}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_ELEC_CAUTION_RESET_Button
+    title: ELEC CAUTION RESET
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0065000006
+    restPosition: {x: -5.550169, y: 0.21524496, z: -0.34857664}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_ELEC_MAIN_PWR_Switch
+    title: MAIN PWR
+    words:
+    - MAIN
+    - BATT
+    - OFF
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4986954, y: 0.21582483, z: -0.35019866}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_ELEC_VOLTMETER_Knob
+    title: AC VOLTS
+    words:
+    - OFF
+    - MAIN
+    - STBY
+    - EPU
+    positions:
+    - 0
+    - 40
+    - 80
+    - 120
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.485217, y: 0.21735345, z: -0.3832297}
+    restRotation: {x: -0.62941533, y: 0.18333218, z: 0.17961943, w: 0.7334593}
+  - part: VR_LeftConsole_EPU_Guard
+    title: EPU COVER
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - -100
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.6529245, y: 0.23467542, z: -0.42952678}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_EPU_Switch
+    title: EPU
+    words:
+    - ON
+    - NORM
+    - OFF
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.639454, y: 0.23370576, z: -0.42958155}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_EP_MODE_Switch
+    title: EP MODE
+    words:
+    - OP
+    - TRAIN
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.923351, y: 0.23645034, z: -0.3670512}
+    restRotation: {x: 0.0116105825, y: 0.5366296, z: 0.8435406, w: 0.018250806}
+  - part: VR_LeftConsole_EXT_LT_AERIAL_REFUELING_Knob
+    title: AERIAL REFUELING LIGHT
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.008250002
+    restPosition: {x: -5.39484, y: 0.202145, z: -0.30367616}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_EXT_LT_ANTI_COLL_Knob
+    title: ANTI-COLLISION LIGHT
+    words:
+    - OFF
+    - 1
+    - 2
+    - 3
+    - 4
+    - A
+    positions:
+    - 0
+    - 36
+    - 72
+    - 108
+    - 144
+    - 180
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4226303, y: 0.20759371, z: -0.3335768}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_EXT_LT_COVERT_Switch
+    title: COVERT LIGHTS
+    words:
+    - IR
+    - VIS
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.3940935, y: 0.20088574, z: -0.27880174}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_EXT_LT_FLASH_Switch
+    title: POSITION LIGHTS
+    words:
+    - FLASH
+    - STEADY
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.422709, y: 0.20577972, z: -0.30454403}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_EXT_LT_FORM_Knob
+    title: FORM LIGHTS
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.008250001
+    restPosition: {x: -5.3946686, y: 0.20610201, z: -0.3315966}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_EXT_LT_FUSELAGE_Switch
+    title: FUSELAGE LIGHTS
+    words:
+    - BRT
+    - OFF
+    - DIM
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.423026, y: 0.19845502, z: -0.25286144}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_EXT_LT_MASTER_Switch
+    title: EXT LIGHTS MASTER
+    words:
+    - NORM
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.394253, y: 0.19720936, z: -0.25286144}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_EXT_LT_WING_TAIL_Switch
+    title: WING/TAIL LIGHTS
+    words:
+    - BRT
+    - OFF
+    - DIM
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.422867, y: 0.20213139, z: -0.27880174}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_FLAPS_ALT_Switch
+    title: ALT FLAPS
+    words:
+    - EXTEND
+    - NORM
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.711395, y: 0.2273771, z: -0.36905667}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_FLAPS_LE_Switch
+    title: LE FLAPS
+    words:
+    - AUTO
+    - LOCK
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.711267, y: 0.2303238, z: -0.3898485}
+    restRotation: {x: -0.5290559, y: 0.3910789, z: 0.5865324, w: 0.4723737}
+  - part: VR_LeftConsole_FLAPS_MANUAL_PITCH_Switch
+    title: MANUAL PITCH
+    words:
+    - OVRD
+    - NORM
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.7115307, y: 0.22423393, z: -0.3468787}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_FLCP_1_Key
+    title: FLCP KEY 1
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.3777823, y: 0.21697527, z: -0.4033546}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_2_Key
+    title: FLCP KEY 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.390071, y: 0.21750727, z: -0.4033546}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_3_Key
+    title: FLCP KEY 3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4026594, y: 0.21805224, z: -0.4033546}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_4_Key
+    title: FLCP KEY 4
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4152474, y: 0.21859722, z: -0.4033546}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_AUX_Switch
+    title: FLCP AUX
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.3949046, y: 0.21683344, z: -0.38004747}
+    restRotation: {x: -0.5366296, y: 0.0116104875, z: -0.018250842, w: 0.8435406}
+  - part: VR_LeftConsole_FLCP_BIT_Button
+    title: FLCP BIT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0018000001
+    restPosition: {x: -5.438946, y: 0.2191452, z: -0.3999883}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_BRT_CONT_Knob
+    title: FLCP BRT CONT
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0058000013
+    restPosition: {x: -5.3437405, y: 0.214897, z: -0.3990972}
+    restRotation: {x: -0.47347802, y: -0.45342353, z: -0.54538476, w: 0.52228457}
+  - part: VR_LeftConsole_FLCP_FLCS_RESET_Switch
+    title: FLCS RESET
+    words:
+    - RESET
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.35744, y: 0.2152115, z: -0.38004747}
+    restRotation: {x: -0.5366296, y: 0.0116104875, z: -0.018250842, w: 0.8435406}
+  - part: VR_LeftConsole_FLCP_L1_Key
+    title: FLCP LINE SEL L1
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.3382974, y: 0.22039716, z: -0.4394928}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_L2_Key
+    title: FLCP LINE SEL L2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.3389673, y: 0.2187954, z: -0.42800778}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_L3_Key
+    title: FLCP LINE SEL L3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.3396387, y: 0.21716557, z: -0.41632473}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_R1_Key
+    title: FLCP LINE SEL R1
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4385033, y: 0.22474934, z: -0.4395918}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_R2_Key
+    title: FLCP LINE SEL R2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4386754, y: 0.22308385, z: -0.42780975}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_R3_Key
+    title: FLCP LINE SEL R3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4389443, y: 0.22149286, z: -0.41652277}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FLCP_SYSTEM_BIT_Key
+    title: FLCS BIT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4246893, y: 0.21551952, z: -0.37880042}
+    restRotation: {x: -0.6554184, y: 0.0141806, z: -0.01633423, w: 0.7549562}
+  - part: VR_LeftConsole_FUEL_AIR_REFUEL_Switch
+    title: AIR REFUEL
+    words:
+    - OPEN
+    - CLOSE
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.5123425, y: 0.21040174, z: -0.30976674}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_FUEL_BINGO_Knob
+    title: BINGO FUEL
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0077507338
+    restPosition: {x: -5.511681, y: 0.20256057, z: -0.2709785}
+    restRotation: {x: -0.6000038, y: -0.2641397, z: -0.333862, w: 0.6773196}
+  - part: VR_LeftConsole_FUEL_ENG_FEED_Knob
+    title: ENG FEED
+    words:
+    - OFF
+    - NORM
+    - AFT
+    - FWD
+    positions:
+    - -60
+    - 0
+    - 60
+    - 120
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.5475073, y: 0.2096646, z: -0.31008697}
+    restRotation: {x: -0.56051856, y: 0.33999008, z: 0.36333236, w: 0.6619783}
+  - part: VR_LeftConsole_FUEL_MASTER_Guard
+    title: FUEL MASTER COVER
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - -100
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.489854, y: 0.20503461, z: -0.27049395}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_FUEL_MASTER_Switch
+    title: FUEL MASTER
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.476383, y: 0.20406495, z: -0.27054873}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_FUEL_REFUEL_SEL_Knob
+    title: REFUEL SEL
+    words:
+    - ALL
+    - INT ONLY
+    positions:
+    - 0
+    - 76
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.476074, y: 0.2065721, z: -0.31008697}
+    restRotation: {x: -0.5828698, y: 0.30006188, z: 0.31626981, w: 0.6857106}
+  - part: VR_LeftConsole_FUEL_TANK_INERTING_Switch
+    title: TANK INERTING
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.550553, y: 0.20636235, z: -0.2696682}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_START_AB_RESET_Switch
+    title: AB RESET
+    words:
+    - RESET
+    - NORM
+    - ENG DATA
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.770131, y: 0.23242876, z: -0.3858713}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_START_ENG_CONT_Guard
+    title: ENG CONT COVER
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - -100
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8243523, y: 0.23312071, z: -0.36630967}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_START_ENG_CONT_Switch
+    title: ENG CONT
+    words:
+    - PRI
+    - SEC
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8108816, y: 0.23215103, z: -0.36636445}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_START_JFS_Switch
+    title: JFS
+    words:
+    - START 1
+    - OFF
+    - START 2
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.856094, y: 0.23284382, z: -0.36108962}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_START_MAX_POWER_Switch
+    title: MAX POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.769938, y: 0.22764058, z: -0.35220832}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_TEST_EPU_GEN_Switch
+    title: EPU/GEN TEST
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.3426023, y: 0.20420048, z: -0.31998202}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_TEST_FIRE_OHEAT_Button
+    title: FIRE & OHEAT TEST
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0042000012
+    restPosition: {x: -5.3621497, y: 0.20583993, z: -0.33966583}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TEST_FLCS_PWR_Switch
+    title: FLCS PWR TEST
+    words:
+    - TEST
+    - NORM
+    - MAINT
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.342702, y: 0.20189923, z: -0.30374458}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TEST_MAL_IND_LTS_Button
+    title: MAL & IND LTS TEST
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0042000012
+    restPosition: {x: -5.341369, y: 0.2049403, z: -0.33966583}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TEST_OXY_QTY_Switch
+    title: OXY QTY TEST
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.3637824, y: 0.2051174, z: -0.31998202}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_TEST_PROBE_HEAT_Switch
+    title: PROBE HEAT
+    words:
+    - ON
+    - OFF
+    - TEST
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.363882, y: 0.20281616, z: -0.30374458}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TRIM_AP_DISC_Switch
+    title: TRIM/AP DISC
+    words:
+    - DISC
+    - NORM
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.5527563, y: 0.2294606, z: -0.4316713}
+    restRotation: {x: -0.3678301, y: 0.54547584, z: 0.44656333, w: 0.60641444}
+  - part: VR_LeftConsole_TRIM_PITCH_Knob
+    title: PITCH TRIM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0077499994
+    restPosition: {x: -5.4957075, y: 0.22473131, z: -0.43199152}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TRIM_ROLL_Knob
+    title: ROLL TRIM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0077499994
+    restPosition: {x: -5.522682, y: 0.22589912, z: -0.43199152}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_TRIM_YAW_Knob
+    title: YAW TRIM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.4691324, y: 0.22358082, z: -0.43199152}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_Throttle_ANT_ELEV_Knob
+    title: ANT ELEV
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.013900005
+    restPosition: {x: 0.010352135, y: -0.10489896, z: 0.07437187}
+    restRotation: {x: -0.13037537, y: 0.23999573, z: 0.66513324, w: 0.6949836}
+  - part: VR_LeftConsole_Throttle_COMM_Switch
+    title: COMM SWITCH
+    words:
+    - VHF
+    - CENTER
+    - UHF
+    positions:
+    - -10
+    - 0
+    - 10
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: 0.033476353, y: -0.1289028, z: 0.0633979}
+    restRotation: {x: 0.2976602, y: 0.2591758, z: 0.6033604, w: 0.69295204}
+  - part: VR_LeftConsole_Throttle_CURSOR_Button
+    title: CURSOR/ENABLE
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.011600003
+    restPosition: {x: 0.04099989, y: -0.164, z: 0.057000022}
+    restRotation: {x: 0.5331522, y: 0.39468843, z: 0.44524142, w: 0.60143983}
+  - part: VR_LeftConsole_Throttle_DOG_FIGHT_Switch
+    title: DOG FIGHT/MSL OVRD
+    words:
+    - FORWARD
+    - CENTER
+    - AFT
+    positions:
+    - -0.004
+    - 0
+    - 0.004
+    slides: 1
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.002043724, y: -0.18179594, z: 0.05206103}
+    restRotation: {x: 0.67920625, y: -0.018202033, z: -0.019655935, w: 0.7334584}
+  - part: VR_LeftConsole_Throttle_FRICTION_Knob
+    title: THROTTLE FRICTION
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.009500002
+    restPosition: {x: -5.8218384, y: 0.24495034, z: -0.43650526}
+    restRotation: {x: -0.56051856, y: 0.33999008, z: 0.36333236, w: 0.6619783}
+  - part: VR_LeftConsole_Throttle_MAN_RNG_Knob
+    title: MAN RNG/UNCAGE
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012816775
+    restPosition: {x: 0.011505604, y: -0.10129553, z: 0.080497675}
+    restRotation: {x: -0.13037537, y: 0.23999573, z: 0.66513324, w: 0.6949836}
+  - part: VR_LeftConsole_Throttle_SPD_BRK_Switch
+    title: SPD BRK
+    words:
+    - LEFT
+    - CENTER
+    - RIGHT
+    positions:
+    - 0.003
+    - 0
+    - -0.003
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 1, z: 0}
+    roundRadius: 0
+    restPosition: {x: 0.043258667, y: -0.13613898, z: 0.04232289}
+    restRotation: {x: -0.046766035, y: 0.8308335, z: 0.07064058, w: 0.55003506}
+  - part: VR_LeftConsole_UHF_FREQ_1_Knob
+    title: UHF FREQ DIGIT 1
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.874206, y: 0.22486247, z: -0.3175126}
+    restRotation: {x: -0.16702649, y: 0.6339373, z: 0.72120816, w: 0.22379558}
+  - part: VR_LeftConsole_UHF_FREQ_2_Knob
+    title: UHF FREQ DIGIT 2
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.8743505, y: 0.22152285, z: -0.29394853}
+    restRotation: {x: 0.33998987, y: 0.56051874, z: 0.66197836, w: -0.36333224}
+  - part: VR_LeftConsole_UHF_FREQ_3_Knob
+    title: UHF FREQ DIGIT 3
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.874495, y: 0.21818323, z: -0.27038443}
+    restRotation: {x: -0.56636685, y: 0.33015588, z: 0.3517239, w: 0.6682185}
+  - part: VR_LeftConsole_UHF_FREQ_4_Knob
+    title: UHF FREQ DIGIT 4
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.8746395, y: 0.21484363, z: -0.24682035}
+    restRotation: {x: -0.3643164, y: 0.54502106, z: 0.6090549, w: 0.44640535}
+  - part: VR_LeftConsole_UHF_FUNCTION_Knob
+    title: UHF FUNCTION
+    words:
+    - OFF
+    - MAIN
+    - BOTH
+    - ADF
+    positions:
+    - -86
+    - -48
+    - 0
+    - 38
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.8462844, y: 0.22244467, z: -0.30899787}
+    restRotation: {x: -0.34507358, y: 0.5574034, z: 0.62426335, w: 0.4248776}
+  - part: VR_LeftConsole_UHF_MODE_Knob
+    title: UHF MODE
+    words:
+    - MNL
+    - PRESET
+    - GRD
+    positions:
+    - -54
+    - 0
+    - 54
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.8476105, y: 0.21493872, z: -0.25573114}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_UHF_PRESET_Knob
+    title: UHF PRESET CHANNEL
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.006300001
+    restPosition: {x: -5.9125504, y: 0.22697236, z: -0.3206809}
+    restRotation: {x: -0.45342362, y: 0.473478, z: 0.52228475, w: 0.54538447}
+  - part: VR_LeftConsole_UHF_SQUELCH_Switch
+    title: UHF SQUELCH
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.834989, y: 0.21978474, z: -0.2796112}
+    restRotation: {x: 0.0116105825, y: 0.5366296, z: 0.8435406, w: 0.018250806}
+  - part: VR_LeftConsole_UHF_VOL_Knob
+    title: UHF VOLUME
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.006000568
+    restPosition: {x: -5.85424, y: 0.21902145, z: -0.28246352}
+    restRotation: {x: -0.62941533, y: 0.18333218, z: 0.17961943, w: 0.7334593}
+  - part: VR_Left_Keys_F_ACK_Key
+    title: F-ACK
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1341453, y: 0.61010945, z: -0.2487643}
+    restRotation: {x: -0.019244513, y: 0.7066955, z: 0.16493984, w: 0.6877544}
+  - part: VR_Left_Keys_IDENT_Key
+    title: IFF IDENT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.130182, y: 0.5953698, z: -0.2519881}
+    restRotation: {x: -0.019244513, y: 0.7066955, z: 0.16493984, w: 0.6877544}
+  - part: VR_Left_Keys_VOICE_Key
+    title: VOICE
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1262183, y: 0.5806302, z: -0.2552119}
+    restRotation: {x: -0.019244513, y: 0.7066955, z: 0.16493984, w: 0.6877544}
+  - part: VR_Left_Keys_VTR_Key
+    title: VTR
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.122255, y: 0.56589055, z: -0.2584357}
+    restRotation: {x: -0.019244513, y: 0.7066955, z: 0.16493984, w: 0.6877544}
+  - part: VR_Left_Misc_ALTN_REL_Button
+    title: ALTN REL
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.005100001
+    restPosition: {x: -6.19722, y: 0.5213086, z: -0.22983535}
+    restRotation: {x: -0.094032265, y: 0.7142511, z: 0.09052491, w: 0.68761075}
+  - part: VR_Left_Misc_IFT_CO_Switch
+    title: IFT C/O
+    words:
+    - C/O
+    - NORM
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0, y: -0.00000011920929, z: 0.004009247}
+    restRotation: {x: 0.14780937, y: -3.7519504e-10, z: -4.70833e-10, w: 0.9890159}
+  - part: VR_Left_Misc_MASTER_ARM_Switch
+    title: MASTER ARM
+    words:
+    - ARM
+    - OFF
+    - SIMULATE
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.000000059604645, y: 0.00000059604645, z: 0.004310131}
+    restRotation: {x: 0.000000018626455, y: 0.0000000026775528, z: 0.0000000011641534, w: 1}
+  - part: VR_Left_Misc_PITCH_Switch
+    title: A/P PITCH
+    words:
+    - BARO
+    - ATT
+    - RALT
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: 0.000000014901161, y: 0.00000035762787, z: 0.004128933}
+    restRotation: {x: -0.000000014901161, y: 4.365574e-11, z: -5.820764e-11, w: 1}
+  - part: VR_Left_Misc_ROLL_Switch
+    title: A/P ROLL
+    words:
+    - HDG
+    - ATT
+    - STRG
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.000000014901161, y: 0, z: 0.00412941}
+    restRotation: {x: -0.000000014901161, y: 4.365574e-11, z: -5.820764e-11, w: 1}
+  - part: VR_Left_Panel_Guarded_01_Actuator
+    title: DRAG CHUTE
+    words:
+    - NORM/REL
+    - DEPLOY
+    positions:
+    - 0
+    - -40
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.212781, y: 0.573665, z: -0.23718444}
+    restRotation: {x: -0.094032265, y: 0.7142511, z: 0.09052491, w: 0.68761075}
+  - part: VR_Left_Panel_Guarded_01_Guard
+    title: DRAG CHUTE COVER
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - -90
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.214601, y: 0.5866359, z: -0.23724523}
+    restRotation: {x: -0.094032265, y: 0.7142511, z: 0.09052491, w: 0.68761075}
+  - part: VR_Left_Panel_Round_01
+    title: IFT C/O
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.202639, y: 0.53444, z: -0.24654055}
+    restRotation: {x: -0.094032034, y: 0.71425116, z: 0.09052473, w: 0.68761075}
+  - part: VR_Left_Panel_Round_02
+    title: MASTER ARM
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.191891, y: 0.49371317, z: -0.24765608}
+    restRotation: {x: -0.09312497, y: 0.71747875, z: 0.088855594, w: 0.68458503}
+  - part: VR_Left_Panel_Round_03
+    title: A/P PITCH
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.174775, y: 0.43492177, z: -0.24814239}
+    restRotation: {x: -0.09205195, y: 0.6977055, z: 0.09292753, w: 0.7043422}
+  - part: VR_Left_Panel_Round_04
+    title: A/P ROLL
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1743007, y: 0.4341062, z: -0.27420542}
+    restRotation: {x: -0.09205195, y: 0.6977055, z: 0.09292753, w: 0.7043422}
+  - part: VR_Left_Panel_Status_Display
+    title: A/P
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1848826, y: 0.4658244, z: -0.2528384}
+    restRotation: {x: -0.093124956, y: 0.71747875, z: 0.08885561, w: 0.68458503}
+  - part: VR_Lower_Control_Knob_BCN
+    title: BCN
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0057500005
+    restPosition: {x: -6.1372905, y: 0.3844897, z: 0.051100414}
+    restRotation: {x: -0.27641556, y: 0.65084124, z: 0.27641547, w: 0.6508415}
+  - part: VR_Lower_Control_Knob_CRS
+    title: CRS SET
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.007750001
+    restPosition: {x: -6.1372905, y: 0.3844897, z: 0.00000041380068}
+    restRotation: {x: -0.27641556, y: 0.65084124, z: 0.27641547, w: 0.6508415}
+  - part: VR_Lower_Control_Knob_HDG
+    title: HDG SET
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.007750001
+    restPosition: {x: -6.1372905, y: 0.3844897, z: -0.051799588}
+    restRotation: {x: -0.27641556, y: 0.65084124, z: 0.27641547, w: 0.6508415}
+  - part: VR_Lower_Control_Knob_L.001
+    title: INSTR MODE
+    words:
+    - TACAN
+    - NAV
+    - VOR/ILS
+    positions:
+    - 0
+    - 55
+    - 110
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1154714, y: 0.3617687, z: -0.051760156}
+    restRotation: {x: -0.27641565, y: 0.65084124, z: 0.27641553, w: 0.65084153}
+  - part: VR_Lower_Control_Knob_R.001
+    title: FUEL QTY SEL
+    words:
+    - TEST
+    - NORM
+    - RSVR
+    - INT WING
+    - EXT WING
+    - EXT CTR
+    positions:
+    - -44
+    - 0
+    - 42
+    - 94
+    - 136
+    - 180
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1154714, y: 0.3617687, z: 0.051127046}
+    restRotation: {x: -0.27641565, y: 0.65084124, z: 0.27641553, w: 0.65084153}
+  - part: VR_Lower_Control_Switch_C_Lever.002
+    title: EXT FUEL TRANS
+    words:
+    - NORM
+    - WING FIRST
+    positions:
+    - -17
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0, y: 0, z: 0.0021004677}
+    restRotation: {x: 0, y: 8.881784e-16, z: -4.440892e-15, w: 1}
+  - part: VR_Lower_MFD_Button_01.001
+    title: LOWER MFD BRT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1643343, y: 0.4204554, z: -0.06885041}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_02.001
+    title: LOWER MFD 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1729064, y: 0.43530202, z: -0.06885045}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_03.001
+    title: LOWER MFD 3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.181478, y: 0.4501486, z: -0.06885049}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_04.001
+    title: LOWER MFD 4
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1900496, y: 0.4649952, z: -0.06885052}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_05.001
+    title: LOWER MFD 5
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.199574, y: 0.48149145, z: -0.06885056}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_06.001
+    title: LOWER MFD 6
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2081456, y: 0.49633807, z: -0.0688506}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_07.001
+    title: LOWER MFD GAIN
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2167172, y: 0.5111847, z: -0.06885064}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_08.001
+    title: LOWER MFD CON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1643343, y: 0.4204554, z: 0.06885181}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_09.001
+    title: LOWER MFD 9
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1729064, y: 0.43530202, z: 0.06885177}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_10.001
+    title: LOWER MFD 10
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.181478, y: 0.4501486, z: 0.06885174}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_11.001
+    title: LOWER MFD 11
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1900496, y: 0.4649952, z: 0.06885171}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_12.001
+    title: LOWER MFD 12
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.199574, y: 0.48149145, z: 0.06885165}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_13.001
+    title: LOWER MFD 13
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2081456, y: 0.49633807, z: 0.06885162}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_14.001
+    title: LOWER MFD SYM
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2167172, y: 0.5111847, z: 0.068851575}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_15.001
+    title: LOWER MFD 15
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.225289, y: 0.52603126, z: -0.03633766}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_16.001
+    title: LOWER MFD 16
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.225289, y: 0.52603126, z: -0.019124879}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_17.001
+    title: LOWER MFD 17
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.225289, y: 0.52603126, z: 0.00000043387413}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_18.001
+    title: LOWER MFD 18
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.225289, y: 0.52603126, z: 0.017213209}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_19.001
+    title: LOWER MFD 19
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.225289, y: 0.52603126, z: 0.036338516}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_20.001
+    title: LOWER MFD 20
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1567154, y: 0.4072584, z: -0.036337346}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_21.001
+    title: LOWER MFD 21
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1567154, y: 0.4072584, z: -0.019124568}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_22.001
+    title: LOWER MFD 22
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1567154, y: 0.4072584, z: 0.0000007300347}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_23.001
+    title: LOWER MFD 23
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1567154, y: 0.4072584, z: 0.017213508}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_Lower_MFD_Button_24.001
+    title: LOWER MFD 24
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.1567154, y: 0.4072584, z: 0.03633882}
+    restRotation: {x: -0.18301305, y: 0.68301255, z: 0.18301299, w: 0.6830128}
+  - part: VR_MFD_L_Button_01.004
+    title: LEFT MFD BRT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.230619, y: 0.5769972, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_02.004
+    title: LEFT MFD 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.234541, y: 0.5916332, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_03.004
+    title: LEFT MFD 3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.238463, y: 0.6062692, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_04.004
+    title: LEFT MFD 4
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.242385, y: 0.6209052, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_05.004
+    title: LEFT MFD 5
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.246307, y: 0.6355412, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_06.004
+    title: LEFT MFD 6
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.250229, y: 0.6501782, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_07.004
+    title: LEFT MFD GAIN
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.25415, y: 0.66481423, z: -0.211194}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_08.004
+    title: LEFT MFD CON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.230619, y: 0.5769972, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_09.004
+    title: LEFT MFD 9
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.234541, y: 0.5916332, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_10.004
+    title: LEFT MFD 10
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.238463, y: 0.6062692, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_11.004
+    title: LEFT MFD 11
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.242385, y: 0.6209052, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_12.004
+    title: LEFT MFD 12
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.246307, y: 0.6355412, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_13.004
+    title: LEFT MFD 13
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.250229, y: 0.6501782, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_14.004
+    title: LEFT MFD SYM
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.25415, y: 0.66481423, z: -0.099499}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_15.004
+    title: LEFT MFD 15
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412823, z: -0.184994}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_16.004
+    title: LEFT MFD 16
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412823, z: -0.169825}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_17.004
+    title: LEFT MFD 17
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412823, z: -0.154657}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_18.004
+    title: LEFT MFD 18
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412823, z: -0.139488}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_19.002
+    title: LEFT MFD 19
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412823, z: -0.12432}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_20.002
+    title: LEFT MFD 20
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.5663522, z: -0.184994}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_21.002
+    title: LEFT MFD 21
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.5663522, z: -0.169825}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_22.002
+    title: LEFT MFD 22
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.5663522, z: -0.154657}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_23.002
+    title: LEFT MFD 23
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.5663522, z: -0.139488}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_L_Button_24.002
+    title: LEFT MFD 24
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.5663522, z: -0.12432}
+    restRotation: {x: -0.09229582, y: 0.7010574, z: 0.09229581, w: 0.70105743}
+  - part: VR_MFD_R_Button_01.001
+    title: RIGHT MFD BRT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2306185, y: 0.576996, z: 0.0994983}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_02.001
+    title: RIGHT MFD 2
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2345405, y: 0.5916322, z: 0.09949826}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_03.001
+    title: RIGHT MFD 3
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2384624, y: 0.6062684, z: 0.09949821}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_04.001
+    title: RIGHT MFD 4
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.242384, y: 0.62090456, z: 0.099498175}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_05.001
+    title: RIGHT MFD 5
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.246306, y: 0.6355407, z: 0.09949813}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_06.001
+    title: RIGHT MFD 6
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.250228, y: 0.65017694, z: 0.099498086}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_07.001
+    title: RIGHT MFD GAIN
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2541494, y: 0.6648131, z: 0.09949804}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_08.001
+    title: RIGHT MFD CON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2306185, y: 0.5769961, z: 0.21119413}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_09.001
+    title: RIGHT MFD 9
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2345405, y: 0.59163225, z: 0.21119408}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_10.001
+    title: RIGHT MFD 10
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2384624, y: 0.60626847, z: 0.21119404}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_11.001
+    title: RIGHT MFD 11
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.242384, y: 0.6209046, z: 0.211194}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_12.001
+    title: RIGHT MFD 12
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.246306, y: 0.63554084, z: 0.21119396}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_13.001
+    title: RIGHT MFD 13
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.250228, y: 0.650177, z: 0.21119392}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_14.001
+    title: RIGHT MFD SYM
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2541494, y: 0.66481316, z: 0.21119387}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_15.001
+    title: RIGHT MFD 15
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.256645, y: 0.67412704, z: 0.12431931}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_16.001
+    title: RIGHT MFD 16
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.67412704, z: 0.13948788}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_17.001
+    title: RIGHT MFD 17
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.256645, y: 0.6741271, z: 0.15465645}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_18.001
+    title: RIGHT MFD 18
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.6741271, z: 0.16982502}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_19.001
+    title: RIGHT MFD 19
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2566457, y: 0.6741271, z: 0.1849936}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_20.001
+    title: RIGHT MFD 20
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2277665, y: 0.56635153, z: 0.12431963}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_21.001
+    title: RIGHT MFD 21
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2277665, y: 0.56635153, z: 0.13948819}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_22.001
+    title: RIGHT MFD 22
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2277665, y: 0.5663516, z: 0.15465677}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_23.001
+    title: RIGHT MFD 23
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.227767, y: 0.56635153, z: 0.16982533}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_MFD_R_Button_24.001
+    title: RIGHT MFD 24
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2277665, y: 0.56635153, z: 0.18499391}
+    restRotation: {x: -0.09229888, y: 0.7010568, z: 0.09229882, w: 0.70105726}
+  - part: VR_Pedal_Adjust_Handle
+    title: PEDAL ADJ
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.02
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.087808, y: 0.3263199, z: -0.06199957}
+    restRotation: {x: -0.32114264, y: 0.62997407, z: 0.32114258, w: 0.6299742}
+  - part: VR_RightAux_CLOCK_Button
+    title: CLOCK ELAPSED TIME
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0032000002
+    restPosition: {x: -5.9786444, y: 0.2679529, z: 0.35933933}
+    restRotation: {x: -0.29197913, y: 0.695465, z: 0.25415704, w: 0.60537654}
+  - part: VR_RightAux_CLOCK_SET_Knob
+    title: CLOCK WIND/SET
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0052
+    restPosition: {x: -5.9563785, y: 0.23810096, z: 0.32298023}
+    restRotation: {x: -0.29197913, y: 0.695465, z: 0.25415704, w: 0.60537654}
+  - part: VR_RightAux_HYD_A_Switch
+    title: HYD PRESS SYS A
+    words:
+    - UP
+    - DOWN
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.054679, y: 0.3382413, z: 0.35714182}
+    restRotation: {x: -0.37825212, y: 0.6502592, z: 0.3541615, w: 0.55556995}
+  - part: VR_RightAux_HYD_B_Switch
+    title: HYD PRESS SYS B
+    words:
+    - UP
+    - DOWN
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.0532503, y: 0.33969763, z: 0.37180054}
+    restRotation: {x: -0.37825212, y: 0.6502592, z: 0.3541615, w: 0.55556995}
+  - part: VR_RightConsole_Air_Source_Knob
+    title: AIR SOURCE
+    words:
+    - OFF
+    - NORM
+    - DUMP
+    - RAM
+    positions:
+    - -46
+    - 0
+    - 52
+    - 98
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012347565
+    restPosition: {x: -5.6257987, y: 0.22196655, z: 0.39492732}
+    restRotation: {x: -0.63158333, y: 0.41391814, z: 0.33529314, w: 0.56334084}
+  - part: VR_RightConsole_Air_Temp_Knob
+    title: AIR COND TEMP
+    words: []
+    positions: []
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012101359
+    restPosition: {x: -5.6261845, y: 0.21305622, z: 0.33205676}
+    restRotation: {x: -0.638711, y: 0.40283242, z: 0.32541037, w: 0.5691067}
+  - part: VR_RightConsole_Ant_IFF_Switch
+    title: IFF ANT SEL
+    words:
+    - UPPER
+    - NORM
+    - LOWER
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.431459, y: 0.20019066, z: 0.2850128}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_Ant_UHF_Switch
+    title: UHF ANT SEL
+    words:
+    - UPPER
+    - NORM
+    - LOWER
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4312887, y: 0.20411961, z: 0.3127353}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_Anti_Ice_Switch
+    title: ENGINE ANTI ICE
+    words:
+    - ON
+    - AUTO
+    - OFF
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.431641, y: 0.19598106, z: 0.2553102}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_HUD_Altitude_Switch
+    title: HUD ALTITUDE
+    words:
+    - ALT RADAR
+    - BARO
+    - AUTO
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.797038, y: 0.2247681, z: 0.34578735}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_HUD_Brightness_Switch
+    title: HUD BRIGHTNESS
+    words:
+    - DAY
+    - AUTO BRT
+    - NIGHT
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.7968144, y: 0.22993073, z: 0.3805057}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_HUD_DED_Data_Switch
+    title: HUD DED/PFL
+    words:
+    - DED DATA
+    - PFL
+    - OFF
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8347893, y: 0.23133689, z: 0.38053942}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_HUD_Depr_Ret_Switch
+    title: HUD DEPR RET
+    words:
+    - STBY
+    - PRI
+    - OFF
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.834578, y: 0.23621888, z: 0.41327763}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_HUD_FPM_Switch
+    title: HUD FPM
+    words:
+    - ATT/FPM
+    - FPM
+    - OFF
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.834992, y: 0.22664906, z: 0.34575364}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_HUD_Scales_Switch
+    title: HUD SCALES
+    words:
+    - VV/VAH
+    - VAH
+    - OFF
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8352156, y: 0.22148643, z: 0.31103528}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_HUD_Test_Switch
+    title: HUD TEST
+    words:
+    - TEST STEP
+    - ON
+    - OFF
+    positions:
+    - -34
+    - -17
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.7966237, y: 0.23433793, z: 0.41331133}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_HUD_Velocity_Switch
+    title: HUD VELOCITY
+    words:
+    - CAS
+    - TAS
+    - GND SPD
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.797251, y: 0.21984287, z: 0.31103528}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Light_Flood_Consoles_Knob
+    title: FLOOD CONSOLES LTS
+    words: []
+    positions:
+    - 0
+    - 300
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.014957302
+    restPosition: {x: -5.68615, y: 0.2128406, z: 0.312255}
+    restRotation: {x: -0.6619784, y: -0.36333224, z: -0.33999, w: 0.56051856}
+  - part: VR_RightConsole_Light_Flood_Inst_Pnl_Knob
+    title: FLOOD INST PNL LTS
+    words: []
+    positions:
+    - 0
+    - 260
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012101359
+    restPosition: {x: -5.6858435, y: 0.21992676, z: 0.36225444}
+    restRotation: {x: -0.6619784, y: -0.36333224, z: -0.33999, w: 0.56051856}
+  - part: VR_RightConsole_Light_Mal_Ind_Switch
+    title: MAL & IND LTS
+    words:
+    - BRT
+    - CENTER
+    - DIM
+    positions:
+    - 0
+    - 17
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.6919303, y: 0.22960868, z: 0.4119252}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Light_Primary_Consoles_Knob
+    title: PRIMARY CONSOLES LTS
+    words: []
+    positions:
+    - 0
+    - 260
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012101359
+    restPosition: {x: -5.74658, y: 0.21576603, z: 0.3144332}
+    restRotation: {x: -0.6619784, y: -0.36333224, z: -0.33999, w: 0.56051856}
+  - part: VR_RightConsole_Light_Primary_DED_Knob
+    title: DED BRIGHTNESS
+    words: []
+    positions:
+    - 0
+    - 260
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.011116552
+    restPosition: {x: -5.746, y: 0.22916658, z: 0.40898657}
+    restRotation: {x: -0.6619784, y: -0.36333224, z: -0.33999, w: 0.56051856}
+  - part: VR_RightConsole_Light_Primary_Inst_Pnl_Knob
+    title: PRIMARY INST PNL LTS
+    words: []
+    positions:
+    - 0
+    - 260
+    slides: 0
+    percent: 1
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.012101359
+    restPosition: {x: -5.746273, y: 0.22285219, z: 0.36443263}
+    restRotation: {x: -0.6619784, y: -0.36333224, z: -0.33999, w: 0.56051856}
+  - part: VR_RightConsole_Oxy_Diluter_Lever
+    title: OXYGEN DILUTER
+    words:
+    - 100% OXYGEN
+    - NORMAL OXYGEN
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.357519, y: 0.20644113, z: 0.3702313}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_Oxy_Emergency_Lever
+    title: OXYGEN EMERGENCY
+    words:
+    - EMERGENCY
+    - NORMAL
+    - TEST MASK
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.357786, y: 0.20026706, z: 0.32666746}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_Oxy_Supply_Lever
+    title: OXYGEN SUPPLY
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.3576527, y: 0.20335409, z: 0.34844938}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_DL_Switch
+    title: DL POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.437813, y: 0.21988347, z: 0.42133948}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_FCR_Switch
+    title: FCR POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4775486, y: 0.2037324, z: 0.2959038}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_GPS_Switch
+    title: GPS POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4379582, y: 0.2165158, z: 0.39757738}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_INS_Knob
+    title: INS
+    words:
+    - OFF
+    - STOR HDG
+    - NORM
+    - NAV
+    - CAL
+    positions:
+    - -134
+    - -86
+    - -44
+    - 0
+    - 42
+    slides: 0
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.010870348
+    restPosition: {x: -5.4369884, y: 0.20887211, z: 0.36027429}
+    restRotation: {x: -0.4086244, y: 0.63502103, z: 0.53543675, w: 0.3782615}
+  - part: VR_RightConsole_Pwr_Left_Hdpt_Switch
+    title: LEFT HDPT POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.477816, y: 0.19755833, z: 0.25233993}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_Pwr_MFD_Switch
+    title: MFD POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.476734, y: 0.21791331, z: 0.39559722}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_MMC_Switch
+    title: MMC POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.477026, y: 0.21117796, z: 0.348073}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_RDR_ALT_Switch
+    title: RDR ALT POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.477415, y: 0.20681944, z: 0.31768572}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_Right_Hdpt_Switch
+    title: RIGHT HDPT POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4776826, y: 0.20064537, z: 0.27412185}
+    restRotation: {x: -0.4465633, y: 0.6064144, z: 0.36783007, w: 0.54547596}
+  - part: VR_RightConsole_Pwr_ST_STA_Switch
+    title: ST STA POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.47688, y: 0.21454564, z: 0.3718351}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Pwr_UFC_Switch
+    title: UFC POWER
+    words:
+    - ON
+    - OFF
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.4765887, y: 0.22128099, z: 0.41935933}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_RightConsole_Stick_DMS_Switch
+    title: DISPLAY MANAGEMENT
+    words:
+    - UP
+    - CENTER
+    - DOWN
+    positions:
+    - -7
+    - 0
+    - 7
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.03715992, y: 0.18390863, z: -0.0015089512}
+    restRotation: {x: -0.3516797, y: 0.77169096, z: 0.21975401, w: 0.482206}
+  - part: VR_RightConsole_Stick_NWS_Button
+    title: NWS/MSL STEP
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0039000004
+    restPosition: {x: -0.04249382, y: 0.1676458, z: 0.018878818}
+    restRotation: {x: -0.06670411, y: -0.07515672, z: -0.0915527, w: 0.990717}
+  - part: VR_RightConsole_Stick_PINKIE_Button
+    title: PINKIE BUTTON
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0042
+    restPosition: {x: -0.007801056, y: 0.0801463, z: -0.013799995}
+    restRotation: {x: -0.0009406818, y: -0.70710593, z: -0.0009406812, w: 0.7071064}
+  - part: VR_RightConsole_Stick_TARGET_Switch
+    title: TARGET MANAGEMENT
+    words:
+    - AFT
+    - CENTER
+    - FORWARD
+    positions:
+    - -7
+    - 0
+    - 7
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.012519836, y: 0.13400994, z: -0.01850003}
+    restRotation: {x: -0.44345456, y: -0.6191688, z: -0.37740257, w: 0.5268257}
+  - part: VR_RightConsole_Stick_TRIM_Switch
+    title: STICK TRIM
+    words:
+    - NOSE DOWN
+    - CENTER
+    - NOSE UP
+    positions:
+    - -7
+    - 0
+    - 7
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -0.025113106, y: 0.19288962, z: 0.014999986}
+    restRotation: {x: -0.30606732, y: 0.74330926, z: 0.20947716, w: 0.5567167}
+  - part: VR_RightConsole_Stick_WPN_REL_Button
+    title: WEAPON RELEASE
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0.0034000005
+    restPosition: {x: -0.038991928, y: 0.16873436, z: -0.015800029}
+    restRotation: {x: 0.0032949839, y: 0.92156994, z: 0.29765347, w: 0.24919951}
+  - part: VR_RightConsole_Voice_Tone_Guard
+    title: VOICE/TONE COVER
+    words:
+    - CLOSED
+    - OPEN
+    positions:
+    - 0
+    - -100
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8252745, y: 0.21528688, z: 0.26428136}
+    restRotation: {x: -0.5222845, y: 0.54538476, z: 0.45342347, w: 0.4734781}
+  - part: VR_RightConsole_Voice_Tone_Switch
+    title: VOICE/TONE
+    words:
+    - VOICE
+    - TONE
+    positions:
+    - 0
+    - 34
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8122926, y: 0.21458612, z: 0.26430103}
+    restRotation: {x: 0.586532, y: -0.4723742, z: -0.5290558, w: -0.39107898}
+  - part: VR_Rudder_Pedal_L
+    title: LEFT RUDDER PEDAL
+    words:
+    - AFT
+    - NEUTRAL
+    - FORWARD
+    positions:
+    - 0.02
+    - 0
+    - -0.025
+    slides: 1
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.3465004, y: 0.13380001, z: -0.16700001}
+    restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+  - part: VR_Rudder_Pedal_L_Brake
+    title: LEFT BRAKE
+    words:
+    - PRESSED
+    - RELEASED
+    positions:
+    - -25
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: 0.00000047683716, y: -0.000000014901161, z: -0.000000014901161}
+    restRotation: {x: 0.40557975, y: 0.40557978, z: 0.5792279, w: 0.579228}
+  - part: VR_Rudder_Pedal_R
+    title: RIGHT RUDDER PEDAL
+    words:
+    - AFT
+    - NEUTRAL
+    - FORWARD
+    positions:
+    - 0.02
+    - 0
+    - -0.025
+    slides: 1
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -6.3465004, y: 0.13380001, z: 0.16700001}
+    restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+  - part: VR_Rudder_Pedal_R_Brake
+    title: RIGHT BRAKE
+    words:
+    - PRESSED
+    - RELEASED
+    positions:
+    - -25
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: 0.00000047683716, y: 0.000000014901161, z: -0.000000014901161}
+    restRotation: {x: 0.40557975, y: 0.40557978, z: 0.5792279, w: 0.579228}
+  - part: VR_Seat_Emergency_Chute_Handle
+    title: EMERGENCY MANUAL CHUTE
+    words:
+    - IN
+    - PULLED
+    positions:
+    - 0
+    - 0.06
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -5.7934318, y: 0.20211907, z: 0.191}
+    restRotation: {x: -0.40506858, y: 0.57958555, z: 0.4050685, w: 0.5795857}
+  - part: VR_Seat_Harness_Lock_Lever
+    title: SHOULDER HARNESS
+    words:
+    - LOCKED
+    - AUTO
+    positions:
+    - -34
+    - 0
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.8304453, y: 0.10971089, z: -0.19420001}
+    restRotation: {x: -0.3149511, y: 0.6330922, z: 0.31495103, w: 0.63309234}
+  - part: VR_Seat_Height_Switch
+    title: SEAT HEIGHT
+    words:
+    - UP
+    - OFF
+    - DN
+    positions:
+    - -17
+    - 0
+    - 17
+    slides: 0
+    percent: 0
+    axis: {x: 1, y: 0, z: 0}
+    roundRadius: 0
+    restPosition: {x: -5.981518, y: 0.24684429, z: 0.1926}
+    restRotation: {x: -0.40506858, y: 0.57958555, z: 0.4050685, w: 0.5795857}
+  - part: VR_Small_Display_Key_PST
+    title: STBY DISP PST
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2406645, y: 0.46067965, z: -0.1846}
+    restRotation: {x: -0.09229585, y: 0.7010574, z: 0.09229584, w: 0.70105743}
+  - part: VR_Small_Display_Key_SET
+    title: STBY DISP SET
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2406645, y: 0.46067965, z: -0.1198}
+    restRotation: {x: -0.09229585, y: 0.7010574, z: 0.09229584, w: 0.70105743}
+  - part: VR_Small_Display_Rocker_BAR
+    title: STBY DISP BAR
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2469797, y: 0.48424825, z: -0.103599995}
+    restRotation: {x: -0.09229585, y: 0.7010574, z: 0.09229584, w: 0.70105743}
+  - part: VR_Small_Display_Rocker_BRT
+    title: STBY DISP BRT
+    words: []
+    positions: []
+    slides: 1
+    percent: 0
+    axis: {x: 0, y: 0, z: 1}
+    roundRadius: 0
+    restPosition: {x: -6.2466693, y: 0.48308912, z: -0.2038}
+    restRotation: {x: -0.09229585, y: 0.7010574, z: 0.09229584, w: 0.70105743}

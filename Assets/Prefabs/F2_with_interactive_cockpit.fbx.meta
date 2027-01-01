@@ -3,7 +3,42 @@ guid: 277bd2383f6129c43a5db2600498245c
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_Controls
+    second: {fileID: 2100000, guid: af782ca29e480409eb1161d7dcfff91f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_Frame
+    second: {fileID: 2100000, guid: 2ace687a4f51f494aa49f8d0531db61f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_PanelsFront
+    second: {fileID: 2100000, guid: 35ac986d069874fa09703480f0dea3b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_PanelsLeft
+    second: {fileID: 2100000, guid: 3e338dc3b0b364982bb06f53f82d6c19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_PanelsRight
+    second: {fileID: 2100000, guid: 44bf0f17c5d8c49adba5c860fc81a058, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_Seat
+    second: {fileID: 2100000, guid: 46666856083af48b6ad04c5323d3dce7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F2_Structure
+    second: {fileID: 2100000, guid: 53c2b0f0e3cb94016b63cab094d513ff, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

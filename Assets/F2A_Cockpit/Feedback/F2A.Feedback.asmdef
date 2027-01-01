@@ -1,0 +1,24 @@
+{
+    "name": "F2A.Feedback",
+    "rootNamespace": "",
+    "references": [
+        "Unity.XR.Interaction.Toolkit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "F2_HAS_XRI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.interaction.toolkit",
+            "expression": "3.0.0",
+            "define": "F2_HAS_XRI"
+        }
+    ],
+    "noEngineReferences": false
+}

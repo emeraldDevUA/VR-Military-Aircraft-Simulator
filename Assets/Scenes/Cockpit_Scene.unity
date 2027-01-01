@@ -154,6 +154,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &9265776
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -196,6 +208,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &9396275
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -312,6 +336,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2110276768}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 849265444}
     - targetCorrespondingSourceObject: {fileID: -5305162611460107451, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1565313435}
@@ -963,6 +990,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &30114327
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1005,6 +1044,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &41814553
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1047,6 +1098,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &57054874
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1316,6 +1379,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &105588741
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1430,6 +1505,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &188468282
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1500,11 +1587,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2e4237fd26a1e408f18bf2b77929d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RightMfdHsdController
+  surfaceOffsetMeters: 0.0018
+  picturesPerSecond: 30
   navigationDataSourceComponent: {fileID: 2110276769}
   flightDataSourceComponent: {fileID: 2110276769}
   navigationSelectionState: {fileID: 2110276771}
-  surfaceOffsetMeters: 0.0018
-  refreshIntervalSeconds: 0.08
 --- !u!1 &232744390 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -5276534370458711544, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
@@ -1526,6 +1613,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &232744395
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1623,6 +1722,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &239948351
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1665,6 +1776,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &248485762
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1707,6 +1830,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &252665121
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1790,6 +1925,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &310999927
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1832,6 +1979,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &317181290
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1874,6 +2033,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &320045376
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1929,6 +2100,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &333596455
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1971,6 +2154,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &352881151
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2027,6 +2222,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &402442471
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2069,6 +2276,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &414683854
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2111,6 +2330,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &417199565
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2203,6 +2434,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &476300043
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2245,6 +2488,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &484880183
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2287,6 +2542,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &517247118
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2329,6 +2596,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &541566672
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2371,6 +2650,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &542193375
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2413,6 +2704,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &544849584
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2469,6 +2772,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &554945505
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2511,6 +2826,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &586537308
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2567,6 +2894,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &591724500
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2609,6 +2948,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &627817068
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2665,6 +3016,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &647624023
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2707,6 +3070,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &654137640
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2749,6 +3124,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &670148373
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2791,6 +3178,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &676299797
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2847,6 +3246,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &712988726
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2889,6 +3300,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &757828814
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2931,6 +3354,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &759012933
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2987,6 +3422,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &761732624
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3119,6 +3566,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &822961357
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3140,6 +3599,68 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0108, y: 0.0135, z: 0.0050000004}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &849265443
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 28659206}
+    m_Modifications:
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251210718469344901, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+      propertyPath: m_Name
+      value: Cockpit Lights
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+--- !u!4 &849265444 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4360777673651275596, guid: ac4e653fae55b4fc1bc373723e022365, type: 3}
+  m_PrefabInstance: {fileID: 849265443}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &875522884 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 287851487141449000, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
@@ -3161,6 +3682,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &875522889
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3305,6 +3838,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &912428844
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3380,6 +3925,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &953492781
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3422,6 +3979,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &954892893
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3464,6 +4033,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &998103052
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3518,10 +4099,9 @@ MonoBehaviour:
   navigationDataSourceComponent: {fileID: 0}
   navigationSelectionState: {fileID: 0}
   combiner: {fileID: 0}
-  pilotCamera: {fileID: 0}
   combinerTintAlpha: 0.12
   overlayOffsetMeters: 0.004
-  refreshIntervalSeconds: 0.05
+  brightness: 1
 --- !u!4 &1051323007
 Transform:
   m_ObjectHideFlags: 0
@@ -3558,6 +4138,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1088224283
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3600,6 +4192,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1093077125
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3642,6 +4246,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1093947609
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3859,6 +4475,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1134891865
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3915,6 +4543,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1178261029
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3971,6 +4611,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1180244999
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4013,6 +4665,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1193865935
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4069,6 +4733,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1195205805
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4164,6 +4840,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1206102306
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4206,6 +4894,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1206448493
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4248,6 +4948,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1256843243
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4304,6 +5016,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1257785351
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4472,6 +5196,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1320705604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4569,6 +5305,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1349525656
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4625,6 +5373,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1357061796
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4906,6 +5666,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1380216892
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4948,6 +5720,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1403992501
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4990,6 +5774,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1443810083
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5032,6 +5828,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1447407126
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5097,9 +5905,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cfd66460e1a4374e946a1e7910f08ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LeftMfdDisplayController
-  flightDataSourceComponent: {fileID: 2110276769}
   surfaceOffsetMeters: 0.0018
-  refreshIntervalSeconds: 0.08
+  picturesPerSecond: 30
+  flightDataSourceComponent: {fileID: 2110276769}
 --- !u!1 &1467541520
 GameObject:
   m_ObjectHideFlags: 0
@@ -5311,7 +6119,6 @@ MonoBehaviour:
   navigationDataSourceComponent: {fileID: 2110276769}
   navigationSelectionState: {fileID: 2110276771}
   surfaceOffsetMeters: 0.0018
-  refreshIntervalSeconds: 0.08
   displayBrightness: 1
 --- !u!1 &1575546224 stripped
 GameObject:
@@ -5334,6 +6141,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1575546229
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5437,6 +6256,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1705087021
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5493,6 +6324,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1706615516
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5535,6 +6378,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1708613885
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5577,6 +6432,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1774676505
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5633,6 +6500,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1788519122
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5689,6 +6568,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1801049769
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5731,6 +6622,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1803322368
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5773,6 +6676,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1806578498
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5815,6 +6730,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1829145477
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5890,6 +6817,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1884066463
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5932,6 +6871,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1924274015
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5988,6 +6939,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1926423819
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6030,6 +6993,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1970419447
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6072,6 +7047,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1985599876
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6114,6 +7101,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &1997256887
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6179,11 +7178,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1809890d1010fd14f966c5c3300c6e4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowerRadarDisplayController
+  surfaceOffsetMeters: 0.0018
+  picturesPerSecond: 30
   flightDataSourceComponent: {fileID: 2110276769}
   navigationDataSourceComponent: {fileID: 2110276769}
   radarDataSourceComponent: {fileID: 2110276770}
-  surfaceOffsetMeters: 0.0018
-  refreshIntervalSeconds: 0.08
 --- !u!1 &2034095696 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 41219326768237272, guid: 277bd2383f6129c43a5db2600498245c, type: 3}
@@ -6205,6 +7204,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2034095701
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6247,6 +7258,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2041966361
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6334,6 +7357,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2086098421
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6376,6 +7411,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2101526816
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6635,6 +7682,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2134405591
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6677,6 +7736,18 @@ MonoBehaviour:
   hoverTint: {r: 0.25, g: 0.9, b: 0.82, a: 1}
   pressedTint: {r: 1, g: 0.72, b: 0.28, a: 1}
   tintStrength: 0.8
+  onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+  onReleased:
+    m_PersistentCalls:
+      m_Calls: []
+  onCancelled:
+    m_PersistentCalls:
+      m_Calls: []
+  onHoverChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!65 &2146639790
 BoxCollider:
   m_ObjectHideFlags: 0
