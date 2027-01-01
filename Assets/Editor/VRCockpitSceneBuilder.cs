@@ -80,7 +80,6 @@ public static class VRCockpitSceneBuilder
         Camera xrCamera = rig.GetComponent<XROrigin>().Camera;
         xrCamera.gameObject.AddComponent<SeatedHeadRange>().enabled = false;
         MoveTestCameraInputs(xrCamera);
-        PointHudAt(xrCamera);
         CockpitInteractionSetup.SetUp(out bool partsSplit);
         if (!partsSplit)
             return false;
@@ -211,16 +210,6 @@ public static class VRCockpitSceneBuilder
         }
 
         Object.DestroyImmediate(testCamera);
-    }
-
-    private static void PointHudAt(Camera xrCamera)
-    {
-        foreach (FighterHudDisplayController hud in Object.FindObjectsByType<FighterHudDisplayController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            var so = new SerializedObject(hud);
-            so.FindProperty("pilotCamera").objectReferenceValue = xrCamera;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
     }
 
     private static void AddToBuildSettings(string path)

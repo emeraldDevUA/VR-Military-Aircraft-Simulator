@@ -63,6 +63,15 @@ public sealed class CockpitMfdButton : MonoBehaviour
         }
     }
 
+    /// <summary>Gives the key a function. One that the scene has given stays, unless replace is set.</summary>
+    public void Assign(CockpitMfdButtonAction.ActionKind kind, MonoBehaviour display, bool replace = false)
+    {
+        if (action == null && !TryGetComponent(out action))
+            action = gameObject.AddComponent<CockpitMfdButtonAction>();
+        if (replace || action.Kind == CockpitMfdButtonAction.ActionKind.None)
+            action.Assign(kind, display);
+    }
+
     /// <summary>Called by an input source when this key becomes the pointer target.</summary>
     public void SetHovered(bool hovered)
     {

@@ -64,15 +64,17 @@ public sealed class F2ControlFeedback : MonoBehaviour
     private const float FlashSeconds = 0.15f;
     private const float HeldGlowSeconds = 1f, HeldNameSeconds = 2f;
     private const float QuietLevel = 0.35f, QuietAfterSeconds = 6f;
-    // The screens of the cockpit are drawn at 20 to 25 and the head-up display at 80. Glow and names come after them.
+    // The displays of the cockpit have sorting order 0. Glow and names come after them.
     private const int GlowOrder = 90, NameOrder = 100;
 
     private static readonly Dictionary<string, string> KeyFunctions = new Dictionary<string, string>
     {
-        { "NextWaypoint", "NEXT WAYPOINT" }, { "PreviousWaypoint", "PREVIOUS WAYPOINT" },
-        { "IncreaseMapRange", "MAP RANGE +" }, { "DecreaseMapRange", "MAP RANGE -" },
-        { "NextTarget", "NEXT TARGET" }, { "PreviousTarget", "PREVIOUS TARGET" },
-        { "IncreaseRadarRange", "RADAR RANGE +" }, { "DecreaseRadarRange", "RADAR RANGE -" },
+        { "NextWaypoint", "NEXT" }, { "PreviousWaypoint", "PREVIOUS" },
+        { "NextTarget", "NEXT" }, { "PreviousTarget", "PREVIOUS" },
+        { "IncreaseMapRange", "RANGE +" }, { "DecreaseMapRange", "RANGE -" },
+        { "IncreaseRadarRange", "RANGE +" }, { "DecreaseRadarRange", "RANGE -" },
+        { "SwapScreens", "SWAP SCREENS" }, { "ShowAttitude", "ATTITUDE" }, { "ShowSituation", "COMPASS" },
+        { "ShowWarfare", "MAP" }, { "ShowRadar", "RADAR" },
         { "CentralEnter", "ENTER" }, { "CentralClear", "CLEAR" },
         { "ActiveWaypoint", "ACTIVE WAYPOINT" }, { "DisplayBrightness", "DISPLAY BRIGHTNESS" }
     };

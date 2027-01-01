@@ -37,6 +37,12 @@ public struct FlightDataSnapshot
     /// <summary>Current engine operating state.</summary>
     public EngineState Engine;
 
+    /// <summary>Angle between the nose and the airflow in degrees; positive means the nose is above the flight path.</summary>
+    public float AngleOfAttackDegrees;
+
+    /// <summary>Sideslip in degrees; positive means the jet moves to the right of its nose.</summary>
+    public float SideslipDegrees;
+
     public FlightDataSnapshot(
         float indicatedAirspeedKnots,
         float altitudeFeet,
@@ -47,7 +53,9 @@ public struct FlightDataSnapshot
         float machNumber,
         float gLoad,
         float throttle01,
-        EngineState engine)
+        EngineState engine,
+        float angleOfAttackDegrees = 0f,
+        float sideslipDegrees = 0f)
     {
         IndicatedAirspeedKnots = indicatedAirspeedKnots;
         AltitudeFeet = altitudeFeet;
@@ -59,6 +67,8 @@ public struct FlightDataSnapshot
         GLoad = gLoad;
         Throttle01 = throttle01;
         Engine = engine;
+        AngleOfAttackDegrees = angleOfAttackDegrees;
+        SideslipDegrees = sideslipDegrees;
     }
 }
 

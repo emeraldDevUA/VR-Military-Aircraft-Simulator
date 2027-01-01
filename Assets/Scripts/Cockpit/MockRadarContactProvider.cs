@@ -19,18 +19,13 @@ public sealed class MockRadarContactProvider : MonoBehaviour, IRadarContactDataS
 
     public RadarContactDataSnapshot CurrentRadarSnapshot
     {
-        get { return new RadarContactDataSnapshot(contacts); }
+        get { return new RadarContactDataSnapshot(initialized ? contacts : null); }
     }
 
     private void Awake()
     {
         navigationDataSource = navigationDataSourceComponent as INavigationDataSource;
         flightDataSource = flightDataSourceComponent as IFlightDataSource;
-    }
-
-    private void Start()
-    {
-        EnsureInitialized();
     }
 
     private void Update()

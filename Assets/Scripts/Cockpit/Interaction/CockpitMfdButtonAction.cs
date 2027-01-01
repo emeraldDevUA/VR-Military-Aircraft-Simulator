@@ -26,45 +26,39 @@ public sealed class CockpitMfdButtonAction : MonoBehaviour
         CentralDigit8,
         CentralDigit9,
         CentralEnter,
-        CentralClear
+        CentralClear,
+        SwapScreens,
+        ShowAttitude,
+        ShowSituation,
+        ShowWarfare,
+        ShowRadar
     }
-
-    private static readonly float[] SupportedRanges = { 10f, 20f, 40f, 80f };
 
     [SerializeField] private ActionKind actionKind;
     [SerializeField] private MonoBehaviour displayController;
 
     public ActionKind Kind => actionKind;
 
+    public void Assign(ActionKind kind, MonoBehaviour display)
+    {
+        actionKind = kind;
+        displayController = display;
+    }
+
     /// <summary>Execute this mapping. Called by the button after a completed press.</summary>
     public void InvokeAction()
     {
         switch (actionKind)
         {
+            // Each screen can show each page, so the page decides what its side keys change.
             case ActionKind.NextWaypoint:
-                RightController()?.AdvanceWaypoint(1);
-                break;
+            case ActionKind.NextTarget: Screen()?.StepChoice(1); break;
             case ActionKind.PreviousWaypoint:
-                RightController()?.AdvanceWaypoint(-1);
-                break;
+            case ActionKind.PreviousTarget: Screen()?.StepChoice(-1); break;
             case ActionKind.IncreaseMapRange:
-                ChangeMapRange(1);
-                break;
+            case ActionKind.IncreaseRadarRange: Screen()?.StepRange(1); break;
             case ActionKind.DecreaseMapRange:
-                ChangeMapRange(-1);
-                break;
-            case ActionKind.NextTarget:
-                LowerController()?.SelectNextTarget();
-                break;
-            case ActionKind.PreviousTarget:
-                LowerController()?.SelectPreviousTarget();
-                break;
-            case ActionKind.IncreaseRadarRange:
-                ChangeRadarRange(1);
-                break;
-            case ActionKind.DecreaseRadarRange:
-                ChangeRadarRange(-1);
-                break;
+            case ActionKind.DecreaseRadarRange: Screen()?.StepRange(-1); break;
             case ActionKind.CentralDigit0: CentralController()?.AppendDigit(0); break;
             case ActionKind.CentralDigit1: CentralController()?.AppendDigit(1); break;
             case ActionKind.CentralDigit2: CentralController()?.AppendDigit(2); break;
@@ -77,23 +71,20 @@ public sealed class CockpitMfdButtonAction : MonoBehaviour
             case ActionKind.CentralDigit9: CentralController()?.AppendDigit(9); break;
             case ActionKind.CentralEnter: CentralController()?.ConfirmInput(); break;
             case ActionKind.CentralClear: CentralController()?.ClearInput(); break;
+            case ActionKind.SwapScreens: Screen()?.Swap(); break;
+            case ActionKind.ShowAttitude: Screen()?.Show(MfdPage.Attitude); break;
+            case ActionKind.ShowSituation: Screen()?.Show(MfdPage.Situation); break;
+            case ActionKind.ShowWarfare: Screen()?.Show(MfdPage.Warfare); break;
+            case ActionKind.ShowRadar: Screen()?.Show(MfdPage.Radar); break;
         }
     }
 
-    private RightMfdHsdController RightController()
+    private MfdDisplay Screen()
     {
-        RightMfdHsdController controller = displayController as RightMfdHsdController;
-        if (controller == null && actionKind != ActionKind.None)
-            Debug.LogWarning("MFD button action requires a RightMfdHsdController reference.", this);
-        return controller;
-    }
-
-    private LowerRadarDisplayController LowerController()
-    {
-        LowerRadarDisplayController controller = displayController as LowerRadarDisplayController;
-        if (controller == null && actionKind != ActionKind.None)
-            Debug.LogWarning("MFD button action requires a LowerRadarDisplayController reference.", this);
-        return controller;
+        MfdDisplay screen = displayController as MfdDisplay;
+        if (screen == null)
+            Debug.LogWarning("MFD button action requires a reference to its screen.", this);
+        return screen;
     }
 
     private CentralAvionicsControlPanelController CentralController()
@@ -104,38 +95,5 @@ public sealed class CockpitMfdButtonAction : MonoBehaviour
         if (controller == null && actionKind != ActionKind.None)
             Debug.LogWarning("Central keypad action requires a CentralAvionicsControlPanelController.", this);
         return controller;
-    }
-
-    private void ChangeMapRange(int direction)
-    {
-        RightMfdHsdController controller = RightController();
-        if (controller == null)
-            return;
-        controller.SetMapRangeNm(StepRange(controller.MapRangeNm, direction));
-    }
-
-    private void ChangeRadarRange(int direction)
-    {
-        LowerRadarDisplayController controller = LowerController();
-        if (controller == null)
-            return;
-        controller.SetRadarRangeNm(StepRange(controller.RadarRangeNm, direction));
-    }
-
-    private static float StepRange(float current, int direction)
-    {
-        int index = 0;
-        float bestDelta = Mathf.Abs(current - SupportedRanges[0]);
-        for (int i = 1; i < SupportedRanges.Length; i++)
-        {
-            float delta = Mathf.Abs(current - SupportedRanges[i]);
-            if (delta < bestDelta)
-            {
-                bestDelta = delta;
-                index = i;
-            }
-        }
-        index = (index + (direction < 0 ? -1 : 1) + SupportedRanges.Length) % SupportedRanges.Length;
-        return SupportedRanges[index];
     }
 }

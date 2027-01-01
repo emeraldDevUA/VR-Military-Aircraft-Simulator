@@ -69,6 +69,8 @@ public sealed class MockFlightDataProvider : MonoBehaviour, IFlightDataSource, I
         float mach = 0.55f + (airspeed - 318f) * 0.0018f;
         float gLoad = 1f + 0.42f * Mathf.Sin(t * 0.37f + 0.4f);
         float throttle = Mathf.Clamp01(0.68f + 0.08f * Mathf.Sin(t * 0.16f));
+        const float feetPerMinuteToKnots = 0.00987473f;
+        float climbAngle = Mathf.Asin(verticalSpeed * feetPerMinuteToKnots / airspeed) * Mathf.Rad2Deg;
 
         currentSnapshot = new FlightDataSnapshot(
             airspeed,
@@ -80,6 +82,7 @@ public sealed class MockFlightDataProvider : MonoBehaviour, IFlightDataSource, I
             mach,
             gLoad,
             throttle,
-            EngineState.Running);
+            EngineState.Running,
+            pitch - climbAngle);
     }
 }

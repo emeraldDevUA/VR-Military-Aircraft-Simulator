@@ -12,7 +12,19 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
     private const float MpsToKnots = 1.943844f;
     private const float MetersToNm = 1f / 1852f;
 
-    public FlightDataSnapshot CurrentSnapshot { get; private set; }
+    /// <summary>The jet as it is drawn. With interpolation that is between the last two physics steps.</summary>
+    public FlightDataSnapshot CurrentSnapshot
+    {
+        get
+        {
+            if (rb == null)
+                return default;
+            Vector3 velocity = rb.linearVelocity;
+            if (sampled && rb.interpolation == RigidbodyInterpolation.Interpolate)
+                velocity = Vector3.Lerp(lastVelocity, velocity, (Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+            return Snapshot(rb.transform.rotation, velocity, FloatingOrigin.Height(rb.position.y) + altitudeOffsetM, gLoad, Throttle01);
+        }
+    }
 
     public NavigationDataSnapshot CurrentNavigationSnapshot => rb == null || !sampled
         ? new NavigationDataSnapshot(0f, 0f, waypoints)
@@ -57,7 +69,6 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
         lastVelocity = velocity;
         float rawG = (Quaternion.Inverse(rb.rotation) * (accel - Physics.gravity)).y / 9.81f;
         gLoad = Mathf.Lerp(gLoad, rawG, 0.1f);
-        CurrentSnapshot = Snapshot(rb.rotation, velocity, FloatingOrigin.Height(rb.position.y) + altitudeOffsetM, gLoad, Throttle01);
     }
 
     private float Throttle01 => router != null ? router.Output.throttle
@@ -82,6 +93,11 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
         float mach = speed / (340.29f * Mathf.Sqrt(temperatureRatio));
         float indicatedKnots = speed * MpsToKnots * Mathf.Sqrt(densityRatio);
 
+        bool moving = speed > 5f;
+        float ahead = Vector3.Dot(velocity, forward);
+        float angleOfAttack = moving ? Mathf.Atan2(-Vector3.Dot(velocity, up), ahead) * Mathf.Rad2Deg : 0f;
+        float sideslip = moving ? Mathf.Atan2(-Vector3.Dot(velocity, left), ahead) * Mathf.Rad2Deg : 0f;
+
         throttle01 = Mathf.Clamp01(throttle01);
 
         return new FlightDataSnapshot(
@@ -94,6 +110,8 @@ public class JetFlightDataProvider : MonoBehaviour, IFlightDataSource, INavigati
             mach,
             gLoad,
             throttle01,
-            throttle01 >= 0.99f ? EngineState.Afterburner : EngineState.Running);
+            throttle01 >= 0.99f ? EngineState.Afterburner : EngineState.Running,
+            angleOfAttack,
+            sideslip);
     }
 }

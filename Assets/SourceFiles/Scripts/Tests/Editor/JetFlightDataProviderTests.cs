@@ -44,6 +44,14 @@ public class JetFlightDataProviderTests
     }
 
     [Test]
+    public void SinkingAndSlippingRightGiveAngleOfAttackAndSideslip()
+    {
+        FlightDataSnapshot snap = JetFlightDataProvider.Snapshot(Quaternion.identity, new Vector3(200f, -20f, -10f), 0f, 1f, 0.5f);
+        Assert.AreEqual(5.71f, snap.AngleOfAttackDegrees, 0.01f);
+        Assert.AreEqual(2.86f, snap.SideslipDegrees, 0.01f);
+    }
+
+    [Test]
     public void StratosphereUsesIsothermalAtmosphere()
     {
         Quaternion facingNorth = Quaternion.Euler(0f, -90f, 0f);
