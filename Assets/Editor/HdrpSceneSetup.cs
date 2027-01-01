@@ -11,6 +11,8 @@ using UnityEngine.XR.Interaction.Toolkit.AffordanceSystem.Rendering;
 public static class HdrpSceneSetup
 {
     private const float SunLux = 100000f;
+    private const int SunShadowPixels = 2048;
+    private const float ShadowDistance = 150f;
     private const float FixedEv = 14f;
     private const float CockpitFillLumen = 10000f;
     private const string ExposureProfilePath = "Assets/Settings/FlightExposure.asset";
@@ -53,12 +55,14 @@ public static class HdrpSceneSetup
 
         foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (!light.TryGetComponent(out HDAdditionalLightData _))
-                light.gameObject.AddComponent<HDAdditionalLightData>();
+            if (!light.TryGetComponent(out HDAdditionalLightData data))
+                data = light.gameObject.AddComponent<HDAdditionalLightData>();
             if (light.type == LightType.Directional)
             {
                 light.lightUnit = LightUnit.Lux;
                 light.intensity = SunLux;
+                data.SetShadowResolution(SunShadowPixels);
+                EditorUtility.SetDirty(data);
             }
             EditorUtility.SetDirty(light);
         }
@@ -98,6 +102,13 @@ public static class HdrpSceneSetup
         Override<VisualEnvironment>(profile).skyType.Override((int)SkyType.PhysicallyBased);
         Override<PhysicallyBasedSky>(profile);
         Override<MotionBlur>(profile).intensity.Override(0f);
+        // The cockpit needs fine shadows of its own: with coarse ones the sunlit patches jump while the jet flies.
+        var shadows = Override<HDShadowSettings>(profile);
+        shadows.maxShadowDistance.Override(ShadowDistance);
+        shadows.cascadeShadowSplitCount.Override(4);
+        shadows.cascadeShadowSplit0.Override(2f / ShadowDistance);
+        shadows.cascadeShadowSplit1.Override(8f / ShadowDistance);
+        shadows.cascadeShadowSplit2.Override(35f / ShadowDistance);
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
 

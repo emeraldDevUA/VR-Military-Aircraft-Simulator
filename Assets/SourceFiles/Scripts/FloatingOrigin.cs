@@ -7,28 +7,28 @@ using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 
-// Moves the whole world back whenever the jet gets too far from the origin.
+// Keeps the pilot's seat in the centre of the world: after every physics step the world moves back instead.
 // Positions are 32-bit floats: 20 km out they snap to 2 mm steps, and the cockpit visibly shakes.
+// The pixels of the sun's shadow stand still in the world: in a seat that flies through them, shadows flicker.
 // Added by PlayerControllerScript. Only one jet may have it.
 [DefaultExecutionOrder(-32000)] // first, so no script sees a half-moved world
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
 public sealed class FloatingOrigin : MonoBehaviour
 {
-    [Tooltip("Metres from the centre of the world at which everything is moved back.")]
-    [Min(100f)] public float distance = 500f;
-
     /// <summary>Raised after every move. Subtract the vector from any world position you keep.</summary>
     public static event Action<Vector3> Moved;
 
     private static double movedX, movedY, movedZ;
     private static VisualEnvironment sky;
+    private static PhysicallyBasedSky air;
     private static Vector3 planetCentre;
 
     private readonly List<GameObject> roots = new List<GameObject>();
-    private readonly List<SphereInteractionCaster> casters = new List<SphereInteractionCaster>();
-    private readonly List<AudioSource> sounds = new List<AudioSource>();
+    // What the last move lost to rounding. Without it, the ground drifts away in a long flight.
+    private readonly Dictionary<GameObject, Vector3> rests = new Dictionary<GameObject, Vector3>();
     private Rigidbody body;
+    private Vector3 seat;
 
     /// <summary>Altitude as if the world had never been moved.</summary>
     public static float Height(float y) => (float)(y + movedY);
@@ -68,23 +68,41 @@ public sealed class FloatingOrigin : MonoBehaviour
             anchor.enabled = false;
         // As a child of the terrain, the jet would keep its large local position.
         transform.SetParent(null, true);
+        Camera view = Camera.main;
+        if (view != null && view.transform.IsChildOf(transform))
+            seat = transform.InverseTransformPoint(view.transform.position);
+        // Otherwise cockpit sounds can chirp when the world moves.
+        foreach (AudioSource source in GetComponentsInChildren<AudioSource>(true))
+            source.dopplerLevel = 0f;
     }
 
+    // Update comes after the physics step and before the hands and the picture.
+    private void Update()
+    {
+        Vector3 place = transform.TransformPoint(seat);
+        if (body.interpolation == RigidbodyInterpolation.None && place.sqrMagnitude > 1e-8f) // 0.1 mm
+            Move(place);
+        MoveSky();
+    }
+
+    // With interpolation the jet is drawn between two physics steps and can't be held still: it only stays near.
     private void FixedUpdate()
     {
-        Vector3 place = body.position;
-        if (place.sqrMagnitude > distance * distance)
-            Move(new Vector3(Mathf.Round(place.x), Mathf.Round(place.y), Mathf.Round(place.z)));
-        MoveSky();
+        if (body.interpolation == RigidbodyInterpolation.None || body.position.sqrMagnitude < 500f * 500f)
+            return;
+        Move(body.position);
+        // Restart the hand casters, or they sweep along the whole jump and touch other controls.
+        foreach (SphereInteractionCaster caster in GetComponentsInChildren<SphereInteractionCaster>())
+        {
+            if (!caster.enabled)
+                continue;
+            caster.enabled = false;
+            caster.enabled = true;
+        }
     }
 
     private void Move(Vector3 by)
     {
-        // Otherwise cockpit sounds can chirp when the world jumps.
-        GetComponentsInChildren(true, sounds);
-        foreach (AudioSource source in sounds)
-            source.dopplerLevel = 0f;
-
         for (int i = 0; i < SceneManager.sceneCount; i++)
         {
             Scene scene = SceneManager.GetSceneAt(i);
@@ -94,24 +112,22 @@ public sealed class FloatingOrigin : MonoBehaviour
             foreach (GameObject root in roots)
                 // Screen canvases have no place in the world.
                 if (!root.TryGetComponent(out Canvas canvas) || canvas.renderMode == RenderMode.WorldSpace)
-                    root.transform.position -= by;
+                    MoveBack(root, by);
         }
         Physics.SyncTransforms();
 
         movedX += by.x;
         movedY += by.y;
         movedZ += by.z;
-
-        // Restart the hand casters, or they sweep along the whole jump and touch other controls.
-        GetComponentsInChildren(casters);
-        foreach (SphereInteractionCaster caster in casters)
-        {
-            if (!caster.enabled)
-                continue;
-            caster.enabled = false;
-            caster.enabled = true;
-        }
         Moved?.Invoke(by);
+    }
+
+    private void MoveBack(GameObject root, Vector3 by)
+    {
+        rests.TryGetValue(root, out Vector3 rest);
+        Vector3 before = root.transform.position, wanted = by + rest, after = before - wanted;
+        root.transform.position = after;
+        rests[root] = wanted - (before - after);
     }
 
     // HDRP measures altitude for the sky from y = 0, so the planet has to move along.
@@ -133,13 +149,15 @@ public sealed class FloatingOrigin : MonoBehaviour
             sky = volume.profile.Add<VisualEnvironment>();
             sky.planetRadius.Override(scene.planetRadius.value);
             sky.centerMode.Override(VisualEnvironment.PlanetMode.Manual);
-            // Otherwise the sky light changes a little at every move. If you change the sun during play,
-            // call HDRenderPipeline.RequestSkyEnvironmentUpdate().
-            volume.profile.Add<PhysicallyBasedSky>().updateMode.Override(EnvironmentUpdateMode.OnDemand);
+            air = volume.profile.Add<PhysicallyBasedSky>();
             // HDRP takes the planet for the sun colour only from here. One per scene.
             if (FindFirstObjectByType<StaticLightingSky>() == null)
                 volume.gameObject.AddComponent<StaticLightingSky>().profile = volume.profile;
         }
+        else
+            // One picture later, when the sky light is right. Otherwise it changes a little at every move.
+            // If you change the sun during play, call HDRenderPipeline.RequestSkyEnvironmentUpdate().
+            air.updateMode.Override(EnvironmentUpdateMode.OnDemand);
         sky.planetCenter.Override(planetCentre - new Vector3((float)movedX, (float)movedY, (float)movedZ) / 1000f);
     }
 }
