@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// Reads player input (keyboard or joystick such as the Thrustmaster HOTAS X)
@@ -25,16 +28,61 @@ public class InputSource : MonoBehaviour
 
     public string hatXAxis = "HatX";
     public string hatYAxis = "HatY";
+    public bool invertHatY = false;
+    public bool logTargetSelector = false;
 
     private int m_hatDirection = -1;
     private float m_hatTime;
 
+    private Vector2 ReadHatVector()
+    {
+        Vector2 hat = Vector2.zero;
+
+        #if ENABLE_INPUT_SYSTEM
+        // Prefer Input System's DirectInput POV hatswitch (avoids axis index drift across HOTAS modes/drivers).
+        var joysticks = Joystick.all;
+        if (joystickNumber > 0)
+        {
+            int idx = joystickNumber - 1;
+            if (idx < joysticks.Count && joysticks[idx].hatswitch != null)
+                hat = joysticks[idx].hatswitch.ReadValue();
+        }
+        else
+        {
+            if (Joystick.current != null && Joystick.current.hatswitch != null)
+                hat = Joystick.current.hatswitch.ReadValue();
+
+            if (hat.sqrMagnitude < 0.25f)
+            {
+                for (int i = 0; i < joysticks.Count; i++)
+                {
+                    if (joysticks[i].hatswitch == null) continue;
+                    Vector2 candidate = joysticks[i].hatswitch.ReadValue();
+                    if (candidate.sqrMagnitude >= 0.25f)
+                    {
+                        hat = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        #endif
+
+        if (hat.sqrMagnitude < 0.25f)
+            hat = new Vector2(SafeRawAxis(hatXAxis), SafeRawAxis(hatYAxis));
+
+        if (invertHatY)
+            hat.y = -hat.y;
+
+        return hat;
+    }
+
     void ReadTargetSelector()
     {
-        Vector2 hat = new Vector2(SafeAxis(hatXAxis), SafeAxis(hatYAxis));
+        Vector2 hat = ReadHatVector();
 
         // Released hat: keep the last selected slot
-        if (hat.magnitude < 0.5f) { m_hatDirection = -1; return; }
+        if (hat.magnitude < 0.5f) { m_hatDirection = -1; m_hatTime = 0f; return; }
 
         // 0 = up, then clockwise in 45 degree steps up to 7 = up-left
         float angle = Mathf.Atan2(hat.x, hat.y) * Mathf.Rad2Deg;
@@ -48,7 +96,12 @@ public class InputSource : MonoBehaviour
 
         // A short hold stops diagonals from flickering to a neighbor on release
         m_hatTime += Time.deltaTime;
-        if (m_hatTime >= 0.1f) TargetSlot = direction;
+        if (m_hatTime >= 0.1f && TargetSlot != direction)
+        {
+            TargetSlot = direction;
+            if (logTargetSelector)
+                Debug.Log($"InputSource: target slot {TargetSlot} (hat={hat})", this);
+        }
     }
 
     [Header("Joystick tuning")]
@@ -221,6 +274,18 @@ public class InputSource : MonoBehaviour
     {
         if (string.IsNullOrEmpty(axisName)) return 0f;
         try { return Input.GetAxis(axisName); }
+        catch (System.ArgumentException)
+        {
+            Debug.LogWarning($"InputSource: axis '{axisName}' is not defined in the Input Manager.", this);
+            return 0f;
+        }
+    }
+
+    /// <summary>Unfiltered axis read for digital hat switches so directions snap without smoothing lag.</summary>
+    float SafeRawAxis(string axisName)
+    {
+        if (string.IsNullOrEmpty(axisName)) return 0f;
+        try { return Input.GetAxisRaw(axisName); }
         catch (System.ArgumentException)
         {
             Debug.LogWarning($"InputSource: axis '{axisName}' is not defined in the Input Manager.", this);

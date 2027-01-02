@@ -21,6 +21,8 @@ public class RadarHud : MonoBehaviour
     private void Awake()
     {
         m_radar = GetComponent<Radar>();
+        if (m_input == null) m_input = GetComponentInParent<InputSource>();
+        if (m_input == null) m_input = FindFirstObjectByType<InputSource>();
         m_ring = CreateRing(64, 4f);
     }
 
