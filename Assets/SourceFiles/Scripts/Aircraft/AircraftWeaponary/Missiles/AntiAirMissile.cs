@@ -22,6 +22,7 @@ public class AntiAirMissile : Missile
         : base(rigidBody, homingSystem, engine)
     {
         guidanceBlock.m_proportionalNavigation = new ProportionalNavigation();
+        rateDamping = true;
         rollDamping = 35e1f;
 
     }

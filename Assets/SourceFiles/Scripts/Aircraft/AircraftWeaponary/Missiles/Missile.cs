@@ -35,10 +35,46 @@ public class Missile
 
     protected readonly Dictionary<MissileControlSurface, Wing> wings = new();
 
-    public bool rateDamping = true;
+    private const float DiscreteStabilityLimit = 0.45f; // max K2 * dt / I for FixedUpdate stability
+
+    public bool rateDamping = false;
     public float rollDamping = 35e1f;
     public float pitchDamping = 3e5f;
     public float yawDamping = 3e5f;
+
+    // LQR tuning (Bryson's rule: q = 1 / max²)
+    public float PitchYawEMax { get; set; } = 0.08f;
+    public float PitchYawWMax { get; set; } = 2.5f;
+    public float PitchYawUMax { get; set; } = 3000f;
+
+    public float RollEMax { get; set; } = 0.35f;
+    public float RollWMax { get; set; } = 3.0f;
+    public float RollUMax { get; set; } = 50f;
+
+    // Aerodynamic surface mapping (TorquePerPa <= 0 auto-computes from registered wings)
+    public bool UseDynamicPressureScheduling { get; set; } = true;
+    public bool UseAeroTrimFeedforward { get; set; } = true;
+    public float PitchYawTorquePerPa { get; set; }
+    public float RollTorquePerPa { get; set; }
+    public float MinSchedulingSpeed { get; set; } = 20f;
+
+    // Diagnostics
+    public LQRAttitude PitchYawLqr { get; protected set; }
+    public LQRAttitude RollLqr { get; protected set; }
+    public Vector3 LastDesiredDirection { get; protected set; }
+    public Vector3 LastCommandedTorqueLocal { get; protected set; }
+    public MissileInput LastControlInput => internalInput;
+
+    protected float currentAirDensity = 1.225f;
+    protected float lastThrustAcceleration;
+
+    private float lastLqrDt;
+    private Vector3 lastLqrInertia = Vector3.zero;
+    private bool controlAuthorityDirty = true;
+    private float autoPitchTorquePerPa;
+    private float autoYawTorquePerPa;
+    private float autoRollTorquePerPa;
+    private readonly MissileInput probeInput = new MissileInput();
 
     protected PIDController aoaLimiter = new PIDController(0.095f, 0.05f, 0.005f);
     protected PIDController aoaLowerLimiter = new PIDController(0.06f, 0.05f, 0.005f);
@@ -73,6 +109,32 @@ public class Missile
         yawPid.Reset();
         pitchPid.Reset();
         rollPid.Reset();
+        LastDesiredDirection = Vector3.zero;
+        LastCommandedTorqueLocal = Vector3.zero;
+        internalInput.Clear();
+        lastLqrInertia = Vector3.zero;
+    }
+
+    public void ConfigureLqr(
+        float pitchYawEMax,
+        float pitchYawWMax,
+        float pitchYawUMax,
+        float rollEMax,
+        float rollWMax,
+        float rollUMax)
+    {
+        PitchYawEMax = pitchYawEMax;
+        PitchYawWMax = pitchYawWMax;
+        PitchYawUMax = pitchYawUMax;
+        RollEMax = rollEMax;
+        RollWMax = rollWMax;
+        RollUMax = rollUMax;
+        lastLqrInertia = Vector3.zero;
+    }
+
+    protected void InvalidateLqrControllers()
+    {
+        lastLqrInertia = Vector3.zero;
     }
 
     // Original method signature preserved.
@@ -98,112 +160,204 @@ public class Missile
     // Original method signature preserved.
     public virtual void computeForces()
     {
+        ComputeLqrForces();
+    }
+
+    protected void ComputeLqrForces()
+    {
         if (m_rigidBody == null || m_engine == null)
             return;
 
         float dt = Time.fixedDeltaTime;
-
         if (dt <= 0f)
             return;
 
+        EnsureLqrControllers(dt);
+
         Quaternion rot = m_rigidBody.rotation;
         Quaternion inverseOrientation = Quaternion.Inverse(rot);
+        Vector3 forward = rot * Vector3.right;
+        Vector3 velocity = m_rigidBody.linearVelocity;
 
-        Vector3 localVel =
-            inverseOrientation * m_rigidBody.linearVelocity;
-
-        float aoaDeg = localVel.x > 0.1f
-            ? Mathf.Atan2(-localVel.y, localVel.x) * Mathf.Rad2Deg
-            : 0f;
+        AtmosphereUtils.sampleAtmosphereCached(
+            m_rigidBody.position.y,
+            out _,
+            out currentAirDensity
+        );
 
         // 1. PROPULSION
         float propulsionForce = ApplyPropulsion();
-        Vector3 forward = rot * Vector3.right;
+        float mass = Mathf.Max(m_rigidBody.mass, 0.001f);
+        lastThrustAcceleration = Mathf.Abs(propulsionForce) / mass;
         Vector3 force = forward * propulsionForce;
 
         // 2. DESIRED DIRECTION
         Vector3 desiredDir = GetDesiredDirection();
-
         if (desiredDir.sqrMagnitude < 0.00001f)
-        {
-            desiredDir = forward.normalized;
-        }
+            desiredDir = forward;
         else
-        {
             desiredDir.Normalize();
-        }
+        LastDesiredDirection = desiredDir;
 
-        // 3. CURRENT FLIGHT DIRECTION
-        Vector3 velocity = m_rigidBody.linearVelocity;
-        Vector3 currentDir;
+        // 3. LQR ATTITUDE CONTROL (nose +X toward desiredDir, roll toward targetRoll)
+        ApplyLqrAttitudeControl(inverseOrientation, forward, velocity, desiredDir);
 
-        const float minimumSpeed = 1f;
-        if (velocity.sqrMagnitude > minimumSpeed * minimumSpeed)
-        {
-            currentDir = velocity.normalized;
-        }
-        else
-        {
-            currentDir = forward.normalized;
-        }
-
-        // 4. ANGULAR ERROR
-        float dot = Mathf.Clamp(
-            Vector3.Dot(currentDir, desiredDir),
-            -1f,
-            1f
-        );
-
-        Vector3 cross = Vector3.Cross(currentDir, desiredDir);
-
-        float sinAngle = cross.magnitude;
-        float angle = Mathf.Atan2(sinAngle, dot);
-        Vector3 rotationErrorWorld = Vector3.zero;
-
-        if (sinAngle > 0.00001f)
-        {
-            rotationErrorWorld = cross * (angle / sinAngle);
-        }
-        else if (dot < 0f)
-        {
-            Vector3 fallbackAxis = Vector3.ProjectOnPlane(
-                rot * Vector3.up,
-                currentDir
-            );
-
-            if (fallbackAxis.sqrMagnitude < 0.00001f)
-            {
-                fallbackAxis = Vector3.ProjectOnPlane(
-                    rot * Vector3.forward,
-                    currentDir
-                );
-            }
-
-            rotationErrorWorld =
-                fallbackAxis.normalized * Mathf.PI;
-        }
-
-        // 5. GUIDANCE
-        Vector3 rotationErrorLocal =
-            inverseOrientation * rotationErrorWorld;
-
-        UpdateGuidance(rotationErrorLocal, dt);
-
-        // 6. CONTROL SURFACES
-        ApplyControlSurfaces(
-            inverseOrientation
-        );
-
-        // 7. RATE DAMPING
+        // 4. CONTROL SURFACES & OPTIONAL RATE DAMPING
+        ApplyControlSurfaces(inverseOrientation);
         ApplyRateDamping(rot, inverseOrientation);
 
-        // 8. DEBUG
-        DrawDebug(
-            force,
-            desiredDir,
-            currentDir,
-            forward
+        // 5. DEBUG
+        Vector3 currentDir = velocity.sqrMagnitude > 1f ? velocity.normalized : forward;
+        DrawDebug(force, desiredDir, currentDir, forward);
+    }
+
+    protected void ApplyLqrAttitudeControl(
+        Quaternion inverseOrientation,
+        Vector3 forward,
+        Vector3 velocity,
+        Vector3 desiredDir)
+    {
+        Vector3 omegaWorld = m_rigidBody.angularVelocity;
+        Vector3 omegaLocal = inverseOrientation * omegaWorld;
+
+        // Strip roll rate before pitch/yaw LQR so roll maneuvers never fight pitch/yaw damping.
+        Vector3 omegaPerp = omegaWorld - forward * Vector3.Dot(omegaWorld, forward);
+        Vector3 torquePyWorld = PitchYawLqr.ComputeTorque(forward, desiredDir, omegaPerp);
+        Vector3 torquePyLocal = inverseOrientation * torquePyWorld;
+
+        float rollErrorRad = Mathf.DeltaAngle(GetCurrentRoll(), targetRoll) * Mathf.Deg2Rad;
+        float torqueRoll = Mathf.Clamp(
+            RollLqr.K1 * rollErrorRad - RollLqr.K2 * omegaLocal.x,
+            -RollLqr.UMax,
+            RollLqr.UMax
         );
+
+        // Cancel zero-deflection aerodynamic restoring torque so LQR does not hold a large
+        // steady-state attitude error just to fight weathercock stability.
+        if (UseAeroTrimFeedforward)
+        {
+            Vector3 trimTorqueLocal = ComputeZeroDeflectionAeroTorqueLocal(inverseOrientation);
+            torquePyLocal.y -= trimTorqueLocal.y;
+            torquePyLocal.z -= trimTorqueLocal.z;
+        }
+
+        LastCommandedTorqueLocal = new Vector3(torqueRoll, torquePyLocal.y, torquePyLocal.z);
+
+        // Map torque -> normalized control surface inputs [-1, 1]
+        float pitchDenom = PitchYawLqr.UMax;
+        float yawDenom = PitchYawLqr.UMax;
+        float rollDenom = RollLqr.UMax;
+
+        if (UseDynamicPressureScheduling)
+        {
+            if (controlAuthorityDirty)
+                RecomputeAutoControlAuthority();
+
+            float pitchCoeff = PitchYawTorquePerPa > 0f ? PitchYawTorquePerPa : autoPitchTorquePerPa;
+            float yawCoeff = PitchYawTorquePerPa > 0f ? PitchYawTorquePerPa : autoYawTorquePerPa;
+            float rollCoeff = RollTorquePerPa > 0f ? RollTorquePerPa : autoRollTorquePerPa;
+
+            float effectiveSpeed = Mathf.Max(velocity.magnitude, MinSchedulingSpeed);
+            float dynamicPressure = 0.5f * currentAirDensity * effectiveSpeed * effectiveSpeed;
+            pitchDenom = Mathf.Max(dynamicPressure * pitchCoeff, 1f);
+            yawDenom = Mathf.Max(dynamicPressure * yawCoeff, 1f);
+            rollDenom = Mathf.Max(dynamicPressure * rollCoeff, 1f);
+        }
+
+        internalInput.yaw = Mathf.Clamp(torquePyLocal.y / yawDenom, -1f, 1f);
+        internalInput.pitch = Mathf.Clamp(torquePyLocal.z / pitchDenom, -1f, 1f);
+
+        // Prioritize pitch/yaw over roll so roll stabilization never saturates high-G turns.
+        float rollHeadroom = Mathf.Max(0f, 1f - Mathf.Max(Mathf.Abs(internalInput.yaw), Mathf.Abs(internalInput.pitch)));
+        float rawRoll = Mathf.Clamp(torqueRoll / rollDenom, -1f, 1f);
+        internalInput.roll = Mathf.Clamp(rawRoll, -rollHeadroom, rollHeadroom);
+    }
+
+    protected void EnsureLqrControllers(float dt)
+    {
+        Vector3 inertia = m_rigidBody != null ? m_rigidBody.inertiaTensor : Vector3.one;
+        float iRoll = Mathf.Max(inertia.x, 1e-3f);
+        float iPitchYaw = Mathf.Max(0.5f * (inertia.y + inertia.z), 1e-3f);
+
+        if (PitchYawLqr != null &&
+            RollLqr != null &&
+            Mathf.Approximately(dt, lastLqrDt) &&
+            (inertia - lastLqrInertia).sqrMagnitude < 1e-6f)
+        {
+            return;
+        }
+
+        lastLqrDt = dt;
+        lastLqrInertia = inertia;
+
+        float safePyUMax = CapUMaxForStability(iPitchYaw, PitchYawEMax, PitchYawWMax, PitchYawUMax, dt);
+        float safeRollUMax = CapUMaxForStability(iRoll, RollEMax, RollWMax, RollUMax, dt);
+
+        PitchYawLqr = new LQRAttitude(iPitchYaw, PitchYawEMax, PitchYawWMax, safePyUMax);
+        RollLqr = new LQRAttitude(iRoll, RollEMax, RollWMax, safeRollUMax);
+    }
+
+    protected static float CapUMaxForStability(float inertia, float eMax, float wMax, float requestedUMax, float dt)
+    {
+        // Keep K2 * dt / I <= DiscreteStabilityLimit for forward-Euler / FixedUpdate stability.
+        // K2 = sqrt((u / wMax)² + (2 * I / eMax) * u) <= k2Limit
+        float k2Limit = DiscreteStabilityLimit * inertia / dt;
+        float a = 1f / (wMax * wMax);
+        float b = 2f * inertia / eMax;
+        float discriminant = b * b + 4f * a * k2Limit * k2Limit;
+        float uSafe = (-b + Mathf.Sqrt(discriminant)) / (2f * a);
+        return Mathf.Max(1e-3f, Mathf.Min(requestedUMax, uSafe));
+    }
+
+    protected Vector3 ComputeZeroDeflectionAeroTorqueLocal(Quaternion inverseOrientation)
+    {
+        Vector3 totalTorqueLocal = Vector3.zero;
+        foreach (Wing wing in wings.Values)
+        {
+            float savedInput = wing.ControlInput;
+            wing.ControlInput = 0f;
+            Vector3 worldForce = wing.ComputeForce(m_rigidBody, inverseOrientation, currentAirDensity);
+            wing.ControlInput = savedInput;
+
+            Vector3 localForce = inverseOrientation * worldForce;
+            totalTorqueLocal += Vector3.Cross(wing.Displacement, localForce);
+        }
+
+        return totalTorqueLocal;
+    }
+
+    private void RecomputeAutoControlAuthority()
+    {
+        autoPitchTorquePerPa = 0f;
+        autoYawTorquePerPa = 0f;
+        autoRollTorquePerPa = 0f;
+
+        foreach (var record in wings)
+        {
+            Wing wing = record.Value;
+            float forcePerPa = wing.ControlForcePerPa;
+            if (forcePerPa <= 0f)
+                continue;
+
+            Vector3 unitTorque = Vector3.Cross(wing.Displacement, wing.WingNormal) * forcePerPa;
+
+            probeInput.Clear();
+            probeInput.pitch = 1f;
+            autoPitchTorquePerPa += unitTorque.z * GetDeflection(probeInput, record.Key);
+
+            probeInput.Clear();
+            probeInput.yaw = 1f;
+            autoYawTorquePerPa += unitTorque.y * GetDeflection(probeInput, record.Key);
+
+            probeInput.Clear();
+            probeInput.roll = 1f;
+            autoRollTorquePerPa += unitTorque.x * GetDeflection(probeInput, record.Key);
+        }
+
+        autoPitchTorquePerPa = Mathf.Abs(autoPitchTorquePerPa);
+        autoYawTorquePerPa = Mathf.Abs(autoYawTorquePerPa);
+        autoRollTorquePerPa = Mathf.Abs(autoRollTorquePerPa);
+        controlAuthorityDirty = false;
     }
 
     // ==================================================
@@ -422,6 +576,7 @@ public class Missile
             return;
 
         wings[role] = wing;
+        controlAuthorityDirty = true;
     }
 
     protected virtual float GetDeflection(
@@ -437,10 +592,10 @@ public class Missile
                 return Mathf.Clamp(input.yaw - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinLeft:
-                return Mathf.Clamp(-input.pitch + input.roll, -1f, 1f);
+                return Mathf.Clamp(-input.pitch - input.roll, -1f, 1f);
 
             case MissileControlSurface.TailFinRight:
-                return Mathf.Clamp(-input.pitch - input.roll, -1f, 1f);
+                return Mathf.Clamp(-input.pitch + input.roll, -1f, 1f);
 
             case MissileControlSurface.CanardTop:
                 return Mathf.Clamp(-input.yaw + input.roll, -1f, 1f);

@@ -34,6 +34,10 @@ public class Wing
     public float LastCl { get; private set; }
     public float LastCd { get; private set; }
     public Vector3 Displacement => m_displacement;
+    public Vector3 WingNormal => m_wingNormal;
+    public float ControlForcePerPa => m_flapRatio > 0f
+        ? m_area * Mathf.Sqrt(m_flapRatio) * (float)m_airfoil.MaxCl
+        : 0f;
 
     public Wing(float area, float controlInput, float span, float flapRatio,
                 Vector3 wingNormal, Vector3 displacement, Airfoil airfoil)

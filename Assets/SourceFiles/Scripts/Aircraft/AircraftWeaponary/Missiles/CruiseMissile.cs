@@ -13,6 +13,17 @@ public class CruiseMissile : Missile
         Engine engine)
         : base(rigidBody, homingSystem, engine)
     {
+        // Broader cruise-missile LQR defaults; CapUMaxForStability still bounds gains
+        // automatically for smaller rigidbody inertia values, and control authority is
+        // derived from registered wings (e.g. FP5FlamingoSurfaces).
+        ConfigureLqr(
+            pitchYawEMax: 0.12f,
+            pitchYawWMax: 1.5f,
+            pitchYawUMax: 50000f,
+            rollEMax: 0.35f,
+            rollWMax: 2.0f,
+            rollUMax: 2000f
+        );
     }
 
     public void SetDestination(Vector3 destination)
